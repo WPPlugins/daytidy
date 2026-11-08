@@ -1,0 +1,667 @@
+// Styles the frontend booking flow.
+
+.daytidy-booking-module {
+  --daytidy-shadow-scroll: color-mix(in srgb, var(--daytidy-neutral-900) 7%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+  max-width: 760px;
+
+  &::-webkit-scrollbar {
+    width: var(--daytidy-space-4);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--daytidy-radius-pill);
+    background: var(--daytidy-neutral-100);
+  }
+
+  &::-webkit-scrollbar-track {
+    margin-top: var(--daytidy-space-5);
+    margin-bottom: var(--daytidy-space-5);
+  }
+
+  &.wui.daytidy-ui {
+    @include daytidy-fe-font;
+    background: var(--daytidy-surface-color);
+  }
+
+  &.wui-card {
+    @include daytidy-fe-box;
+  }
+
+  .daytidy-booking-step-intro {
+    @include daytidy-fe-intro-stack;
+  }
+
+  .daytidy-booking-field-participants-form {
+    .daytidy-booking-participant-option-info {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--daytidy-space-2);
+      justify-content: space-between;
+    }
+  }
+
+  .daytidy-booking-step-intro .daytidy-fe-title--md {
+    font-size: var(--daytidy-font-size-22);
+    line-height: 28px;
+  }
+
+  .daytidy-booking-step-intro .daytidy-fe-description--md {
+    color: var(--daytidy-content-text-color);
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: var(--daytidy-line-height-20);
+  }
+
+  .daytidy-booking-step-session,
+  .daytidy-booking-step-date,
+  .daytidy-booking-step-form,
+  .daytidy-booking-step-payment,
+  .daytidy-booking-step-thankyou {
+    gap: var(--daytidy-space-8);
+  }
+
+  .daytidy-booking-confirmation-message {
+    display: grid;
+    gap: var(--daytidy-space-6);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .daytidy-booking-field-booking-form {
+    gap: var(--daytidy-space-6);
+  }
+
+  .daytidy-booking-module-form,
+  .daytidy-booking-step-form,
+  .daytidy-booking-step-date,
+  .daytidy-booking-step-session,
+  .daytidy-booking-step-time,
+  .daytidy-booking-step-payment,
+  .daytidy-booking-step-thankyou {
+    min-width: 0;
+  }
+
+  .daytidy-simple-form .daytidy-field-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--daytidy-space-2);
+  }
+
+  .daytidy-simple-form .daytidy-field-label {
+    align-items: center;
+  }
+
+  .daytidy-simple-form .daytidy-field-control {
+    min-width: 0;
+
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  .daytidy-booking-options-list,
+  .daytidy-booking-session-list,
+  .daytidy-booking-gateways-list {
+    width: 100%;
+  }
+
+  .daytidy-booking-options-list {
+    gap: var(--daytidy-space-6);
+  }
+
+  .daytidy-booking-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--daytidy-space-8);
+    min-height: 74px;
+    padding: var(--daytidy-space-8) var(--daytidy-space-10);
+    border-color: var(--daytidy-neutral-100);
+    border-radius: var(--daytidy-radius-lg);
+    background: var(--daytidy-white-color);
+  }
+
+  .daytidy-booking-option .daytidy-list-row-primary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--daytidy-space-8);
+
+    strong {
+      color: var(--daytidy-content-text-color);
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-semibold);
+    }
+
+    :is(.daytidy-booking-option-price, .daytidy-booking-option-availability) {
+      flex: 0 0 auto;
+      color: var(--daytidy-neutral-500);
+      @include daytidy-typography(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), var(--daytidy-font-weight-normal));
+    }
+
+    .daytidy-booking-option-date {
+      @include daytidy-typography(null, null, var(--daytidy-font-weight-semibold));
+    }
+  }
+
+  .daytidy-booking-option--unavailable .daytidy-list-row-primary {
+    grid-column: 1 / -1;
+  }
+
+  .daytidy-booking-option-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--daytidy-space-2);
+    min-width: 0;
+  }
+
+  .daytidy-booking-option .daytidy-booking-option-unavailable {
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+
+  .daytidy-booking-options-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--daytidy-space-2);
+    margin: var(--daytidy-space-6) 0 0;
+    padding-block-start: var(--daytidy-space-6);
+    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    color: var(--daytidy-content-text-color);
+
+    [data-daytidy-option-label-singular] {
+      text-transform: lowercase;
+    }
+
+    .daytidy-booking-options-selected-total {
+      @include daytidy-typography(null, null, var(--daytidy-font-weight-semibold));
+    }
+
+    :is(.daytidy-booking-options-selected-count, .daytidy-booking-options-selected-label, .daytidy-booking-options-per-session) {
+      @include daytidy-typography(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), var(--daytidy-font-weight-normal));
+    }
+
+    .daytidy-booking-options-summary-separator {
+      color: var(--daytidy-neutral-400);
+    }
+  }
+
+  .daytidy-booking-option-quantity {
+    align-items: center;
+    flex: 0 0 auto;
+
+    input[type="number"] {
+      width: calc(var(--daytidy-space-18) * 2);
+      text-align: center;
+    }
+  }
+
+  &.wui.daytidy-ui .daytidy-schedule-picker {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .daytidy-schedule-picker-header {
+    order: 0;
+    display: flex;
+    align-items: center;
+
+    .daytidy-schedule-picker-title {
+      order: 0;
+      flex: 1 1 auto;
+      text-align: start;
+    }
+
+    [data-daytidy-schedule-picker-prev],
+    .daytidy-schedule-picker-navigation-placeholder {
+      order: 1;
+    }
+
+    [data-daytidy-schedule-picker-next] {
+      order: 2;
+    }
+  }
+
+  .daytidy-schedule-picker-calendar {
+    order: 1;
+  }
+
+  .daytidy-schedule-picker-message {
+    order: 2;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .daytidy-schedule-picker-slots {
+    order: 3;
+
+    h4 {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+    }
+  }
+
+  .daytidy-schedule-picker-inputs {
+    display: none;
+  }
+
+  .daytidy-schedule-picker-summary {
+    order: 4;
+  }
+
+  .daytidy-schedule-picker-slots > .daytidy-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--daytidy-space-6);
+  }
+
+  .daytidy-booking-applied-coupon {
+    display: flex;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+    width: 100%;
+    min-height: var(--daytidy-space-12);
+    padding: var(--daytidy-space-4);
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-lg);
+    background: var(--daytidy-neutral-50);
+    color: var(--daytidy-neutral-900);
+    text-align: start;
+
+  }
+
+  .daytidy-booking-applied-coupon-code {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+  }
+
+  .daytidy-booking-session,
+  .daytidy-booking-gateway-label,
+  .daytidy-booking-session-label {
+    align-items: center;
+  }
+
+  .daytidy-booking-session-label,
+  .daytidy-booking-gateway-label {
+    display: inline-flex;
+    gap: var(--daytidy-space-4);
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .daytidy-booking-session-availability {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--daytidy-space-3);
+    color: var(--daytidy-muted-color);
+    font-size: var(--daytidy-font-size-11);
+  }
+
+  .daytidy-booking-session-availability-item {
+    @include daytidy-typography(var(--daytidy-font-size-11), var(--daytidy-line-height-16), var(--daytidy-font-weight-normal));
+  }
+
+  :is(.daytidy-booking-session-date, .daytidy-booking-gateway-name) {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+
+  .daytidy-booking-option-session-group {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .daytidy-booking-option-availability-message {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+
+  .daytidy-booking-field-coupon {
+    display: flex;
+    flex-direction: column;
+
+    .daytidy-field-label {
+      justify-content: flex-start;
+      text-align: start;
+    }
+
+    .daytidy-field-row {
+      gap: var(--daytidy-space-2);
+    }
+
+    .daytidy-cluster {
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    .daytidy-booking-coupon-code {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+  }
+
+  &.wui.daytidy-ui :is(.daytidy-booking-step-form, .daytidy-booking-field-coupon) {
+    :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select).daytidy-fe-fields {
+      min-block-size: 45px;
+      block-size: 45px;
+      border-radius: var(--daytidy-radius-lg);
+    }
+
+    textarea.daytidy-fe-fields {
+      border-radius: var(--daytidy-radius-lg);
+    }
+  }
+
+  .daytidy-booking-field-errors {
+    ul.daytidy-ul {
+      margin: 0;
+    }
+  }
+
+  .daytidy-booking-next-prev-buttons {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--daytidy-space-4);
+
+    .wui-button {
+      width: 100%;
+    }
+  }
+
+  &.wui.daytidy-ui :is(
+    .daytidy-booking-next-prev-buttons button.daytidy-fe-button,
+    .daytidy-booking-coupon-apply,
+    .daytidy-pg-checkout-actions button.daytidy-fe-button
+  ) {
+    min-block-size: 45px;
+    border-radius: var(--daytidy-radius-lg);
+  }
+
+  .daytidy-booking-progress-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    border-block-end: 1px solid var(--daytidy-content-separator-color);
+    padding-block-end: var(--daytidy-space-8);
+
+    li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      flex: 1 1 0;
+      min-inline-size: 0;
+      padding-inline: var(--daytidy-space-1);
+      gap: var(--daytidy-space-2);
+      color: var(--daytidy-neutral-500);
+      font-size: var(--daytidy-font-size-11);
+      font-weight: var(--daytidy-font-weight-normal);
+      line-height: var(--daytidy-line-height-14);
+      text-align: center;
+
+      .daytidy-booking-progress-bar-step-number {
+        width: var(--daytidy-space-16);
+        height: var(--daytidy-space-16);
+        font-size: var(--daytidy-font-size-11);
+        font-weight: var(--daytidy-font-weight-semibold);
+        border: 1px solid var(--daytidy-content-separator-color);
+        background-color: var(--daytidy-white-color);
+        color: var(--daytidy-neutral-500);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border-radius: var(--daytidy-radius-full);
+        z-index: var(--daytidy-z-raised);
+      }
+
+      .daytidy-booking-progress-bar-step-complete-icon .wui-icon {
+        display: none;
+      }
+
+      .daytidy-booking-progress-bar-step-label {
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
+        font-size: inherit;
+        text-align: center;
+      }
+
+      &:before, &:after {
+        content: "";
+        position: absolute;
+        width: calc(50% - var(--daytidy-space-8));
+        height: 1px;
+        background: var(--daytidy-content-separator-color);
+        top: var(--daytidy-space-8);
+      }
+
+      &:before {
+        inset-inline-start: 0;
+      }
+
+      &:after {
+        inset-inline-end: 0;
+      }
+
+      &:first-child:before,
+      &:last-child:after {
+        display: none;
+      }
+
+      &.daytidy-booking-progress-bar-active {
+        color: var(--daytidy-content-selection-color);
+
+        &:before {
+          background: var(--daytidy-content-selection-color);
+        }
+
+        .daytidy-booking-progress-bar-step-number {
+          border-color: var(--daytidy-content-selection-color);
+          background-color: var(--daytidy-content-selection-color);
+          color: var(--daytidy-white-color);
+        }
+      }
+
+      &.daytidy-booking-progress-bar-step-complete:after {
+        background: var(--daytidy-content-selection-color);
+      }
+
+      &.daytidy-booking-progress-bar-step-complete .daytidy-booking-progress-bar-step-number {
+        border-color: var(--daytidy-content-selection-color);
+        background-color: var(--daytidy-content-selection-color);
+        color: var(--daytidy-white-color);
+
+        .daytidy-booking-progress-bar-step-count {
+          display: none;
+        }
+
+        .daytidy-booking-progress-bar-step-complete-icon .wui-icon {
+          display: inline-flex;
+        }
+      }
+
+      &.daytidy-booking-progress-bar-step-current {
+        .daytidy-booking-progress-bar-step-label {
+          color: var(--daytidy-content-selection-color);
+        }
+      }
+    }
+  }
+
+  .daytidy-booking-pricing {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-2);
+
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--daytidy-space-4);
+        padding: 0;
+        border: 0;
+
+        .daytidy-booking-pricing-title {
+          font-size: var(--daytidy-font-size-xs);
+          font-weight: var(--daytidy-font-weight-normal);
+        }
+
+        .daytidy-booking-pricing-amount {
+          font-weight: var(--daytidy-font-weight-semibold);
+          font-size: var(--daytidy-font-size-xs);
+        }
+      }
+    }
+
+    > div + div {
+      margin-block-start: var(--daytidy-space-4);
+      padding-block-start: var(--daytidy-space-4);
+      border-block-start: 1px solid var(--daytidy-neutral-200);
+    }
+
+    .daytidy-booking-pricing-total:last-child {
+      .daytidy-booking-pricing-title,
+      .daytidy-booking-pricing-amount {
+        color: var(--daytidy-content-heading-color);
+        font-size: var(--daytidy-font-size-sm);
+        font-weight: var(--daytidy-font-weight-semibold);
+      }
+    }
+  }
+
+  .daytidy-booking-form-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--daytidy-space-4);
+    padding-block-start: var(--daytidy-space-6);
+    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    :is(.daytidy-booking-form-summary-selection, .daytidy-booking-form-summary-total) {
+      @include daytidy-typography(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), var(--daytidy-font-weight-normal));
+    }
+
+    span:last-child {
+      font-weight: var(--daytidy-font-weight-semibold);
+    }
+  }
+
+  .daytidy-booking-step-payment .daytidy-booking-gateways-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-block: var(--daytidy-space-4);
+    border-block: 1px solid var(--daytidy-content-separator-color);
+
+    .daytidy-list-row {
+      padding: var(--daytidy-space-2) 0;
+      border: 0;
+      background: transparent;
+    }
+  }
+
+  .daytidy-booking-step-payment {
+    .daytidy-booking-pricing-wrapper {
+      padding-block-start: var(--daytidy-space-6);
+    }
+
+    .daytidy-pg-checkout-form.wui-card {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .daytidy-pg-checkout-actions {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    .daytidy-pg-checkout-actions .daytidy-fe-button {
+      width: 100%;
+    }
+
+    .daytidy-booking-next-prev-buttons {
+      padding: 0;
+      border: 0;
+    }
+  }
+}
+
+// The picker also renders directly in frontend shortcodes outside the booking module.
+.daytidy-booking-module,
+.wui.daytidy-ui.daytidy-schedule-picker {
+  .daytidy-booking-applied-coupon-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--daytidy-space-12);
+    inline-size: var(--daytidy-space-12);
+    block-size: var(--daytidy-space-12);
+    cursor: pointer;
+    transition: var(--daytidy-transition-colors);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--daytidy-red-500);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .daytidy-booking-module {
+    &.wui-card {
+      padding: var(--daytidy-space-8);
+    }
+
+    .daytidy-booking-option {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--daytidy-space-4);
+    }
+
+    .daytidy-booking-option-quantity {
+      align-items: center;
+    }
+
+    .daytidy-booking-next-prev-buttons {
+      align-items: stretch;
+
+      .wui-button {
+        flex: 1 1 auto;
+      }
+    }
+
+    &.wui.daytidy-ui .daytidy-schedule-picker {
+      button.daytidy-schedule-picker-slot {
+        min-block-size: 44px;
+      }
+
+      :is([data-daytidy-schedule-picker-prev], [data-daytidy-schedule-picker-next], .daytidy-schedule-picker-navigation-placeholder) {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+  }
+}

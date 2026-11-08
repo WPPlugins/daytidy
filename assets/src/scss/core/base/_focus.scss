@@ -1,0 +1,21 @@
+// Defines visible keyboard focus styles.
+
+.daytidy-focus-ring:focus-visible,
+:is(
+  .daytidy-autosuggest-result,
+  .daytidy-copyable-code-button,
+  .daytidy-list-filter button
+):focus-visible {
+  border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+  outline: none;
+}
+
+.daytidy-focus-ring:focus:not(:focus-visible),
+:is(
+  .daytidy-autosuggest-result,
+  .daytidy-copyable-code-button,
+  .daytidy-list-filter button
+):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: unset;
+}

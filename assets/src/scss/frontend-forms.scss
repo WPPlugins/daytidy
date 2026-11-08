@@ -1,0 +1,6 @@
+// Builds the shared frontend form stylesheet.
+
+@import 'core/mixins/index';
+@import 'core/components/forms/index';
+@import 'core/components/forms/generated';
+@import 'core/components/forms/schedule-picker';

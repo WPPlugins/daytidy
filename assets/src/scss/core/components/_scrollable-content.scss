@@ -1,0 +1,88 @@
+// Styles scroll containers and edge-shadow indicators.
+
+.daytidy-scrollable-content {
+  --daytidy-scroll-shadow-size: 24px;
+  --daytidy-scroll-top: 0px;
+  --daytidy-scroll-left: 0px;
+  --daytidy-scroll-client-width: 0px;
+  --daytidy-scroll-client-height: 0px;
+
+  position: relative;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.daytidy-scrollable-content-vertical {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.daytidy-scrollable-content-horizontal {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: auto;
+}
+
+.daytidy-scrollable-content-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--daytidy-z-raised);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--daytidy-transition-fast);
+}
+
+.daytidy-scrollable-content-shadow-top,
+.daytidy-scrollable-content-shadow-bottom {
+  width: var(--daytidy-scroll-client-width);
+  height: var(--daytidy-scroll-shadow-size);
+}
+
+.daytidy-scrollable-content-shadow-left,
+.daytidy-scrollable-content-shadow-right {
+  width: var(--daytidy-scroll-shadow-size);
+  height: var(--daytidy-scroll-client-height);
+}
+
+.daytidy-scrollable-content-shadow-top {
+  transform: translate(var(--daytidy-scroll-left), var(--daytidy-scroll-top));
+  background: linear-gradient(to bottom, var(--daytidy-shadow-scroll), transparent);
+}
+
+.daytidy-scrollable-content-shadow-bottom {
+  transform: translate(
+    var(--daytidy-scroll-left),
+    calc(var(--daytidy-scroll-top) + var(--daytidy-scroll-client-height) - var(--daytidy-scroll-shadow-size))
+  );
+  background: linear-gradient(to top, var(--daytidy-shadow-scroll), transparent);
+}
+
+.daytidy-scrollable-content-shadow-left {
+  transform: translate(var(--daytidy-scroll-left), var(--daytidy-scroll-top));
+  background: linear-gradient(to right, var(--daytidy-shadow-scroll), transparent);
+}
+
+.daytidy-scrollable-content-shadow-right {
+  transform: translate(
+    calc(var(--daytidy-scroll-left) + var(--daytidy-scroll-client-width) - var(--daytidy-scroll-shadow-size)),
+    var(--daytidy-scroll-top)
+  );
+  background: linear-gradient(to left, var(--daytidy-shadow-scroll), transparent);
+}
+
+.daytidy-scrollable-content.daytidy-has-scroll-top > .daytidy-scrollable-content-shadow-top {
+  opacity: 1;
+}
+
+.daytidy-scrollable-content.daytidy-has-scroll-right > .daytidy-scrollable-content-shadow-right {
+  opacity: 1;
+}
+
+.daytidy-scrollable-content.daytidy-has-scroll-bottom > .daytidy-scrollable-content-shadow-bottom {
+  opacity: 1;
+}
+
+.daytidy-scrollable-content.daytidy-has-scroll-left > .daytidy-scrollable-content-shadow-left {
+  opacity: 1;
+}

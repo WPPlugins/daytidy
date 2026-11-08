@@ -1,0 +1,290 @@
+// Styles payment settings.
+
+/**
+  Payment Form
+*/
+.daytidy-payment-form-wrap {
+  display: flex;
+  flex-direction: column;
+  @include daytidy-core-field-group-gap;
+
+  > form {
+    @include daytidy-core-field-group-gap;
+    width: 100%;
+  }
+
+  .daytidy-payment-gateway-name {
+    @include daytidy-typography(null, null, var(--daytidy-font-weight-semibold));
+  }
+
+  #daytidy_settings_form > h3:first-child {
+    margin: 0;
+  }
+
+  .daytidy-payment-method-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--daytidy-space-6);
+    width: min(460px, 100%);
+  }
+
+  .daytidy-payment-method-switcher {
+    --daytidy-payment-switcher-padding: var(--daytidy-space-2);
+    --daytidy-payment-switcher-gap: var(--daytidy-space-2);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--daytidy-payment-switcher-gap);
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: var(--daytidy-payment-switcher-padding);
+    overflow: hidden;
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-neutral-100);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset-block: var(--daytidy-payment-switcher-padding);
+      inset-inline-start: var(--daytidy-payment-switcher-padding);
+      width: calc((100% - (var(--daytidy-payment-switcher-padding) * 2) - var(--daytidy-payment-switcher-gap)) / 2);
+      border-radius: var(--daytidy-radius-lg);
+      background: var(--daytidy-primary-active-color);
+      transform: translateX(0);
+      transition: transform var(--daytidy-transition-base);
+    }
+
+    &:has(> .daytidy-payment-method-option:nth-child(2).daytidy-is-active)::before {
+      transform: translateX(calc(100% + var(--daytidy-payment-switcher-gap)));
+
+      [dir='rtl'] & {
+        transform: translateX(calc(-100% - var(--daytidy-payment-switcher-gap)));
+      }
+    }
+
+    > button.wui-button.wui-button--tertiary.daytidy-payment-method-option {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--daytidy-control-height);
+      padding: var(--daytidy-space-4) var(--daytidy-space-10);
+      border: 0;
+      border-radius: var(--daytidy-radius-lg);
+      background: transparent !important;
+      color: var(--daytidy-neutral-600);
+      cursor: pointer;
+      text-align: center;
+      transition: color var(--daytidy-transition-fast);
+
+      &.daytidy-is-active {
+        color: var(--daytidy-white-color);
+      }
+
+      .wui.daytidy-ui & {
+        color: var(--daytidy-neutral-600);
+
+        &.daytidy-is-active {
+          color: var(--daytidy-white-color);
+        }
+      }
+
+      .daytidy-payment-method-label {
+        margin: 0;
+        color: inherit;
+      }
+    }
+  }
+
+  .daytidy-payment-method-description {
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .daytidy-payment-method-content .wui-notice,
+  .daytidy-payment-method-content .wui-notice .wui-notice__message,
+  .daytidy-payment-method-content .wui-notice p {
+    font-weight: var(--daytidy-font-weight-normal);
+    color: inherit;
+  }
+
+  .daytidy-payment-method-content .wui-notice--info .wui-notice__message {
+    color: var(--daytidy-brand-blue-500);
+  }
+
+  p.description:not([class*="daytidy-admin-description"]) {
+    margin: 0;
+    color: var(--daytidy-neutral-600);
+    font-size: var(--daytidy-font-size-13);
+    line-height: var(--daytidy-line-height-20);
+  }
+
+  .daytidy-pg-config-form {
+    @include daytidy-core-field-group-gap;
+
+    .wp-editor-wrap {
+      @include daytidy-core-classic-editor-theme;
+
+      .wp-editor-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--daytidy-space-4);
+        padding-block-end: var(--daytidy-space-4);
+        background: transparent;
+
+        &::after {
+          display: none;
+        }
+
+        .wp-media-buttons,
+        .wp-editor-tabs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--daytidy-space-4);
+          float: none;
+          margin: 0;
+        }
+
+        :is(.button, .wp-switch-editor):not(.wui-button) {
+          @include daytidy-button-theme;
+          @include daytidy-neutral-button-theme;
+
+          margin: 0;
+        }
+      }
+
+      &.html-active .switch-html,
+      &.tmce-active .switch-tmce {
+        border-color: var(--daytidy-primary-color);
+        background: var(--daytidy-primary-50);
+        color: var(--daytidy-primary-color);
+      }
+    }
+
+    > .wui-notice {
+      margin-block-end: var(--daytidy-space-3);
+    }
+
+    h3,
+    h4 {
+      margin: 0;
+    }
+
+    .daytidy-pg-title-wrapper {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: var(--daytidy-space-6);
+      padding: 0;
+
+      h3 {
+        color: var(--daytidy-neutral-800);
+      }
+    }
+
+    .daytidy-pg-settings-fields {
+      width: 100%;
+      @include daytidy-core-field-group-gap;
+
+      > :is(input, select, textarea, .wui-notice, .daytidy-flex, .daytidy-box-gray-2, .daytidy-admin-accordion) {
+        max-width: 100%;
+      }
+    }
+  }
+
+  .daytidy-payment-method-content {
+    > div {
+      display: none;
+
+      &.daytidy-is-active {
+        display: block;
+      }
+    }
+
+    .daytidy-accordion-title {
+
+      &[aria-expanded="true"] .daytidy-payment-gateway-row-label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--daytidy-space-4);
+
+        &::before {
+          content: "";
+          display: inline-block;
+          width: 3px;
+          height: var(--daytidy-size-20);
+          border-radius: var(--daytidy-radius-xs);
+          background: var(--daytidy-primary-color);
+        }
+      }
+    }
+
+    .daytidy-payment-gateway-row-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--daytidy-space-6);
+      width: 100%;
+    }
+
+    .daytidy-payment-gateway-row-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--daytidy-toggle-height);
+      height: var(--daytidy-toggle-height);
+      border-radius: var(--daytidy-radius-full);
+      background: var(--daytidy-feedback-success-100);
+      color: var(--daytidy-feedback-success-500);
+      font-size: var(--daytidy-font-size-13);
+      line-height: var(--daytidy-line-height-13);
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .daytidy-accordion-content > .daytidy-form-stack {
+      @include daytidy-core-field-group-gap;
+    }
+
+  }
+
+  .daytidy-pg-config-form-woo-cart {
+    @include daytidy-core-field-group-gap;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    > h3:first-child {
+      display: none;
+    }
+
+    > .daytidy-row {
+      display: flex;
+      flex-direction: column;
+      @include daytidy-core-field-group-gap;
+
+      > .daytidy-col-6 {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+      }
+    }
+  }
+
+  #daytidy-pg-config-form-free {
+    .daytidy-pg-position-wrapper, .daytidy-pg-title-wrapper, .daytidy-pg-automation-wrapper {
+      display: none;
+    }
+  }
+
+}

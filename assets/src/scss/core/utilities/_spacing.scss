@@ -1,0 +1,123 @@
+// Defines spacing utility classes.
+
+.daytidy-m-0 { margin: 0 !important; }
+.daytidy-m-1 { margin: var(--daytidy-space-1) !important; }
+.daytidy-m-2 { margin: var(--daytidy-space-2) !important; }
+.daytidy-m-3 { margin: var(--daytidy-space-6) !important; }
+.daytidy-m-4 { margin: var(--daytidy-space-10) !important; }
+.daytidy-m-5 { margin: var(--daytidy-space-20) !important; }
+.daytidy-mt-0 { margin-top: 0 !important; }
+.daytidy-mt-1 { margin-top: var(--daytidy-space-1) !important; }
+.daytidy-mt-2 { margin-top: var(--daytidy-space-2) !important; }
+.daytidy-mt-3 { margin-top: var(--daytidy-space-6) !important; }
+.daytidy-mt-4 { margin-top: var(--daytidy-space-10) !important; }
+.daytidy-mt-5 { margin-top: var(--daytidy-space-20) !important; }
+.daytidy-me-0,
+.daytidy-mr-0 { margin-inline-end: 0 !important; }
+.daytidy-me-1,
+.daytidy-mr-1 { margin-inline-end: var(--daytidy-space-1) !important; }
+.daytidy-me-2,
+.daytidy-mr-2 { margin-inline-end: var(--daytidy-space-2) !important; }
+.daytidy-me-3,
+.daytidy-mr-3 { margin-inline-end: var(--daytidy-space-6) !important; }
+.daytidy-me-4,
+.daytidy-mr-4 { margin-inline-end: var(--daytidy-space-10) !important; }
+.daytidy-me-5,
+.daytidy-mr-5 { margin-inline-end: var(--daytidy-space-20) !important; }
+.daytidy-mb-0 { margin-bottom: 0 !important; }
+.daytidy-mb-1 { margin-bottom: var(--daytidy-space-1) !important; }
+.daytidy-mb-2 { margin-bottom: var(--daytidy-space-2) !important; }
+.daytidy-mb-3 { margin-bottom: var(--daytidy-space-6) !important; }
+.daytidy-mb-4 { margin-bottom: var(--daytidy-space-10) !important; }
+.daytidy-mb-5 { margin-bottom: var(--daytidy-space-20) !important; }
+.daytidy-ms-0,
+.daytidy-ml-0 { margin-inline-start: 0 !important; }
+.daytidy-ms-1,
+.daytidy-ml-1 { margin-inline-start: var(--daytidy-space-1) !important; }
+.daytidy-ms-2,
+.daytidy-ml-2 { margin-inline-start: var(--daytidy-space-2) !important; }
+.daytidy-ms-3,
+.daytidy-ml-3 { margin-inline-start: var(--daytidy-space-6) !important; }
+.daytidy-ms-4,
+.daytidy-ml-4 { margin-inline-start: var(--daytidy-space-10) !important; }
+.daytidy-ms-5,
+.daytidy-ml-5 { margin-inline-start: var(--daytidy-space-20) !important; }
+.daytidy-my-0 { margin-top: 0 !important; margin-bottom: 0 !important; }
+.daytidy-my-1 { margin-top: var(--daytidy-space-1) !important; margin-bottom: var(--daytidy-space-1) !important; }
+.daytidy-my-2 { margin-top: var(--daytidy-space-2) !important; margin-bottom: var(--daytidy-space-2) !important; }
+.daytidy-my-3 { margin-top: var(--daytidy-space-6) !important; margin-bottom: var(--daytidy-space-6) !important; }
+.daytidy-my-4 { margin-top: var(--daytidy-space-10) !important; margin-bottom: var(--daytidy-space-10) !important; }
+.daytidy-my-5 { margin-top: var(--daytidy-space-20) !important; margin-bottom: var(--daytidy-space-20) !important; }
+.daytidy-mx-0 { margin-inline: 0 !important; }
+.daytidy-mx-1 { margin-inline: var(--daytidy-space-1) !important; }
+.daytidy-mx-2 { margin-inline: var(--daytidy-space-2) !important; }
+.daytidy-mx-3 { margin-inline: var(--daytidy-space-6) !important; }
+.daytidy-mx-4 { margin-inline: var(--daytidy-space-10) !important; }
+.daytidy-mx-5 { margin-inline: var(--daytidy-space-20) !important; }
+
+.daytidy-p-0 { padding: 0 !important; }
+.daytidy-p-1 { padding: var(--daytidy-space-1) !important; }
+.daytidy-p-2 { padding: var(--daytidy-space-2) !important; }
+.daytidy-p-3 { padding: var(--daytidy-space-6) !important; }
+.daytidy-p-4 { padding: var(--daytidy-space-10) !important; }
+.daytidy-p-5 { padding: var(--daytidy-space-20) !important; }
+.daytidy-pt-0 { padding-top: 0 !important; }
+.daytidy-pt-1 { padding-top: var(--daytidy-space-1) !important; }
+.daytidy-pt-2 { padding-top: var(--daytidy-space-2) !important; }
+.daytidy-pt-3 { padding-top: var(--daytidy-space-6) !important; }
+.daytidy-pt-4 { padding-top: var(--daytidy-space-10) !important; }
+.daytidy-pt-5 { padding-top: var(--daytidy-space-20) !important; }
+.daytidy-pe-0,
+.daytidy-pr-0 { padding-inline-end: 0 !important; }
+.daytidy-pe-1,
+.daytidy-pr-1 { padding-inline-end: var(--daytidy-space-1) !important; }
+.daytidy-pe-2,
+.daytidy-pr-2 { padding-inline-end: var(--daytidy-space-2) !important; }
+.daytidy-pe-3,
+.daytidy-pr-3 { padding-inline-end: var(--daytidy-space-6) !important; }
+.daytidy-pe-4,
+.daytidy-pr-4 { padding-inline-end: var(--daytidy-space-10) !important; }
+.daytidy-pe-5,
+.daytidy-pr-5 { padding-inline-end: var(--daytidy-space-20) !important; }
+.daytidy-pb-0 { padding-bottom: 0 !important; }
+.daytidy-pb-1 { padding-bottom: var(--daytidy-space-1) !important; }
+.daytidy-pb-2 { padding-bottom: var(--daytidy-space-2) !important; }
+.daytidy-pb-3 { padding-bottom: var(--daytidy-space-6) !important; }
+.daytidy-pb-4 { padding-bottom: var(--daytidy-space-10) !important; }
+.daytidy-pb-5 { padding-bottom: var(--daytidy-space-20) !important; }
+.daytidy-ps-0,
+.daytidy-pl-0 { padding-inline-start: 0 !important; }
+.daytidy-ps-1,
+.daytidy-pl-1 { padding-inline-start: var(--daytidy-space-1) !important; }
+.daytidy-ps-2,
+.daytidy-pl-2 { padding-inline-start: var(--daytidy-space-2) !important; }
+.daytidy-ps-3,
+.daytidy-pl-3 { padding-inline-start: var(--daytidy-space-6) !important; }
+.daytidy-ps-4,
+.daytidy-pl-4 { padding-inline-start: var(--daytidy-space-10) !important; }
+.daytidy-ps-5,
+.daytidy-pl-5 { padding-inline-start: var(--daytidy-space-20) !important; }
+.daytidy-py-0 { padding-top: 0 !important; padding-bottom: 0 !important; }
+.daytidy-py-1 { padding-top: var(--daytidy-space-1) !important; padding-bottom: var(--daytidy-space-1) !important; }
+.daytidy-py-2 { padding-top: var(--daytidy-space-2) !important; padding-bottom: var(--daytidy-space-2) !important; }
+.daytidy-py-3 { padding-top: var(--daytidy-space-6) !important; padding-bottom: var(--daytidy-space-6) !important; }
+.daytidy-py-4 { padding-top: var(--daytidy-space-10) !important; padding-bottom: var(--daytidy-space-10) !important; }
+.daytidy-py-5 { padding-top: var(--daytidy-space-20) !important; padding-bottom: var(--daytidy-space-20) !important; }
+.daytidy-px-0 { padding-inline: 0 !important; }
+.daytidy-px-1 { padding-inline: var(--daytidy-space-1) !important; }
+.daytidy-px-2 { padding-inline: var(--daytidy-space-2) !important; }
+.daytidy-px-3 { padding-inline: var(--daytidy-space-6) !important; }
+.daytidy-px-4 { padding-inline: var(--daytidy-space-10) !important; }
+.daytidy-px-5 { padding-inline: var(--daytidy-space-20) !important; }
+
+.daytidy-gap-0 { gap: 0 !important; }
+.daytidy-gap-1 { gap: var(--daytidy-space-1) !important; }
+.daytidy-gap-2 { gap: var(--daytidy-space-2) !important; }
+.daytidy-gap-3 { gap: var(--daytidy-space-6) !important; }
+.daytidy-gap-4 { gap: var(--daytidy-space-10) !important; }
+.daytidy-gap-5 { gap: var(--daytidy-space-20) !important; }
+
+// Use explicit values for new markup; the numbered gap-0 through gap-5 classes are legacy scale aliases.
+@each $pixels, $token in (0: 0, 2: 1, 4: 2, 6: 3, 8: 4, 12: 6, 16: 8, 20: 10, 24: 12, 28: 14, 32: 16, 36: 18, 40: 20, 48: 24, 64: 32) {
+  .daytidy-gap-#{$pixels}px { gap: var(--daytidy-space-#{$token}) !important; }
+}

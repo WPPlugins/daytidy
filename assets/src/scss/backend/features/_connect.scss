@@ -1,0 +1,85 @@
+// Styles the Webilia Connect page.
+
+body.daytidy_page_daytidy-connect {
+  --daytidy-font-family-base: 'DayTidy Inter', sans-serif;
+
+  .wui.daytidy-ui.daytidy-connect .daytidy-connect-refresh > button.wui-button.wui-button--icon {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .wui.daytidy-ui.wui-modal {
+    .wui-modal__panel {
+      border-radius: var(--daytidy-radius-10);
+      box-shadow: var(--daytidy-shadow-subtle);
+    }
+
+    .wui-modal__header,
+    .wui-modal__footer {
+      padding-block: var(--daytidy-space-12);
+    }
+
+    .wui-modal__header h2 {
+      @include daytidy-admin-panel-title;
+    }
+  }
+}
+
+.wui.daytidy-connect {
+  --daytidy-badge-success-text-color: var(--daytidy-brand-green-600);
+
+  padding: var(--wui-space-5);
+
+  h2,
+  p,
+  form {
+    margin: 0;
+  }
+
+  .wui-stack > .wui-badge,
+  .wui-stack > .wui-button {
+    align-self: start;
+  }
+
+  .wui-input {
+    max-inline-size: 420px;
+  }
+
+  .daytidy-connect-card-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--wui-space-3);
+  }
+
+  .daytidy-connect-refresh {
+    display: contents;
+
+    > [data-daytidy-connect-message] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  [data-daytidy-connect-message]:empty {
+    display: none;
+  }
+
+  .daytidy-connect-license-row {
+    align-items: end;
+
+    .daytidy-connect-license-label {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+    }
+
+    .wui-field {
+      flex: 1 1 280px;
+      min-inline-size: 0;
+      max-inline-size: 420px;
+    }
+
+    .wui-button {
+      flex-shrink: 0;
+      min-block-size: var(--daytidy-button-height);
+    }
+  }
+}

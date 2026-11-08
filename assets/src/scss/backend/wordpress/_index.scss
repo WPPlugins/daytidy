@@ -1,0 +1,9 @@
+// Imports native WordPress admin adjustments in cascade order.
+
+@import 'screens/chrome';
+@import 'controls/wordpress';
+@import 'screens/post-editor';
+@import 'screens/screen-options';
+@import 'screens/native-layout';
+@import 'screens/list-tables';
+@import 'controls/daytidy';

@@ -1,0 +1,92 @@
+// Themes DayTidy controls inside WordPress screens.
+
+// Include #wpbody to beat WordPress ID-scoped control rules, and the other roots
+// for DayTidy controls mounted outside the page content.
+body.daytidy-admin-screen :is(#wpbody, .daytidy-ui, .daytidy-engagement) .daytidy-button {
+  @include daytidy-button-theme;
+  @include daytidy-primary-button-theme;
+
+  &--secondary {
+    @include daytidy-secondary-button-theme;
+    width: max-content;
+  }
+
+  &--neutral {
+    @include daytidy-neutral-button-theme;
+  }
+
+  &--ghost,
+  &--tertiary {
+    @include daytidy-ghost-button-theme;
+  }
+
+  &--link {
+    @include daytidy-link-button-theme;
+  }
+
+  &--danger {
+    background: var(--daytidy-danger-color);
+
+    &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+      background: var(--daytidy-danger-hover-color);
+    }
+  }
+
+  &--small {
+    min-block-size: var(--daytidy-button-small-height);
+    padding-block: var(--daytidy-space-2);
+    padding-inline: var(--daytidy-button-small-padding-inline);
+    line-height: var(--daytidy-line-height-20);
+  }
+
+  &--icon {
+    inline-size: var(--daytidy-button-height);
+    padding: var(--daytidy-button-padding-block);
+  }
+
+  &--icon.daytidy-copyable-code-button:not(.daytidy-copyable-textarea-button) {
+    min-block-size: auto;
+  }
+
+  &--small.daytidy-button--icon {
+    min-block-size: auto;
+    inline-size: var(--daytidy-button-small-height);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'],
+  &.daytidy-is-disabled,
+  &.disabled {
+    @include daytidy-disabled-button-theme;
+  }
+
+  &--secondary:is(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    padding-inline: var(--daytidy-space-6);
+    line-height: var(--daytidy-button-line-height);
+  }
+
+}
+
+body.daytidy-admin-screen :is(#wpbody, .daytidy-ui, .daytidy-engagement) :is(.daytidy-input, .daytidy-select, .daytidy-textarea) {
+  @include daytidy-fields;
+
+  max-inline-size: 100%;
+
+  &:is(input[type='date'], input[type='datetime-local'], input[type='month'], input[type='week'], input[type='time']) {
+    @include daytidy-date-indicator;
+  }
+}
+
+body.daytidy-admin-screen :is(#wpbody, .daytidy-ui, .daytidy-engagement) .daytidy-select {
+  @include daytidy-select-indicator;
+}
+
+body.daytidy-admin-screen :is(#wpbody, .daytidy-ui, .daytidy-engagement) :is(.daytidy-checkbox, .wui-choice input[type='checkbox'], .wp-list-table input[type='checkbox'], #screen-options-wrap input[type='checkbox'], #poststuff .postbox input[type='checkbox']:not(.daytidy-admin-switch input, .daytidy-admin-resource-delete-control input, .daytidy-single-offering-title-visibility input, .daytidy-admin-checkbox-switcher input)) {
+  @include daytidy-core-checkbox-theme;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.daytidy-button, .daytidy-input, .daytidy-select, .daytidy-textarea, .daytidy-checkbox) {
+    transition: none;
+  }
+}

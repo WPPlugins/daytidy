@@ -1,0 +1,73 @@
+// Styles switch and radio-toggle controls.
+
+@include daytidy-switch;
+
+.daytidy-radio-toggle
+{
+  box-sizing: border-box;
+  font-size: 0;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+
+  input
+  {
+    width: 0;
+    height: 0;
+    position: absolute;
+    inset-inline-start: -9999px;
+  }
+
+  input + label
+  {
+    margin: 0;
+    padding: .5rem 1.5rem;
+    box-sizing: border-box;
+    position: relative;
+    display: inline-block;
+    border: solid 1px var(--daytidy-gray-200);
+    background-color: var(--daytidy-white-color);
+    font-size: var(--daytidy-font-size-15);
+    text-align: center;
+    box-shadow: var(--daytidy-shadow-none);
+    transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-fast);
+
+    &:first-of-type
+    {
+      border-radius: var(--daytidy-control-radius) var(--daytidy-radius-none) var(--daytidy-radius-none) var(--daytidy-control-radius);
+      border-inline-end: none;
+    }
+
+    &:last-of-type
+    {
+      border-radius: var(--daytidy-radius-none) var(--daytidy-control-radius) var(--daytidy-control-radius) var(--daytidy-radius-none);
+      border-inline-start: none;
+    }
+  }
+
+  input:hover + label
+  {
+    border-color: var(--daytidy-primary-color);
+  }
+
+  input:checked + label
+  {
+    background-color: var(--daytidy-primary-color);
+    color: var(--daytidy-white-color);
+    border-color: var(--daytidy-primary-color);
+    z-index: var(--daytidy-z-raised);
+  }
+
+  @media(max-width: 800px)
+  {
+    input + label
+    {
+      padding: .75rem .25rem;
+      flex: 0 0 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+}

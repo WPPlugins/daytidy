@@ -1,0 +1,38 @@
+// Adjusts offering settings on narrow screens.
+
+@media (max-width: 767px)
+{
+	.daytidy-metabox-offering-data .daytidy-offering-data-form { max-width: none; }
+}
+
+.daytidy-metabox-offering-settings
+{
+	> .daytidy-form-stack
+	{
+		@include daytidy-core-field-group-gap;
+
+		> .daytidy-field-row-offset
+		{
+			display: block;
+
+			> .daytidy-col-label
+			{
+				display: none;
+			}
+
+			> .daytidy-col-field
+			{
+				width: 100%;
+				max-width: none;
+				padding-inline: 0;
+			}
+		}
+	}
+
+	.daytidy-field-control
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-3);
+	}
+}

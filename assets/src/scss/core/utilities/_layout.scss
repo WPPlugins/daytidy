@@ -1,0 +1,144 @@
+// Defines shared flex and layout utilities.
+
+.daytidy-flex { display: flex; flex-wrap: wrap; }
+.daytidy-flex-col { flex-direction: column; }
+.daytidy-flex-row { flex-direction: row; }
+.daytidy-flex-content-start { justify-content: flex-start; }
+.daytidy-flex-content-center { justify-content: center; }
+.daytidy-flex-content-end { justify-content: flex-end; }
+.daytidy-flex-content-evenly { justify-content: space-evenly; }
+.daytidy-flex-content-around { justify-content: space-around; }
+.daytidy-flex-content-between { justify-content: space-between; }
+
+.daytidy-stack,
+.daytidy-stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+}
+
+.daytidy-stack-xs { gap: var(--daytidy-space-2); }
+.daytidy-stack-sm { gap: var(--daytidy-space-4); }
+.daytidy-stack-lg { gap: var(--daytidy-space-10); }
+.daytidy-stack-xl { gap: var(--daytidy-space-16); }
+
+.daytidy-cluster,
+.daytidy-cluster-md {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-6);
+}
+
+.daytidy-cluster-xs { gap: var(--daytidy-space-2); }
+.daytidy-cluster-sm { gap: var(--daytidy-space-4); }
+.daytidy-cluster-lg { gap: var(--daytidy-space-10); }
+
+.daytidy-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-6);
+}
+
+.daytidy-form-stack.daytidy-form-one-and-half-space,
+.daytidy-form-one-and-half-space > .daytidy-form-stack {
+  gap: var(--daytidy-space-6);
+}
+
+.daytidy-form-stack.daytidy-form-double-space,
+.daytidy-form-double-space > .daytidy-form-stack {
+  gap: var(--daytidy-space-8);
+}
+
+.daytidy-flex-auto-column {
+  > div {
+    flex: auto;
+  }
+}
+
+.daytidy-flex-1 { flex: 1; }
+.daytidy-flex-2 { flex: 2; }
+.daytidy-flex-3 { flex: 3; }
+.daytidy-flex-4 { flex: 4; }
+.daytidy-flex-5 { flex: 5; }
+.daytidy-flex-6 { flex: 6; }
+
+.daytidy-no-bullets {
+  li {
+    list-style: none;
+  }
+}
+
+.daytidy-center {
+  display: flex;
+  justify-items: center;
+  align-items: center;
+}
+
+.daytidy-ul {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0;
+}
+
+.inside:has(.daytidy-metabox-stuck) {
+  margin: 0 !important;
+}
+
+.daytidy-metabox-stuck {
+  display: grid;
+  grid-template-columns: var(--daytidy-vertical-tab-panel-width) minmax(0, 1fr);
+  column-gap: var(--daytidy-space-10);
+  align-items: start;
+
+  > .daytidy-vertical-tabs {
+    width: var(--daytidy-vertical-tab-panel-width);
+    max-width: 100%;
+    min-width: var(--daytidy-vertical-tab-panel-width);
+    justify-self: start;
+  }
+
+  > .daytidy-vertical-tab-contents-wrapper {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .daytidy-metabox-stuck {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .daytidy-vertical-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+      min-width: 0;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--daytidy-gray-200);
+
+      li {
+        flex: 1 1 160px;
+
+        a {
+          text-align: start;
+
+          &:hover,
+          &.daytidy-is-active,
+          &.daytidy-vertical-tab-active {
+            padding-inline-end: var(--daytidy-space-10);
+          }
+        }
+      }
+    }
+
+    > .daytidy-vertical-tab-contents-wrapper {
+      width: 100%;
+    }
+  }
+}
+
+ul.daytidy-categories {
+  ul.daytidy-children {
+    padding-inline-start: var(--daytidy-space-8);
+    padding-top: var(--daytidy-space-3);
+  }
+}

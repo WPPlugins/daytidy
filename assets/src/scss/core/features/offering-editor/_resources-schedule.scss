@@ -1,0 +1,623 @@
+// Styles offering resources and scheduling controls.
+
+
+.daytidy-single-offering-metabox-settings
+{
+	.daytidy-field-row-offset
+	{
+		.daytidy-field-label
+		{
+			min-height: 0;
+		}
+	}
+
+	.wui-notice
+	{
+		margin: 0;
+	}
+
+	.daytidy-single-offering-booking-shortcode
+	{
+		width: fit-content;
+
+		.daytidy-offering-shortcode-label {
+			@include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+		}
+	}
+}
+
+.daytidy-metabox-offering-resources .daytidy-offering-resource-step-label,
+.daytidy-metabox-offering-schedule .daytidy-recurrence-section-label {
+	display: flex;
+	align-items: center;
+	gap: var(--daytidy-space-4);
+	@include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+}
+
+@media (max-width: 767px)
+{
+	.daytidy-single-offering-metabox-settings
+	{
+		.daytidy-field-label
+		{
+			justify-content: start;
+			min-height: auto;
+			text-align: start;
+		}
+	}
+}
+
+.daytidy-option-resource-managed-settings
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--daytidy-space-6);
+}
+
+.daytidy-option-scheduling-panel
+{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--daytidy-space-8);
+	padding: var(--daytidy-space-6) var(--daytidy-space-8);
+	border: 1px solid var(--daytidy-gray-500);
+	border-radius: var(--daytidy-radius-lg);
+	background: var(--daytidy-white-color);
+}
+
+.daytidy-option-scheduling-panel-main
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--daytidy-space-2);
+	min-width: 0;
+
+	h4,
+	p
+	{
+		margin: 0;
+	}
+}
+
+.daytidy-option-scheduling-modal-open
+{
+	display: inline-flex !important;
+	align-items: center;
+	gap: var(--daytidy-space-3);
+	flex: 0 0 auto;
+}
+
+.daytidy-option-scheduling-modal-body
+{
+	.daytidy-option-duration-inputs
+	{
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--daytidy-space-6);
+	}
+
+	.daytidy-option-scheduling-settings,
+	.daytidy-option-scheduling-section
+	{
+		display: flex;
+		flex-direction: column;
+		@include daytidy-core-field-group-gap;
+	}
+
+	.daytidy-option-scheduling-section
+	{
+		padding-bottom: var(--daytidy-space-8);
+		border-bottom: 1px solid var(--daytidy-gray-200);
+
+		&:last-child
+		{
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+	}
+
+	.daytidy-option-scheduling-section-header
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-2);
+
+		h4,
+		p
+		{
+			margin: 0;
+		}
+	}
+
+	.daytidy-row > [class*="daytidy-col-"]
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-3);
+	}
+
+	input[type="number"],
+	select
+	{
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	p.description
+	{
+		margin: 0;
+	}
+}
+
+.daytidy-option-resource-group
+{
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.daytidy-option-resource-checkboxes
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: var(--daytidy-space-4) var(--daytidy-space-8);
+	padding: var(--daytidy-space-6);
+	border: 1px solid var(--daytidy-gray-200);
+	border-radius: var(--daytidy-radius-md);
+	background: var(--daytidy-gray-100);
+
+	.daytidy-check-row
+	{
+		display: inline-flex;
+		align-items: center;
+		gap: var(--daytidy-space-3);
+		margin: 0;
+	}
+
+	input[type="checkbox"]
+	{
+		margin: 0;
+	}
+}
+
+@media (max-width: 782px)
+{
+	.daytidy-option-scheduling-panel
+	{
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.daytidy-option-scheduling-modal-open
+	{
+		justify-content: center;
+	}
+}
+
+// Body-mounted resource modals sit outside the metabox root, so they need the
+// same parent spacing between validation feedback and the workflow accordions.
+.wui.daytidy-offering-resource-modal .daytidy-offering-resource-body
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--daytidy-space-6);
+}
+
+.daytidy-metabox-offering-resources
+{
+	.daytidy-resource-required { color: var(--daytidy-danger-color); }
+	.daytidy-resource-validation:empty { display: none; }
+
+	.daytidy-offering-resource-list
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-6);
+	}
+
+	.daytidy-offering-resource-summary
+	{
+		.daytidy-offering-resource-title {
+			flex: 1;
+		}
+	}
+
+	.daytidy-offering-resource-title
+	{
+		font-weight: var(--daytidy-font-weight-semibold);
+	}
+
+	.daytidy-offering-resource-body
+	{
+		display: flex;
+		flex-direction: column;
+		@include daytidy-core-field-group-gap;
+		padding: var(--daytidy-space-8);
+	}
+
+	.daytidy-offering-resource-workflow
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-4);
+	}
+
+	.daytidy-offering-resource-step-summary
+	{
+		font-weight: var(--daytidy-font-weight-semibold);
+	}
+
+	.daytidy-offering-resource-step-index
+	{
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: var(--daytidy-radius-full);
+		color: var(--daytidy-white-color);
+		background: var(--daytidy-primary-color);
+		font-size: var(--daytidy-font-size-13);
+		line-height: var(--daytidy-line-height-13);
+	}
+
+	.daytidy-offering-resource-step-body
+	{
+		padding: var(--daytidy-space-8);
+	}
+
+	.daytidy-resource-field
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-3);
+
+		.description
+		{
+			margin: 0;
+		}
+
+		.daytidy-imagepicker-image-placeholder:empty
+		{
+			display: none;
+		}
+	}
+}
+
+.daytidy-offering-resource-row
+{
+	position: relative;
+	overflow: hidden;
+	border: 1px solid var(--daytidy-gray-300);
+	border-radius: var(--daytidy-radius-lg);
+	background: var(--daytidy-white-color);
+
+	> .daytidy-offering-resource-panel
+	{
+		border: 0 !important;
+		border-radius: 0;
+
+		> .daytidy-offering-resource-summary
+		{
+			display: flex;
+			justify-content: flex-start;
+			align-items: center;
+			gap: var(--daytidy-space-2);
+			box-sizing: border-box;
+			min-block-size: var(--daytidy-space-28);
+			padding-block: var(--daytidy-space-6);
+			padding-inline-start: var(--daytidy-space-6);
+			padding-inline-end: calc(var(--daytidy-space-28) * 2);
+			background: var(--daytidy-gray-100);
+
+			.daytidy-offering-resource-title { flex: 1; min-inline-size: 0; }
+
+			[class*='accordion-indicator']
+			{
+				flex-basis: var(--daytidy-space-14);
+				inline-size: var(--daytidy-space-14);
+				block-size: var(--daytidy-space-14);
+				background: var(--daytidy-white-color);
+				color: var(--daytidy-neutral-900);
+			}
+		}
+	}
+
+	.daytidy-offering-resource-actions
+	{
+		position: absolute;
+		inset-block-start: var(--daytidy-space-6);
+		inset-inline-end: var(--daytidy-space-6);
+		display: flex;
+		align-items: center;
+		gap: var(--daytidy-space-6);
+	}
+
+	.daytidy-offering-resource-delete-control
+	{
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		inline-size: var(--daytidy-button-height);
+		block-size: var(--daytidy-button-height);
+		margin: 0;
+		border: 1px solid var(--daytidy-neutral-200);
+		border-radius: var(--daytidy-radius-lg);
+		background: var(--daytidy-white-color);
+		color: var(--daytidy-neutral-900);
+		cursor: pointer;
+		transition: var(--daytidy-transition-colors);
+
+		input[type='checkbox']
+		{
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+
+		&:has(input:focus-visible) { box-shadow: var(--daytidy-shadow-focus); }
+		&:has(input:checked) { border-color: var(--daytidy-danger-color); color: var(--daytidy-danger-color); }
+	}
+
+	&:has(.daytidy-offering-resource-delete-control input:checked) > .daytidy-offering-resource-panel > .daytidy-offering-resource-summary
+	{
+		opacity: 0.6;
+	}
+}
+
+.wui.daytidy-ui .daytidy-offering-resource-row .daytidy-offering-resource-actions .wui-button.wui-button--icon:is(.daytidy-offering-resource-edit-control, .daytidy-offering-resource-remove-draft)
+{
+	border: 1px solid var(--daytidy-neutral-200);
+	border-radius: var(--daytidy-radius-lg);
+	background: var(--daytidy-white-color);
+	color: var(--daytidy-neutral-900);
+
+	&:hover:not(:disabled)
+	{
+		border-color: var(--daytidy-primary-color);
+		background: var(--daytidy-surface-subtle-color);
+		color: var(--daytidy-primary-color);
+	}
+}
+
+.daytidy-resource-check-label
+{
+	display: inline-flex;
+	align-items: center;
+	gap: var(--daytidy-space-3);
+}
+
+.daytidy-resource-schedule-table
+{
+	input[type="time"],
+	input[type="datetime-local"],
+	select
+	{
+		width: 100%;
+	}
+
+	.daytidy-resource-number-input
+	{
+		width: 84px;
+	}
+}
+
+.daytidy-resource-exceptions-table
+{
+	--daytidy-table-cell-padding-inline: var(--daytidy-space-4);
+	--daytidy-control-padding-inline: var(--daytidy-space-2);
+
+	:is(th, td):not(:nth-child(4))
+	{
+		// Let compact columns use their content width so Reason gets the remaining space.
+		width: 0;
+		white-space: nowrap;
+	}
+
+	input[type="datetime-local"]
+	{
+		width: auto;
+	}
+
+	select
+	{
+		width: fit-content;
+		field-sizing: content;
+	}
+
+	input[type="number"]
+	{
+		width: fit-content;
+		min-width: var(--daytidy-control-height);
+		field-sizing: content;
+	}
+
+	input[type="text"]
+	{
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+.daytidy-metabox-offering-schedule
+{
+	.daytidy-schedule-start-label-recurring,
+	.daytidy-schedule-duration-heading
+	{
+		display: none;
+	}
+}
+
+.daytidy-recurrence-container
+{
+	display: flex;
+	flex-direction: column;
+	flex-wrap: wrap;
+	gap: var(--daytidy-space-6);
+
+	hr
+	{
+		display: none;
+	}
+
+	.daytidy-recurrence-section
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-6);
+		padding: var(--daytidy-space-6);
+		border: 1px solid var(--daytidy-border-color-muted);
+		border-radius: var(--daytidy-radius-10);
+		background: var(--daytidy-white-color);
+
+		h4
+		{
+			font-size: var(--daytidy-font-size-15);
+			line-height: var(--daytidy-line-height-19);
+			margin: 0;
+
+		}
+
+		.daytidy-recurrence-items
+		{
+			padding-top: 0;
+			border-top: 0;
+		}
+
+		.daytidy-row > [class*="daytidy-col-"]:not(.daytidy-col-inline)
+		{
+			display: flex;
+			flex-direction: column;
+			gap: var(--daytidy-space-4);
+		}
+
+		&.daytidy-recurrence-section-count-until .daytidy-row > [class*="daytidy-col-"] > div[id^="daytidy_recurrence_"]
+		{
+			display: flex;
+			flex-direction: column;
+			gap: var(--daytidy-space-2);
+		}
+	}
+
+	.daytidy-toggle-bar
+	{
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: var(--daytidy-space-4);
+		row-gap: var(--daytidy-space-1);
+		align-items: center;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		appearance: none;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		font-size: var(--daytidy-font-size-15);
+		font-weight: var(--daytidy-font-weight-semibold);
+		line-height: var(--daytidy-line-height-19);
+		text-align: start;
+
+		.daytidy-subtitle
+		{
+			grid-column: 1;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			color: var(--daytidy-neutral-700);
+			font-size: var(--daytidy-font-size-sm);
+			font-weight: var(--daytidy-font-weight-normal);
+			line-height: var(--daytidy-line-height-21);
+		}
+
+		.daytidy-toggle-bar-icons
+		{
+			grid-column: 2;
+			display: inline-flex;
+			padding: 0;
+		}
+
+		&:hover .daytidy-toggle-bar-icons,
+		&:focus-within .daytidy-toggle-bar-icons
+		{
+			color: var(--daytidy-primary-700);
+		}
+	}
+
+	#daytidy_recurrence_custom_datetime_wrapper
+	{
+		display: inline-flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		> span
+		{
+			display: inline-flex;
+			align-items: center;
+			gap: var(--daytidy-space-3);
+			border: 1px solid var(--daytidy-primary-color);
+			background: var(--daytidy-primary-color);
+			color: var(--daytidy-white-color);
+			padding: var(--daytidy-space-2) var(--daytidy-space-6);
+			border-radius: var(--daytidy-radius-sm);
+
+			&.daytidy-need-confirm
+			{
+				background: var(--daytidy-white-color);
+				border-color: var(--daytidy-white-color);
+			}
+
+			.daytidy-recurrence-custom-datetime-remove
+			{
+				cursor: pointer;
+
+				display: inline-block;
+				color: var(--daytidy-white-color);
+				font-size: var(--daytidy-font-size-xs);
+			}
+		}
+	}
+
+	// Preview Section
+	.daytidy-recurrence-preview
+	{
+		ul
+		{
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--daytidy-space-4);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			li
+			{
+				display: inline-flex;
+				align-items: center;
+				box-sizing: border-box;
+				margin: 0;
+				min-height: 26px;
+				padding: 0 var(--daytidy-space-4);
+				border: 1px solid transparent;
+				border-radius: var(--daytidy-radius-md);
+				background: var(--daytidy-gray-200);
+				color: var(--daytidy-neutral-900);
+				font-size: var(--daytidy-font-size-xs);
+				line-height: var(--daytidy-line-height-18);
+			}
+		}
+	}
+}

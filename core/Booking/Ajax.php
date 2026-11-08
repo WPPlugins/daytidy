@@ -1,0 +1,140 @@
+<?php
+namespace DayTidy\Booking;
+
+use DayTidy\AjaxHandler;
+use DayTidy\AjaxResult;
+use DayTidy\AjaxValidationResult;
+use DayTidy\Booking\Draft as DraftBooking;
+use DayTidy\Booking\Form\Generator as BookingGenerator;
+use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
+use DayTidy\Modules\Booking\Coupons\Manager as CouponManager;
+use DayTidy\Data\Gateways;
+use Exception;
+
+class Ajax extends AjaxHandler implements AjaxHandlerInterface
+{
+    /**
+     * Constructor
+     */
+    public function __construct()
+    {
+        parent::__construct([
+            'action' => 'daytidy-booking',
+            'guest' => true,
+            'request_key' => 'daytidy',
+        ]);
+    }
+
+    /**
+     * Perform the Ajax Handler
+     * Security Checks are passed on this stage
+     *
+     * @param mixed[] $data
+     * @throws Exception
+     * @see AjaxHandler::run()
+     */
+    public function perform(array $data): AjaxResult
+    {
+        // Booking Request
+        $request = Request::get();
+
+        // Booking
+        $booking = (new DraftBooking())->setRequest();
+
+        // Next Step
+        $step = $booking->getStepToPerform($request);
+
+        // Booking Module Generator
+        $generator = new BookingGenerator($booking);
+
+        // Payment
+        if ($step === 'payment')
+        {
+            [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($booking);
+            if (!$coupon_valid) return AjaxResult::failure($coupon_message);
+
+            // Gateway
+            $gateway = $request && isset($request->gateway) ? $request->gateway : '';
+            $gateways = Gateways::enabled();
+            $requested_step = $request && isset($request->step) ? $request->step : '';
+
+            if ($requested_step !== 'payment')
+            {
+                return AjaxResult::success('', ['output' => $generator->getSteps()->start()]);
+            }
+
+            $payment_result = apply_filters(
+                'DayTidy/F__DayTidy/Booking/Ajax__payment/result',
+                null,
+                $booking,
+                $gateway,
+                $generator,
+                $request
+            );
+
+            if ($payment_result instanceof AjaxResult)
+            {
+                return $payment_result;
+            }
+
+            if (isset($gateways[$gateway]))
+            {
+                $result = $gateways[$gateway]->perform([
+                    'booking' => $booking,
+                ]);
+
+                if (!$result->successful()) return AjaxResult::failure($result->message() ?: esc_html__('Payment could not be completed.', 'daytidy'));
+
+                return AjaxResult::success('', ['output' => $generator->thankyou((string) $result->value('html', '')), 'url' => $result->value('url', ''), 'payment' => 1]);
+            }
+
+            return AjaxResult::failure(esc_html__('Selected payment gateway is not available.', 'daytidy'));
+        }
+
+        // Response
+        return AjaxResult::success('', ['output' => $generator->getSteps()->start()]);
+    }
+
+    /**
+     * @param mixed[] $data
+     */
+    public function validate(array $data): AjaxValidationResult
+    {
+        $status = true;
+        $errors = [];
+
+        // Request Parameters
+        $request = Request::get();
+
+        $offering = $request->offering ?? 0;
+        $method = $request->method ?? '';
+        $id = $request->id ?? '';
+
+        // Bad Offering
+        if (!$offering || !is_numeric($offering))
+        {
+            $status = false;
+            $errors[] = esc_html__("Offering is required.", 'daytidy');
+        }
+
+        // Bad Method
+        if (!$method)
+        {
+            $status = false;
+            $errors[] = esc_html__("Booking method is required.", 'daytidy');
+        }
+
+        // Bad ID
+        if (!$id)
+        {
+            $status = false;
+            $errors[] = esc_html__("Booking ID is required.", 'daytidy');
+        }
+
+        // Validation Results
+        $results = AjaxValidationResult::fromState($status, $errors);
+
+        // Validation
+        return AjaxValidationResult::from(apply_filters('DayTidy/F__DayTidy/Booking/Ajax__validate/results', $results->toArray(), $request));
+    }
+}

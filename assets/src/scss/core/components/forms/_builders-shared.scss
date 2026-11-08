@@ -1,0 +1,209 @@
+// Styles reusable collection and pool builders.
+
+// Pool Area
+// Used in Taxonomy Pools and Form Builders
+ul.daytidy-pool,
+.daytidy-editable-collection {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-collection-gap);
+  position: relative;
+  min-height: 84px;
+  border: var(--daytidy-collection-dash-width) dashed var(--daytidy-collection-border-color);
+  background: var(--daytidy-collection-background-color);
+  border-radius: var(--daytidy-collection-radius);
+  padding-block: var(--daytidy-collection-padding-block) !important;
+  padding-inline: var(--daytidy-collection-padding-inline) !important;
+
+  &::before {
+    display: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:empty {
+    min-height: 84px;
+  }
+
+  > li,
+  > .daytidy-list-row {
+    margin-bottom: 0;
+    padding-block: var(--daytidy-collection-item-padding-block);
+    padding-inline: var(--daytidy-collection-item-padding-inline);
+    background: var(--daytidy-collection-item-background-color);
+    border-radius: var(--daytidy-collection-item-radius);
+    border: 1px solid var(--daytidy-collection-item-border-color);
+    font-size: var(--daytidy-font-size-sm);
+
+    p {
+      font-size: var(--daytidy-font-size-sm);
+    }
+
+    .daytidy-sortable-handle {
+      cursor: move;
+      display: inline-block;
+      padding-block: var(--daytidy-space-2);
+      padding-inline: 0 var(--daytidy-space-2);
+    }
+
+
+
+  }
+}
+
+.daytidy-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+
+  h3 {
+    margin: 0;
+    color: var(--daytidy-neutral-900);
+    font-size: var(--daytidy-font-size-lg);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: 26px;
+  }
+
+  > .daytidy-builder-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+    margin: 0;
+
+    > [class*="daytidy-col-"] {
+      flex: 0 0 auto;
+      width: auto;
+      max-width: none;
+      min-width: 0;
+      padding: 0;
+    }
+  }
+
+  > .daytidy-form-one-and-half-space {
+    margin: 0;
+
+    > .daytidy-col-12 {
+      display: flex;
+      justify-content: flex-start;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      padding: 0;
+    }
+  }
+
+  .daytidy-builder-pool {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .daytidy-builder-pool:empty {
+    min-height: 84px;
+  }
+}
+
+.daytidy-form-builder-field,
+.daytidy-fees-builder-fee,
+.daytidy-taxes-builder-tax {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  margin: 0;
+
+  // These items provide their own header/body spacing. Override the shared
+  // pool-row padding so expanded editors do not receive a second inset.
+  padding: 0 !important;
+  border: 1px solid var(--daytidy-collection-item-border-color);
+  border-radius: var(--daytidy-collection-item-radius);
+  background: var(--daytidy-collection-item-background-color);
+}
+
+.daytidy-form-builder-field:has(> .daytidy-pool-options:not(.daytidy-is-hidden)),
+.daytidy-fees-builder-fee:has(> .daytidy-pool-options:not(.daytidy-is-hidden)),
+.daytidy-taxes-builder-tax:has(> .daytidy-pool-options:not(.daytidy-is-hidden)) {
+  border: 2px solid var(--daytidy-primary-color);
+  border-radius: var(--daytidy-collection-expanded-radius);
+}
+
+.daytidy-form-builder-field-header,
+.daytidy-form-builder-field-header.daytidy-row,
+.daytidy-fees-builder-item-header,
+.daytidy-fees-builder-item-header.daytidy-row,
+.daytidy-taxes-builder-item-header,
+.daytidy-taxes-builder-item-header.daytidy-row {
+  display: flex;
+  align-items: center;
+  gap: var(--daytidy-space-4);
+  min-height: 0;
+  margin: 0;
+  padding-block: var(--daytidy-collection-item-padding-block);
+  padding-inline: var(--daytidy-collection-item-padding-inline);
+
+  > [class*="daytidy-col-"] {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+.daytidy-form-builder-field-title,
+.daytidy-fees-builder-item-title,
+.daytidy-taxes-builder-item-title,
+.daytidy-form-builder-field-actions,
+.daytidy-fees-builder-item-actions,
+.daytidy-taxes-builder-item-actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.daytidy-form-builder-field-title,
+.daytidy-fees-builder-item-title,
+.daytidy-taxes-builder-item-title {
+  gap: var(--daytidy-space-4);
+  flex: 1 1 auto !important;
+}
+
+.daytidy-form-builder-field-actions,
+.daytidy-fees-builder-item-actions,
+.daytidy-taxes-builder-item-actions {
+  flex: 0 0 auto !important;
+  justify-content: flex-end;
+  gap: var(--daytidy-space-3);
+}
+
+.daytidy-form-builder-field-heading,
+.daytidy-fees-builder-title-toggle,
+.daytidy-taxes-builder-title-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--daytidy-space-3);
+  max-width: 100%;
+  min-width: 0;
+  color: var(--daytidy-neutral-800);
+  font-size: var(--daytidy-font-size-sm);
+  font-weight: var(--daytidy-font-weight-medium);
+  line-height: 20px;
+  text-align: start;
+
+  .daytidy-muted {
+    color: var(--daytidy-neutral-600);
+    font-weight: var(--daytidy-font-weight-normal);
+  }
+}
+
+.daytidy-form-builder-field-label-text,
+.daytidy-fees-builder-label-text,
+.daytidy-taxes-builder-label-text {
+  overflow-wrap: anywhere;
+}

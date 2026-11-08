@@ -1,0 +1,163 @@
+// Styles the admin taxonomy-pool editor.
+
+
+// Offering editor taxonomy pools share one layout in every tab and state.
+.post-type-daytidy-offering .daytidy-taxonomy-pool-editor
+{
+    gap: var(--daytidy-space-6);
+
+    > .daytidy-vertical-tab-intro
+    {
+        order: 0;
+    }
+
+    > .daytidy-taxonomy-pool-controls
+    {
+        order: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 240px) auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: var(--daytidy-space-4);
+
+        > [class*="daytidy-col-"]
+        {
+            width: auto;
+            min-width: 0;
+            padding: 0;
+        }
+
+        .daytidy-taxonomy-pool-dropdown-wrapper { grid-column: 1; }
+        .daytidy-taxonomy-pool-select-wrapper { grid-column: 2; }
+        > .daytidy-text-end
+        {
+            grid-column: 3;
+            justify-content: flex-end;
+        }
+    }
+
+    &.daytidy-taxonomy-pool-empty > .daytidy-taxonomy-pool-controls
+    {
+        grid-template-columns: minmax(0, 1fr);
+
+        > .daytidy-text-end { grid-column: 1; }
+    }
+
+    &.daytidy-taxonomy-pool-presenter-form-open > .daytidy-taxonomy-pool-controls
+    {
+        display: none;
+    }
+
+    > .daytidy-taxonomy-pool-add-new-wrapper
+    {
+        order: 2;
+        display: none;
+
+        &.daytidy-taxonomy-pool-presenter-form-open
+        {
+            display: flex;
+        }
+
+        > .daytidy-row:first-child,
+        .daytidy-field-row
+        {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--daytidy-space-2);
+            margin: 0;
+
+            > [class*="daytidy-col-"]
+            {
+                width: 100%;
+                max-width: none;
+                padding: 0;
+            }
+
+            label
+            {
+                min-height: 0;
+                text-align: start;
+            }
+
+            input,
+            select,
+            textarea
+            {
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        > .daytidy-row:first-child .description { display: none; }
+
+        .daytidy-taxonomy-pool-add-new-actions > .daytidy-col-12
+        {
+            padding-inline-start: 0;
+            justify-content: flex-end;
+            text-align: end;
+        }
+    }
+
+    > .daytidy-taxonomy-pool-selected
+    {
+        order: 3;
+
+        > .daytidy-taxonomy-pool-list-wrapper
+        {
+            width: 100%;
+            padding: 0;
+        }
+    }
+
+    > .daytidy-taxonomy-pool-empty-state-wrapper
+    {
+        order: 4;
+        width: 100%;
+
+        &.daytidy-is-hidden { display: none; }
+
+        .daytidy-taxonomy-pool-empty-state
+        {
+            width: 100%;
+            margin: 0;
+        }
+    }
+
+    > .daytidy-taxonomy-pool-success-message
+    {
+        order: 5;
+        &:empty { display: none; }
+    }
+
+    > .daytidy-taxonomy-pool-message
+    {
+        order: 6;
+        &:empty { display: none; }
+    }
+
+    &.daytidy-taxonomy-pool-no-selection .daytidy-taxonomy-pool-list:empty,
+    &.daytidy-taxonomy-pool-empty .daytidy-taxonomy-pool-list:empty
+    {
+        display: none;
+    }
+
+    &.daytidy-taxonomy-pool-no-selection > .daytidy-taxonomy-pool-selected,
+    &.daytidy-taxonomy-pool-empty > .daytidy-taxonomy-pool-selected
+    {
+        display: none;
+    }
+
+    @media (max-width: 767px)
+    {
+        > .daytidy-taxonomy-pool-controls
+        {
+            grid-template-columns: minmax(0, 1fr) auto;
+
+            > .daytidy-text-end
+            {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+            }
+        }
+    }
+}

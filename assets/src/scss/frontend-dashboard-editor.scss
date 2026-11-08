@@ -1,0 +1,16 @@
+// Builds frontend dashboard offering-editor styles.
+
+@import 'core/mixins/index';
+
+$daytidy-fe-include-font-face: false;
+@import 'frontend/general';
+@import 'frontend/dashboard/base';
+@import 'core/components/forms/numeric-controls';
+@import 'core/features/offering-editor/controls';
+@import 'core/features/offering-editor/data-agenda';
+@import 'core/features/offering-editor/responsive-options';
+@import 'frontend/dashboard/offering-editor-layout';
+@import 'core/features/offering-editor/settings';
+@import 'core/features/offering-editor/resources-schedule';
+@import 'core/features/offering-editor/taxonomy-pool';
+@import 'core/features/offering-editor/options';

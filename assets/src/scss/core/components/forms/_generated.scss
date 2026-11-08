@@ -1,0 +1,21 @@
+// Styles generated form fields and groups.
+
+.daytidy-generated-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--daytidy-space-6);
+
+	a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+		@include daytidy-text-link-theme;
+	}
+
+	:is(.wui-input, .wui-select, .wui-textarea) {
+		@include daytidy-fields;
+	}
+
+	.daytidy-field-control ul {
+		list-style: none;
+		margin-inline: 0;
+		padding-inline: 0;
+	}
+}

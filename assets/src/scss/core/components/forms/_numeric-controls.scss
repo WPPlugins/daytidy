@@ -1,0 +1,200 @@
+// Styles number spinner controls.
+
+// Number Spinner
+.daytidy-number-spinner {
+  --daytidy-number-spinner-control-size: var(--daytidy-control-height);
+  --daytidy-number-spinner-button-size: var(--daytidy-control-height);
+
+  display: grid;
+  grid-template-columns: var(--daytidy-number-spinner-button-size) minmax(0, 1fr) var(--daytidy-number-spinner-button-size);
+  align-items: stretch;
+  width: 100%;
+  height: var(--daytidy-number-spinner-control-size);
+  border: 0;
+  border-radius: var(--daytidy-control-radius);
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  background: var(--daytidy-white-color);
+
+  input {
+    display: block;
+    grid-column: 2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    border: 1px solid var(--daytidy-control-border-color);
+    border-radius: 0 !important;
+    margin: 0;
+    padding: 0 var(--daytidy-space-3);
+    font-size: var(--daytidy-font-size-base);
+    line-height: var(--daytidy-line-height-24);
+    text-align: center;
+
+    &:focus {
+      border-color: var(--daytidy-control-border-color);
+      outline: none;
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 var(--daytidy-focus-ring-width) var(--daytidy-focus-ring-color);
+    }
+  }
+
+  .daytidy-ns-btn {
+    display: flex;
+    min-width: 0;
+    font-size: 0;
+
+    &:first-child {
+      grid-column: 1;
+    }
+
+    &:last-child {
+      grid-column: 3;
+    }
+
+    .daytidy-number-spinner-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-width: none;
+      border: 1px solid var(--daytidy-control-border-color);
+      border-radius: var(--daytidy-radius-none);
+      background: var(--daytidy-feedback-success-100);
+      color: var(--daytidy-primary-700);
+      cursor: pointer;
+      line-height: var(--daytidy-line-height-16);
+      padding: 0;
+      position: relative;
+      text-align: center;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--daytidy-primary-50);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 var(--daytidy-focus-ring-width) var(--daytidy-focus-ring-color);
+      }
+
+      &:disabled,
+      &.daytidy-is-disabled {
+        background: var(--daytidy-disabled-background-color);
+        color: var(--daytidy-disabled-text-color);
+        cursor: not-allowed;
+      }
+    }
+
+    // Keep the segmented control seams clean where buttons meet the value input.
+    &:first-child .daytidy-number-spinner-button {
+      border-right: 0;
+      border-radius: var(--daytidy-control-radius) 0 0 var(--daytidy-control-radius);
+    }
+
+    &:last-child .daytidy-number-spinner-button {
+      border-left: 0;
+      border-radius: 0 var(--daytidy-control-radius) var(--daytidy-control-radius) 0;
+    }
+
+    .daytidy-icon-scope {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      .wui-icon {
+        font-size: var(--daytidy-font-size-lg);
+      }
+    }
+  }
+
+  &.daytidy-vertical-spinner {
+    --daytidy-number-spinner-control-size: var(--daytidy-space-18);
+    --daytidy-number-spinner-button-size: var(--daytidy-space-14);
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--daytidy-number-spinner-button-size) minmax(0, 1fr) var(--daytidy-number-spinner-button-size);
+    width: 72px;
+    height: calc((var(--daytidy-number-spinner-button-size) * 2) + var(--daytidy-number-spinner-control-size));
+
+    .daytidy-ns-btn {
+      &:first-child {
+        grid-column: 1;
+        grid-row: 1;
+
+        .daytidy-number-spinner-button {
+          border: 1px solid var(--daytidy-control-border-color);
+          border-block-end: 0;
+          border-radius: var(--daytidy-control-radius) var(--daytidy-control-radius) 0 0;
+        }
+      }
+
+      &:last-child {
+        grid-column: 1;
+        grid-row: 3;
+
+        .daytidy-number-spinner-button {
+          border: 1px solid var(--daytidy-control-border-color);
+          border-block-start: 0;
+          border-radius: 0 0 var(--daytidy-control-radius) var(--daytidy-control-radius);
+        }
+      }
+
+      .daytidy-number-spinner-button {
+        width: 100%;
+      }
+    }
+
+    input {
+      grid-column: 1;
+      grid-row: 2;
+      height: 100%;
+    }
+  }
+}
+
+body.daytidy-admin-screen .daytidy-number-spinner {
+  --daytidy-number-spinner-control-size: var(--daytidy-space-16);
+  --daytidy-number-spinner-button-size: var(--daytidy-space-16);
+
+  width: var(--daytidy-size-120);
+
+  &.daytidy-vertical-spinner {
+    --daytidy-number-spinner-control-size: var(--daytidy-space-18);
+    --daytidy-number-spinner-button-size: var(--daytidy-space-16);
+
+    width: var(--daytidy-space-16);
+  }
+}
+
+// Duration Picker
+.daytidy-duration-picker {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--daytidy-space-8);
+
+  h5 {
+    font-size: var(--daytidy-font-size-base);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: var(--daytidy-line-height-20);
+    margin: 0;
+    text-align: center;
+  }
+
+  .daytidy-duration-picker-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+    width: 72px;
+  }
+}

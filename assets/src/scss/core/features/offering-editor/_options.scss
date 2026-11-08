@@ -1,0 +1,143 @@
+// Styles offering option panels.
+
+
+// Options
+.daytidy-metabox-options
+{
+	.daytidy-offering-option-label,
+	.daytidy-option-resource-label,
+	.daytidy-option-configure-label {
+		@include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+	}
+
+	.daytidy-options-wrapper
+	{
+		display: flex;
+		flex-direction: column;
+		@include daytidy-core-field-group-gap;
+
+		&:empty
+		{
+			padding: 0;
+		}
+
+		.daytidy-option
+		{
+			display: flex;
+			flex-direction: column;
+			gap: var(--daytidy-space-6);
+			padding: var(--daytidy-space-12);
+			border-radius: var(--daytidy-radius-sm);
+			border: 1px solid var(--daytidy-gray-600);
+			background: var(--daytidy-gray-100);
+
+			.daytidy-option-name-row
+			{
+				display: flex;
+				align-items: end;
+				justify-content: space-between;
+				gap: var(--daytidy-space-3);
+
+				> [class*="daytidy-col-"]
+				{
+					grid-column: auto;
+					width: auto;
+					max-width: none;
+					padding: 0;
+				}
+
+				> .daytidy-col-10 { flex: 1 1 auto; min-width: 0; }
+				> .daytidy-option-delete { flex: 0 0 auto; }
+			}
+
+			.daytidy-option-remove
+			{
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: var(--daytidy-space-12);
+				height: var(--daytidy-space-12);
+				cursor: pointer;
+				font-size: var(--daytidy-font-size-base);
+				line-height: var(--daytidy-line-height-16);
+			}
+
+			label
+			{
+				&.daytidy-option-block
+				{
+					display: block;
+				}
+			}
+
+			.daytidy-option-main-row,
+			.daytidy-option-advanced-options > .daytidy-row
+			{
+				> [class*="daytidy-col-"]
+				{
+					display: flex;
+					flex-direction: column;
+					gap: var(--daytidy-space-4);
+				}
+			}
+
+			.daytidy-option-count-header
+			{
+				position: relative;
+				padding-inline-end: calc(var(--daytidy-space-12) + var(--daytidy-space-2));
+			}
+
+			textarea
+			{
+				padding: 8px;
+			}
+
+			.daytidy-option-advanced-options-trigger
+			{
+				min-height: var(--daytidy-control-height);
+			}
+
+			.daytidy-option-advanced-options
+			{
+				display: flex;
+				flex-direction: column;
+				@include daytidy-core-field-group-gap;
+				padding-top: var(--daytidy-space-8);
+			}
+
+			.daytidy-option-sales-window-row
+			{
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				@include daytidy-core-field-group-gap;
+				column-gap: var(--daytidy-space-8);
+
+				> [class*="daytidy-col-"]
+				{
+					min-width: 0;
+				}
+
+				.daytidy-flex
+				{
+					display: grid;
+					grid-template-columns: minmax(72px, 0.55fr) minmax(0, 0.8fr) minmax(0, 1.65fr);
+					gap: var(--daytidy-space-3);
+
+					> input,
+					> select
+					{
+						min-width: 0;
+						width: 100%;
+					}
+
+				}
+			}
+		}
+	}
+}
+
+// Scheduling settings are mounted at the document body, outside the option card.
+.wui.daytidy-option-scheduling-modal .daytidy-option-resource-checkboxes input[type="checkbox"]
+{
+	@include daytidy-core-checkbox-theme;
+}

@@ -1,0 +1,124 @@
+// Styles native WordPress list-table controls.
+
+// Both native table toolbars share sizing and spacing, including the footer.
+body.daytidy-native-screen #wpbody #posts-filter {
+  .tablenav {
+    block-size: auto;
+    min-block-size: var(--daytidy-button-height);
+
+    > .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--daytidy-button-gap);
+      float: none;
+      min-inline-size: 0;
+      padding: 0;
+
+      select {
+        flex: 0 1 auto;
+        inline-size: auto;
+        min-inline-size: var(--daytidy-list-select-min-width);
+        max-inline-size: var(--daytidy-list-select-max-width);
+        margin: 0;
+      }
+    }
+
+    > .bulkactions {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      inline-size: max-content;
+
+      > .button {
+        flex-shrink: 0;
+      }
+    }
+
+    &.top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--daytidy-button-gap);
+
+      > .actions:not(.bulkactions) {
+        flex: 1 1 auto;
+      }
+
+      > .tablenav-pages {
+        display: none;
+      }
+    }
+
+    &.bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--daytidy-space-4);
+
+      > .tablenav-pages {
+        float: none;
+        margin: 0;
+        /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Auto margin aligns this flex toolbar item at the end without adding fixed spacing. */
+        margin-inline-start: auto;
+      }
+
+      br.clear {
+        display: none;
+      }
+    }
+
+    > .tablenav-pages {
+      gap: var(--daytidy-space-6);
+
+      .displaying-num {
+        margin: 0;
+      }
+
+      &:not(.one-page):not(.no-pages) .pagination-links {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--daytidy-space-2);
+      }
+
+      .paging-input {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--daytidy-space-2);
+      }
+
+      .tablenav-paging-text {
+        float: none;
+        inline-size: auto;
+        padding-block-start: 0;
+        line-height: var(--daytidy-button-line-height-relaxed);
+      }
+
+      .pagination-links :is(a.button, span.button) {
+        box-sizing: border-box;
+        inline-size: var(--daytidy-button-height);
+        padding-inline: 0;
+      }
+
+      // WordPress's .wp-core-ui .button.disabled uses !important colors.
+      .pagination-links .tablenav-pages-navspan.button.disabled {
+        color: var(--daytidy-disabled-text-color) !important;
+        background: var(--daytidy-disabled-background-color) !important;
+        border: 0 !important;
+      }
+    }
+  }
+
+  .search-box input[type='search'] {
+    inline-size: var(--daytidy-list-search-width);
+    max-inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.daytidy-admin-screen #wpbody :is(#posts-filter, #poststuff, #addtag, #edittag, #screen-options-wrap, .search-form, .inline-edit-row, .daytidy-notification-table-form, .daytidy-resources-list-panel) {
+    :is(.button, input, select, textarea) {
+      transition: none;
+    }
+  }
+}
+

@@ -1,0 +1,13 @@
+// Adjusts offering options on narrow screens.
+
+
+@media (max-width: 767px)
+{
+	.daytidy-metabox-options
+	{
+		.daytidy-option-sales-window-row
+		{
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}

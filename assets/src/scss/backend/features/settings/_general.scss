@@ -1,0 +1,186 @@
+// Styles general settings.
+
+.daytidy-settings-general-wrap {
+  gap: 0;
+  margin-top: 0;
+
+  > form {
+    gap: 0;
+  }
+
+  .daytidy-settings-tabs {
+    column-gap: 0;
+    align-items: start;
+  }
+
+  .daytidy-settings-vertical-tabs {
+    align-self: stretch;
+  }
+
+  .daytidy-settings-vertical-tab {
+    position: relative;
+
+    .daytidy-settings-tab-label,
+    .daytidy-settings-subtab-label {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+    }
+  }
+
+  .daytidy-settings-tab-contents-wrapper {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    @include daytidy-core-field-group-gap;
+    min-width: 0;
+    overflow: hidden;
+    border: none;
+  }
+
+  .daytidy-settings-tab-content {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .daytidy-settings-panel {
+    display: flex;
+    flex-direction: column;
+    @include daytidy-core-field-group-gap;
+  }
+
+  .daytidy-settings-panel .daytidy-form-stack {
+    gap: var(--daytidy-space-6);
+  }
+
+  .daytidy-settings-format-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-3);
+    margin: 0;
+
+    > [class*="daytidy-col-"] {
+      width: 100%;
+      max-width: 100%;
+      min-height: 0;
+      padding: 0;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  .daytidy-settings-panel .daytidy-field-row:not(.daytidy-field-row-full):not(.daytidy-admin-fields-gap) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-3);
+    margin: 0;
+  }
+
+  .daytidy-settings-panel .daytidy-field-row-full {
+    margin: 0;
+  }
+
+  .daytidy-settings-panel .daytidy-field-row > [class*="daytidy-col-"] {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .daytidy-settings-panel .daytidy-field-label,
+  .daytidy-settings-panel .daytidy-col-label {
+    justify-content: start;
+    min-height: 0;
+    text-align: start;
+  }
+
+  .daytidy-settings-panel .daytidy-field-control,
+  .daytidy-settings-panel .daytidy-col-field {
+    gap: var(--daytidy-space-2);
+  }
+
+  .daytidy-settings-panel .daytidy-field-row .wui-field__label:not(.daytidy-admin-fields-label) {
+    color: var(--daytidy-neutral-900);
+    font-size: var(--daytidy-font-size-11);
+    font-weight: var(--daytidy-font-weight-medium);
+    line-height: var(--daytidy-line-height-14);
+  }
+
+  .daytidy-settings-panel .daytidy-field-row p.description:not([class*="daytidy-admin-description"]) {
+    margin: 0;
+    color: var(--daytidy-neutral-600);
+    font-size: var(--daytidy-font-size-xs);
+    line-height: var(--daytidy-line-height-18);
+  }
+
+  .daytidy-settings-panel .daytidy-field-row:not(.daytidy-admin-fields-gap):has(> .daytidy-field-control > .daytidy-admin-switch) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--daytidy-space-2) var(--daytidy-space-3);
+    align-items: center;
+
+    > .daytidy-field-control {
+
+      > .daytidy-admin-switch {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      > p.description {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+
+    > .daytidy-field-label {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .daytidy-settings-panel input[type="text"],
+  .daytidy-settings-panel input[type="number"],
+  .daytidy-settings-panel input[type="search"],
+  .daytidy-settings-panel select,
+  .daytidy-settings-panel textarea {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-block: var(--daytidy-control-padding-block);
+    padding-inline: var(--daytidy-space-6);
+  }
+
+  .daytidy-settings-panel .wui-notice {
+    width: 100%;
+    min-block-size: 44px;
+    padding: var(--daytidy-space-6);
+    font-size: var(--daytidy-font-size-xs);
+    line-height: 18px;
+  }
+
+  .daytidy-settings-format-preview {
+    color: var(--daytidy-neutral-400);
+    @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+    font-weight: var(--daytidy-font-weight-normal);
+  }
+
+  .daytidy-settings-save-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--daytidy-space-3);
+    margin: 0;
+
+    .daytidy-form-submit {
+      min-height: var(--daytidy-button-height);
+    }
+
+    .daytidy-message {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+  }
+}
+

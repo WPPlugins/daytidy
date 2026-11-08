@@ -1,0 +1,264 @@
+// Styles the notification center page.
+
+body[class*="_page_daytidy-notification-center"] {
+  .daytidy-admin-main {
+    font-family: 'DayTidy Inter', sans-serif;
+  }
+
+  .daytidy-notification-notice-area {
+    margin-block-end: var(--daytidy-space-12);
+
+    .notice,
+    .wui-notice {
+      margin: 0;
+      border-radius: var(--daytidy-radius-10);
+    }
+  }
+
+  .daytidy-notification-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-12);
+  }
+
+  .daytidy-notification-panel {
+    box-sizing: border-box;
+    overflow: hidden;
+    width: 100%;
+    border: 1px solid var(--daytidy-table-border-color);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+    padding: var(--daytidy-space-12);
+  }
+
+  .daytidy-notification-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-8);
+  }
+
+  .daytidy-notification-table-filters {
+
+    .daytidy-list-filter-control {
+      min-inline-size: 0;
+    }
+
+    .daytidy-notification-booking-filter {
+      flex: 0 0 180px;
+      inline-size: 180px;
+    }
+
+    .daytidy-notification-recipient-filter {
+      flex: 0 0 150px;
+      inline-size: 150px;
+    }
+
+    .daytidy-notification-select-filter {
+      flex: 0 0 150px;
+      inline-size: 150px;
+    }
+
+    #post-query-submit {
+      min-inline-size: 74px;
+    }
+  }
+
+  .daytidy-notification-table-filters--reminders {
+    gap: var(--daytidy-space-6);
+
+    .daytidy-notification-booking-filter {
+      flex-basis: 260px;
+      inline-size: 260px;
+    }
+
+    .daytidy-notification-select-filter {
+      flex-basis: 180px;
+      inline-size: 180px;
+    }
+  }
+
+  .daytidy-notification-delivery-subject {
+    text-align: start;
+  }
+
+  .daytidy-notification-delivery-email-preview {
+    display: grid;
+    gap: var(--daytidy-space-4);
+
+    .daytidy-notification-participant-fields {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+
+      .daytidy-notification-participant-field-label {
+        @include daytidy-typography(null, null, var(--daytidy-font-weight-medium));
+      }
+
+      .daytidy-notification-participant-field-value {
+        margin: 0;
+        @include daytidy-typography(null, null, var(--daytidy-font-weight-normal));
+      }
+    }
+  }
+
+  .daytidy-notification-delivery-email-preview p {
+    margin: 0;
+  }
+
+  .daytidy-notification-delivery-current {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+
+  .daytidy-notification-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--daytidy-space-8);
+  }
+
+  .daytidy-notification-overview-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 181px;
+    overflow: hidden;
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+    padding: 0;
+  }
+
+  .daytidy-notification-overview-card .wui-section__header {
+    box-sizing: border-box;
+    min-height: 45px;
+    margin-block-end: 0;
+    border-bottom: 1px solid var(--daytidy-neutral-200);
+    background: var(--daytidy-feedback-success-100);
+    padding: 14px var(--daytidy-space-10);
+  }
+
+  .daytidy-notification-overview-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-4);
+    padding: var(--daytidy-space-10);
+  }
+
+  .daytidy-notification-overview-card .daytidy-notification-overview-value {
+    display: block;
+    text-align: center;
+  }
+
+  .daytidy-notification-overview-description {
+    text-align: center;
+  }
+
+  .daytidy-notification-table-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-8);
+    min-inline-size: 0;
+  }
+
+  .daytidy-notification-table-form {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .tablenav {
+    height: auto;
+    margin: 0;
+    padding: 0;
+
+    &.top {
+      padding-block-end: 0;
+
+      > .tablenav-pages {
+        display: none;
+      }
+
+      > .bulkactions.hidden + .daytidy-notification-table-filters {
+        grid-column: 1;
+      }
+
+      .tablenav-pages {
+        text-transform: capitalize;
+      }
+    }
+
+    &.bottom {
+      margin: 0;
+      color: var(--daytidy-neutral-500);
+      font-size: var(--daytidy-font-size-11);
+      line-height: 14px;
+
+      .tablenav-pages {
+        font-size: var(--daytidy-font-size-11);
+        line-height: var(--daytidy-line-height-14);
+      }
+    }
+
+    .tablenav-pages {
+      color: var(--daytidy-neutral-600);
+      font-size: var(--daytidy-font-size-xs);
+      line-height: 18px;
+      margin: 0;
+    }
+  }
+
+  .daytidy-notification-table-scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--daytidy-space-8);
+    min-inline-size: 0;
+
+    > .tablenav.top,
+    > .wp-list-table {
+      grid-column: 1 / -1;
+    }
+
+    > .tablenav.bottom {
+      grid-column: 2;
+      grid-row: 3;
+      justify-self: end;
+    }
+
+    > .daytidy-notification-results-summary {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: center;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .daytidy-notification-overview-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 782px) {
+    .daytidy-notification-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .daytidy-notification-table-filters {
+      .daytidy-notification-booking-filter,
+      .daytidy-notification-recipient-filter,
+      .daytidy-notification-select-filter {
+        flex: 1 1 150px;
+        inline-size: min(100%, 260px);
+      }
+    }
+  }
+
+  .wp-list-table {
+    @include daytidy-data-table-theme;
+  }
+
+  .daytidy-notification-table-panel--delivery .wp-list-table {
+    --daytidy-table-header-padding-block: var(--daytidy-space-6);
+  }
+}
+
+@media (max-width: 782px) {
+  .daytidy-notification-role-checkboxes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

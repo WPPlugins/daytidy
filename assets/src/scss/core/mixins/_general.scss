@@ -1,0 +1,176 @@
+// Defines shared links, fields, dividers, surfaces, icons, and badge colors.
+
+// Frontend entrypoints import shared components without enabling admin link colors.
+$daytidy-admin-link-theme: false !default;
+
+// Themes the WordPress Classic Editor frame on either DayTidy surface.
+@mixin daytidy-core-classic-editor-theme {
+  :is(.wp-editor-tools, #wp-content-editor-tools) {
+    border-block-end: 0;
+  }
+
+  :is(.wp-editor-container, #wp-content-editor-container) {
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-surface-color);
+  }
+
+  .mce-toolbar-grp {
+    border-block-end: 1px solid var(--daytidy-collection-nested-border-color);
+    background: var(--daytidy-surface-color);
+  }
+
+  :is(.mce-tinymce, .mce-toolbar-grp, .quicktags-toolbar) {
+    border-radius: calc(var(--daytidy-radius-10) - 1px) calc(var(--daytidy-radius-10) - 1px) 0 0;
+  }
+
+  .wp-editor-area {
+    box-sizing: border-box;
+    border: 0;
+  }
+}
+
+@mixin daytidy-core-icon-scope {
+  .wui.daytidy-icon-scope {
+    display: flex;
+    color: inherit;
+  }
+
+  .wui-icon:is(.daytidy-fe-icon, .daytidy-admin-icon),
+  .wui-button .wui-icon:is(.daytidy-fe-icon, .daytidy-admin-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    font-size: 1rem;
+    line-height: 1rem;
+    text-align: center;
+    vertical-align: middle;
+  }
+}
+
+@mixin daytidy-text-link-theme {
+  @if $daytidy-admin-link-theme {
+    color: var(--daytidy-content-link-color);
+
+    &:visited {
+      color: var(--daytidy-content-link-color);
+    }
+
+    &:hover,
+    &:focus {
+      color: var(--daytidy-primary-hover-color);
+    }
+  }
+}
+
+@mixin daytidy-core-fields-label {
+  color: var(--daytidy-feedback-neutral-700);
+  font-size: var(--daytidy-font-size-13);
+  font-weight: var(--daytidy-font-weight-medium);
+  line-height: var(--daytidy-line-height-20);
+  margin: 0;
+}
+
+@mixin daytidy-core-description {
+  margin: 0;
+  @include daytidy-description(var(--daytidy-font-size-11), var(--daytidy-line-height-16));
+}
+
+@mixin daytidy-core-field-group-gap {
+  row-gap: var(--daytidy-space-6);
+}
+
+// Keep booking and payment status colors consistent across admin and portal views.
+@mixin daytidy-core-booking-status-badge-colors {
+  &.daytidy-booking-status-badge--2,
+  &.daytidy-booking-status-badge--1,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-declined,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-cancelled,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-expired,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-failed,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-failed,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-refunded,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-partially-refunded {
+    background: var(--daytidy-badge-danger-background-color);
+    color: var(--daytidy-badge-danger-text-color);
+  }
+
+  &.daytidy-booking-status-badge-1,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-confirmed,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-completed,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-paid,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-not-required {
+    background: var(--daytidy-badge-success-background-color);
+    color: var(--daytidy-badge-success-text-color);
+  }
+
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-pending {
+    background: var(--daytidy-badge-warning-background-color);
+    color: var(--daytidy-badge-warning-text-color);
+  }
+
+  &.daytidy-booking-status-badge-0,
+  &.daytidy-booking-status-badge-booking.daytidy-booking-status-badge-pending,
+  &.daytidy-booking-status-badge-payment.daytidy-booking-status-badge-unpaid {
+    background: var(--daytidy-badge-neutral-background-color);
+    color: var(--daytidy-badge-neutral-text-color);
+  }
+}
+
+@mixin daytidy-divider($edge: block-end) {
+  border-#{$edge}: 1px solid var(--daytidy-content-separator-color);
+}
+
+@mixin daytidy-surface($prefix: null) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  .#{$class-prefix}-surface {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--daytidy-space-12);
+    border: 1px solid var(--daytidy-frame-border-color);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-surface-color);
+
+    a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+      @include daytidy-text-link-theme;
+    }
+
+    &--subtle {
+      background: var(--daytidy-surface-subtle-color);
+    }
+
+    &--compact {
+      padding: var(--daytidy-space-8);
+    }
+  }
+}
+
+@mixin daytidy-table($prefix: null) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  .#{$class-prefix}-table {
+    @include daytidy-data-table-theme;
+
+    th,
+    td {
+      text-align: start;
+    }
+
+    &--compact :is(th, td) {
+      padding: var(--daytidy-space-4) var(--daytidy-space-6);
+    }
+  }
+}

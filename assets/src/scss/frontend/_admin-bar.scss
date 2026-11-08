@@ -1,0 +1,42 @@
+// Styles the DayTidy item in the frontend admin bar.
+
+#wpadminbar #wp-admin-bar-daytidy {
+  .daytidy-bar-link-title {
+    display: flex;
+    align-items: center;
+    gap: var(--daytidy-space-3, 6px);
+    height: 100%;
+  }
+
+  .daytidy-bar-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ab-sub-wrapper {
+    min-width: var(--daytidy-size-200, 200px);
+  }
+
+  .daytidy-bar-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--daytidy-space-7, 20px);
+  }
+
+  .daytidy-bar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .daytidy-bar-type {
+    border-radius: var(--daytidy-radius-sm, 4px);
+    background: var(--daytidy-gray-700, #667085);
+    color: var(--daytidy-text-color, #22272b);
+    font-size: var(--daytidy-font-size-xs, 12px);
+    line-height: var(--daytidy-line-height-15, 0.9375rem);
+    padding: var(--daytidy-space-1, 2px) var(--daytidy-space-4, 8px);
+  }
+}

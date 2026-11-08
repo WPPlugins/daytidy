@@ -1,0 +1,13 @@
+// Imports shared Sass mixins for DayTidy components.
+
+@import 'general';
+@import 'typography';
+@import 'accordion';
+@import 'fields';
+@import 'buttons';
+@import 'tables';
+
+// Keep two-argument description calls compatible with the shared typography scale.
+@mixin daytidy-description($size, $line-height, $weight: var(--daytidy-font-weight-normal)) {
+  @include daytidy-typography($size, $line-height, $weight);
+}

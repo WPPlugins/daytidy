@@ -1,0 +1,32 @@
+<?php
+namespace DayTidy\Menu\Menus;
+
+use DayTidy\Menu\Base;
+use DayTidy\Connect\Permissions;
+use DayTidy\Connect\Connection;
+use DayTidy\Connect\Hub;
+
+final class WebiliaConnect extends Base
+{
+    public function __construct()
+    {
+        parent::__construct(['parent' => 'daytidy', 'capability' => 'manage_options', 'slug' => 'daytidy-connect', 'callback' => [$this, 'output'], 'position' => 30]);
+        $this->tab = ($_GET['tab'] ?? '') === 'licenses' ? 'licenses' : 'connect';
+    }
+    public function label(): string { return esc_html__('Webilia Connect', 'daytidy'); }
+    public function title(): string { return esc_html__('Webilia Connect', 'daytidy'); }
+    /** @return array<int, array<string, mixed>> */
+    public function navigation(): array
+    {
+        return [
+            ['title' => __('Connect', 'daytidy'), 'url' => Connection::url(), 'selected' => $this->tab === 'connect', 'icon' => 'wui-icon--plug'],
+            ['title' => __('Licenses', 'daytidy'), 'url' => Connection::url('licenses'), 'selected' => $this->tab === 'licenses', 'icon' => 'wui-icon--key'],
+        ];
+    }
+    public function output(): void
+    {
+        Permissions::enforce();
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hub escapes product markup and shared renderers escape status text.
+        echo Hub::render($this->tab);
+    }
+}

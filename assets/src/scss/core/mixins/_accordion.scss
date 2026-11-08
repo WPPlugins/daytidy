@@ -1,0 +1,105 @@
+// Defines accordion layout and interaction mixins.
+
+@mixin daytidy-accordion($prefix: null) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  $section-selector: '.#{$class-prefix}-accordion-section';
+
+  @if $prefix {
+    $section-selector: '.#{$class-prefix}-accordion, .#{$class-prefix}-accordion-section';
+  }
+
+  #{$section-selector} {
+    --daytidy-accordion-border-color: var(--daytidy-card-border-subtle-color);
+
+    overflow: hidden;
+    border: 1px solid var(--daytidy-accordion-border-color) !important;
+    border-radius: var(--daytidy-radius-lg);
+    background: var(--daytidy-white-color);
+
+    &[open] > .#{$class-prefix}-accordion-header {
+      border-bottom: 1px solid var(--daytidy-accordion-border-color) !important;
+    }
+  }
+
+  @if $prefix {
+    :not(details):is(.#{$class-prefix}-accordion, .#{$class-prefix}-accordion-section) .#{$class-prefix}-accordion-header[aria-expanded='true'] {
+      border-bottom: 1px solid var(--daytidy-accordion-border-color);
+    }
+  } @else {
+    :not(details).#{$class-prefix}-accordion-section .#{$class-prefix}-accordion-header[aria-expanded='true'] {
+      border-bottom: 1px solid var(--daytidy-accordion-border-color);
+    }
+  }
+
+  .#{$class-prefix}-accordion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--daytidy-space-4);
+    width: 100%;
+    margin: 0;
+    padding: var(--daytidy-space-6) var(--daytidy-space-8);
+    border: 0;
+    outline: none;
+    background: var(--daytidy-white-color);
+    color: var(--daytidy-neutral-900);
+    cursor: pointer;
+    font-family: var(--daytidy-font-family-base);
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: var(--daytidy-line-height-20);
+    text-align: start;
+
+    &:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+    }
+  }
+
+  .#{$class-prefix}-accordion-body {
+    padding: var(--daytidy-space-8);
+
+    a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+      @include daytidy-text-link-theme;
+    }
+  }
+
+  summary.#{$class-prefix}-accordion-header {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .#{$class-prefix}-accordion-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--daytidy-space-12);
+    inline-size: var(--daytidy-space-12);
+    block-size: var(--daytidy-space-12);
+    border-radius: var(--daytidy-radius-full);
+    background: var(--daytidy-control-indicator-background);
+    color: var(--daytidy-neutral-700);
+
+    .wui-icon:is(.wui-icon--down-arrow-s, .wui-icon--up-arrow-s) {
+      @include daytidy-control-indicator-arrow;
+      transition: transform var(--daytidy-transition-base);
+    }
+  }
+
+  :is(details[open] > .#{$class-prefix}-accordion-header, .#{$class-prefix}-accordion-header[aria-expanded='true']) > .#{$class-prefix}-accordion-indicator:not(:has(.wui-icon--up-arrow-s)) .wui-icon {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$class-prefix}-accordion-indicator .wui-icon {
+      transition: none;
+    }
+  }
+}

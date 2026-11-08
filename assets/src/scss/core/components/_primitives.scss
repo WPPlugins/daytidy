@@ -1,0 +1,312 @@
+// Defines shared headings, descriptions, and UI primitives.
+
+@include daytidy-accordion;
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.daytidy-heading-1,
+.daytidy-heading-2,
+.daytidy-heading-3,
+.daytidy-heading-4,
+.daytidy-fe-heading-1,
+.daytidy-fe-heading-2,
+.daytidy-fe-heading-3,
+.daytidy-fe-heading-4,
+.daytidy-body-lg,
+.daytidy-body-md,
+.daytidy-body-sm,
+.daytidy-fe-body-lg,
+.daytidy-fe-body-sm,
+.daytidy-label,
+.daytidy-caption {
+  margin: 0;
+  padding: 0;
+  color: var(--daytidy-content-text-color);
+  font-family: var(--daytidy-font-family-base);
+}
+
+.daytidy-heading-1,
+.daytidy-heading-2,
+.daytidy-heading-3,
+.daytidy-heading-4,
+.daytidy-fe-heading-1,
+.daytidy-fe-heading-2,
+.daytidy-fe-heading-3,
+.daytidy-fe-heading-4 {
+  color: var(--daytidy-content-heading-color);
+}
+
+:is(.daytidy-heading-1, .daytidy-fe-heading-1) {
+  @include daytidy-heading(var(--daytidy-font-size-28), var(--daytidy-line-height-32), var(--daytidy-font-weight-semibold));
+}
+
+:is(.daytidy-heading-2, .daytidy-fe-heading-2) {
+  @include daytidy-heading(var(--daytidy-font-size-22), var(--daytidy-line-height-28), var(--daytidy-font-weight-bold));
+}
+
+:is(.daytidy-heading-3, .daytidy-fe-heading-3) {
+  @include daytidy-heading(var(--daytidy-font-size-lg), var(--daytidy-line-height-22), var(--daytidy-font-weight-semibold));
+}
+
+:is(.daytidy-heading-4, .daytidy-fe-heading-4) {
+  @include daytidy-heading(var(--daytidy-font-size-base), var(--daytidy-line-height-20), var(--daytidy-font-weight-semibold));
+}
+
+:is(.daytidy-body-lg, .daytidy-fe-body-lg) {
+  font-size: var(--daytidy-font-size-base);
+  font-weight: var(--daytidy-font-weight-normal);
+  line-height: var(--daytidy-line-height-24);
+  margin: 0;
+}
+
+:is(.daytidy-body-md, .daytidy-fe-body-md) {
+  font-size: var(--daytidy-font-size-sm);
+  font-weight: var(--daytidy-font-weight-normal);
+  line-height: var(--daytidy-line-height-21);
+  margin: 0;
+}
+
+.daytidy-body-sm,
+.daytidy-fe-body-sm,
+.daytidy-label {
+  @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18));
+}
+
+:is(.daytidy-body-sm, .daytidy-fe-body-sm) {
+  font-weight: var(--daytidy-font-weight-normal);
+}
+
+.daytidy-label {
+  font-weight: var(--daytidy-font-weight-medium);
+}
+
+.wui.daytidy-ui {
+  @include daytidy-owned-typography;
+}
+
+.wui.daytidy-ui .daytidy-fe-fields-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-2) !important;
+}
+
+// A fieldset legend is laid out outside its flex children, so the group gap
+// does not separate it from the first control.
+.wui.daytidy-ui :is(fieldset.daytidy-admin-fields-gap, fieldset.daytidy-fe-fields-gap) > legend {
+  padding-block-end: var(--daytidy-space-2);
+}
+
+.wui.daytidy-ui :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea).daytidy-fe-fields {
+  box-sizing: border-box;
+  @include daytidy-fields;
+}
+
+.daytidy-caption {
+  font-size: var(--daytidy-font-size-11);
+  font-weight: var(--daytidy-font-weight-normal);
+  line-height: var(--daytidy-line-height-16);
+}
+
+.daytidy-text-muted {
+  color: var(--daytidy-content-muted-color);
+}
+
+.daytidy-choice-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--daytidy-content-border-color);
+  border-radius: var(--daytidy-radius-md);
+  background: var(--daytidy-surface-color);
+  cursor: pointer;
+  transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-base);
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  input:focus-visible + .daytidy-choice-card-body {
+    border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+    outline: none;
+  }
+
+  &:hover {
+    border-color: var(--daytidy-content-selection-hover-color);
+  }
+
+  &:has(input:checked),
+  &.daytidy-is-selected {
+    border-color: var(--daytidy-content-selection-color);
+    background: var(--daytidy-content-selection-surface-color);
+  }
+}
+
+.daytidy-choice-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-2);
+  border-radius: var(--daytidy-radius-md);
+  padding: var(--daytidy-space-8);
+}
+
+.daytidy-choice-card-title {
+  color: var(--daytidy-content-heading-color);
+  font-size: var(--daytidy-font-size-xs);
+  font-weight: var(--daytidy-font-weight-semibold);
+  line-height: var(--daytidy-line-height-18);
+}
+
+.daytidy-choice-card-description {
+  color: var(--daytidy-content-muted-color);
+  font-size: var(--daytidy-font-size-xs);
+  font-weight: var(--daytidy-font-weight-medium);
+  line-height: var(--daytidy-line-height-18);
+}
+
+.daytidy-stepper {
+  --daytidy-stepper-marker-size: var(--daytidy-space-16);
+
+  display: grid;
+  grid-template-columns: repeat(var(--daytidy-stepper-count, 3), minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: daytidy-stepper;
+
+  > li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: var(--daytidy-space-3);
+    color: var(--daytidy-content-subtle-color);
+    font-size: var(--daytidy-font-size-xs);
+    font-weight: var(--daytidy-font-weight-medium);
+    line-height: var(--daytidy-line-height-12);
+    text-align: center;
+    counter-increment: daytidy-stepper;
+  }
+
+  > li::before {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--daytidy-stepper-marker-size);
+    height: var(--daytidy-stepper-marker-size);
+    border: 2px solid var(--daytidy-content-border-color);
+    border-radius: var(--daytidy-radius-full);
+    background: var(--daytidy-surface-color);
+    color: var(--daytidy-content-subtle-color);
+    content: counter(daytidy-stepper);
+    font-size: var(--daytidy-font-size-13);
+    font-weight: var(--daytidy-font-weight-bold);
+    line-height: var(--daytidy-line-height-13);
+    z-index: var(--daytidy-z-raised);
+  }
+
+  > li:not(:last-child)::after {
+    position: absolute;
+    inset-block-start: calc((var(--daytidy-stepper-marker-size) - 2px) / 2);
+    inset-inline-start: calc(50% + (var(--daytidy-stepper-marker-size) / 2) + var(--daytidy-space-6));
+    width: calc(100% - var(--daytidy-stepper-marker-size) - (var(--daytidy-space-6) * 2));
+    height: 2px;
+    border-radius: var(--daytidy-radius-full);
+    background: var(--daytidy-content-separator-color);
+    content: "";
+  }
+
+  > li.daytidy-is-active {
+    color: var(--daytidy-content-selection-color);
+    font-weight: var(--daytidy-font-weight-semibold);
+  }
+
+  > li.daytidy-is-active::before {
+    border-color: var(--daytidy-content-selection-color);
+    background: var(--daytidy-content-selection-color);
+    color: var(--daytidy-white-color);
+    box-shadow: var(--daytidy-shadow-sm);
+  }
+
+  > li.daytidy-is-complete::before {
+    border-color: var(--daytidy-content-selection-color);
+    background: var(--daytidy-content-selection-color);
+    color: var(--daytidy-white-color);
+    content: "";
+  }
+
+  .daytidy-stepper-complete-icon {
+    position: absolute;
+    z-index: var(--daytidy-z-raised);
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--daytidy-stepper-marker-size);
+    height: var(--daytidy-stepper-marker-size);
+    color: var(--daytidy-white-color);
+    font-size: var(--daytidy-font-size-lg);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  > li.daytidy-is-complete .daytidy-stepper-complete-icon {
+    display: inline-flex;
+  }
+}
+
+:is(.daytidy-actions-bar, .daytidy-fe-actions-bar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-8);
+}
+
+:is(.daytidy-list, .daytidy-fe-list) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li {
+    margin: 0;
+  }
+
+}
+
+:is(.daytidy-list-row, .daytidy-fe-list-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--daytidy-space-6);
+  border: 1px solid var(--daytidy-gray-200);
+  border-radius: var(--daytidy-radius-10);
+  background: var(--daytidy-gray-100);
+  padding: var(--daytidy-space-4) var(--daytidy-space-6);
+}
+
+:is(.daytidy-list-row-primary, .daytidy-fe-list-row-primary) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@include daytidy-surface;
+@include daytidy-table;
+
+@include daytidy-accordion('fe');
+@include daytidy-switch('fe');
+@include daytidy-checkbox-switcher('fe');
+@include daytidy-surface('fe');
+@include daytidy-table('fe');

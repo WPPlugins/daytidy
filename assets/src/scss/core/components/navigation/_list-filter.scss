@@ -1,0 +1,49 @@
+// Styles filter-list navigation.
+
+.daytidy-list-filter
+{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-6);
+
+  li
+  {
+    @extend .daytidy-cursor-pointer;
+    
+    padding: var(--daytidy-space-6);
+    background: var(--daytidy-gray-500);
+    border-radius: var(--daytidy-radius-sm);
+    font-size: var(--daytidy-font-size-15);
+
+    &:hover, &.daytidy-selected
+    {
+      background: var(--daytidy-text-color);
+      color: var(--daytidy-white-color);
+    }
+  }
+}
+
+.daytidy-list-filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-6);
+  min-width: 0;
+}
+
+.daytidy-list-filter-control {
+  box-sizing: border-box;
+  flex: 0 1 260px;
+  width: 260px;
+  max-width: 100%;
+  min-height: var(--daytidy-control-height);
+  margin: 0;
+  border: 1px solid var(--daytidy-control-border-color);
+  border-radius: var(--daytidy-control-radius);
+  background: var(--daytidy-control-background-color);
+  color: var(--daytidy-text-color);
+  font: inherit;
+  line-height: 20px;
+  padding: var(--daytidy-space-2) var(--daytidy-control-padding-inline);
+}

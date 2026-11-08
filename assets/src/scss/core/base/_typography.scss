@@ -1,0 +1,35 @@
+// Defines shared typography utility classes.
+
+.daytidy-typography {
+  font-family: var(--daytidy-font-family-base);
+  font-size: var(--daytidy-font-size-base);
+  line-height: var(--daytidy-line-height-24);
+}
+
+.daytidy-text-xs { font-size: var(--daytidy-font-size-xs) !important; }
+.daytidy-text-sm { font-size: var(--daytidy-font-size-sm) !important; }
+.daytidy-text-base { font-size: var(--daytidy-font-size-base) !important; }
+.daytidy-text-lg { font-size: var(--daytidy-font-size-lg) !important; }
+.daytidy-text-xl { font-size: var(--daytidy-font-size-xl) !important; }
+.daytidy-text-2xl { font-size: var(--daytidy-font-size-2xl) !important; }
+.daytidy-text-3xl { font-size: var(--daytidy-font-size-3xl) !important; }
+
+.daytidy-font-normal { font-weight: var(--daytidy-font-weight-normal) !important; }
+.daytidy-font-medium { font-weight: var(--daytidy-font-weight-medium) !important; }
+.daytidy-font-semibold { font-weight: var(--daytidy-font-weight-semibold) !important; }
+.daytidy-font-bold { font-weight: var(--daytidy-font-weight-bold) !important; }
+.daytidy-font-extrabold { font-weight: var(--daytidy-font-weight-extrabold) !important; }
+
+.daytidy-leading-tight { line-height: var(--daytidy-line-height-18) !important; }
+.daytidy-leading-13 { line-height: var(--daytidy-line-height-13) !important; }
+.daytidy-leading-14 { line-height: var(--daytidy-line-height-14) !important; }
+.daytidy-leading-snug { line-height: var(--daytidy-line-height-20) !important; }
+.daytidy-leading-21 { line-height: var(--daytidy-line-height-21) !important; }
+.daytidy-leading-22 { line-height: var(--daytidy-line-height-22) !important; }
+.daytidy-leading-normal { line-height: var(--daytidy-line-height-24) !important; }
+.daytidy-leading-28 { line-height: var(--daytidy-line-height-28) !important; }
+.daytidy-leading-relaxed { line-height: var(--daytidy-line-height-26) !important; }
+.daytidy-leading-icon { line-height: var(--daytidy-line-height-16) !important; }
+
+.daytidy-font-base { font-family: var(--daytidy-font-family-base) !important; }
+.daytidy-font-mono { font-family: var(--daytidy-font-family-mono) !important; }

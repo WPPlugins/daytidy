@@ -1,0 +1,32 @@
+// Defines RTL and LTR direction utilities.
+
+.daytidy-dir-ltr {
+  direction: ltr;
+}
+
+.daytidy-dir-rtl {
+  direction: rtl;
+}
+
+.daytidy-dir-rtl-only {
+  display: none !important;
+}
+
+[dir="rtl"] {
+  .daytidy-dir-ltr-only {
+    display: none !important;
+  }
+
+  .daytidy-dir-rtl-only {
+    display: revert !important;
+  }
+
+  .daytidy-dir-flip {
+    transform: scaleX(-1);
+  }
+}
+
+[dir="ltr"] .daytidy-dir-ltr-only,
+:root:not([dir="rtl"]) .daytidy-dir-ltr-only {
+  display: revert !important;
+}

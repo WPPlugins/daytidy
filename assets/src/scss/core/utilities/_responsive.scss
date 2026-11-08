@@ -1,0 +1,41 @@
+// Defines mobile and desktop layout utilities.
+
+.daytidy-desktop-hidden {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .daytidy-mobile-hidden {
+    display: none !important;
+  }
+
+  .daytidy-desktop-hidden {
+    display: revert !important;
+  }
+
+  .daytidy-mobile-stack {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .daytidy-mobile-full {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .daytidy-mobile-text-start {
+    text-align: start !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .daytidy-tablet-up-hidden {
+    display: none !important;
+  }
+}
+
+@media (min-width: 960px) {
+  .daytidy-desktop-up-hidden {
+    display: none !important;
+  }
+}

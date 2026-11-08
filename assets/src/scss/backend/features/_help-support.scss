@@ -1,0 +1,311 @@
+// Styles the help and support page.
+
+.daytidy-help-support-layout {
+  column-gap: 0;
+  align-items: start;
+}
+
+.daytidy-help-support-tabs {
+  align-self: stretch;
+
+  .daytidy-help-tab-label {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+  }
+}
+
+.daytidy-help-support-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  row-gap: var(--daytidy-space-6);
+  min-width: 0;
+  overflow: hidden;
+  border: none;
+}
+
+.daytidy-help-support-intro {
+  margin: 0;
+}
+
+.daytidy-help-support-page-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+  min-width: 0;
+}
+
+.daytidy-help-overview,
+.daytidy-help-faq,
+.daytidy-help-status,
+.daytidy-help-debug,
+.daytidy-help-tools,
+.daytidy-help-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+  min-width: 0;
+}
+
+.daytidy-help-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+  min-width: 0;
+
+  > h2 {
+    margin: 0;
+    text-align: start;
+  }
+
+  > h2:not([class*="daytidy-admin-title"]) {
+    @include daytidy-admin-panel-title;
+  }
+
+  > p {
+    margin: 0;
+    color: var(--daytidy-neutral-600);
+    font-size: var(--daytidy-font-size-sm);
+    line-height: 20px;
+  }
+}
+
+.daytidy-help-summary-body {
+  gap: var(--daytidy-space-4);
+
+  .daytidy-help-warning-message {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+
+  .wui-notice {
+    width: 100%;
+    min-height: var(--daytidy-button-height);
+    margin: 0;
+    border-radius: var(--daytidy-radius-lg);
+  }
+}
+
+.daytidy-help-link-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--daytidy-space-8);
+  align-items: stretch;
+}
+
+.daytidy-help-link {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  @include daytidy-admin-boxes;
+  color: inherit;
+  text-decoration: none;
+  transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-fast), transform var(--daytidy-transition-fast);
+
+  &:hover,
+  &:focus {
+    border-color: var(--daytidy-primary-color);
+    background: var(--daytidy-primary-50);
+    box-shadow: var(--daytidy-shadow-sm);
+    color: inherit;
+    transform: translateY(-1px);
+
+    .daytidy-help-link-arrow {
+      color: var(--daytidy-primary-color);
+      transform: translateX(2px);
+
+      [dir='rtl'] & {
+        transform: translateX(-2px) scaleX(-1);
+      }
+    }
+  }
+
+  &:focus-visible {
+    border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+    outline: none;
+  }
+}
+
+.daytidy-help-link-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--daytidy-space-4);
+  min-height: 40px;
+  padding: var(--daytidy-space-4);
+  border-bottom: 1px solid var(--daytidy-neutral-100);
+}
+
+.daytidy-help-link-description {
+  display: block;
+  padding: var(--daytidy-space-6) var(--daytidy-space-4);
+}
+
+.daytidy-help-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--daytidy-radius-md);
+  color: var(--daytidy-neutral-600);
+  font-size: var(--daytidy-font-size-sm);
+  transition: var(--daytidy-transition-colors), transform var(--daytidy-transition-fast);
+}
+
+.daytidy-help-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+}
+
+.daytidy-help-faq-item {
+  summary {
+    min-height: 56px;
+  }
+
+  summary:focus-visible {
+    border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+    outline: none;
+  }
+
+  p {
+    margin: 0;
+    padding: var(--daytidy-space-8);
+  }
+}
+
+.daytidy-help-status {
+  > .wui-notice {
+    width: 100%;
+    min-height: var(--daytidy-button-height);
+    margin: 0;
+  }
+}
+
+.daytidy-help-status-section .daytidy-admin-table .daytidy-help-status-warning th {
+  border-inline-start: 3px solid var(--daytidy-warning-border-color);
+  color: var(--daytidy-warning-border-color);
+}
+
+.daytidy-help-status-value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .daytidy-system-status-value {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+}
+
+.daytidy-debug-info-copy {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.daytidy-debug-info-copy .daytidy-copyable-code-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 206px;
+  margin: 0;
+  padding: var(--daytidy-space-6) calc(var(--daytidy-space-24) + var(--daytidy-space-2)) var(--daytidy-space-6) var(--daytidy-space-6);
+  border: 1px solid var(--daytidy-neutral-300);
+  border-radius: var(--daytidy-control-radius);
+  background: var(--daytidy-neutral-50);
+  color: var(--daytidy-neutral-900);
+  font-family: var(--daytidy-font-family-mono);
+  font-size: var(--daytidy-font-size-11);
+  line-height: 14px;
+  overflow: auto;
+  resize: vertical;
+  white-space: pre;
+}
+
+.daytidy-debug-info-copy .daytidy-copyable-code-button {
+  position: absolute;
+  inset-block-start: var(--daytidy-space-6);
+  inset-inline-end: var(--daytidy-space-16);
+}
+
+.daytidy-help-overview .daytidy-debug-info-copy,
+.daytidy-help-debug .daytidy-debug-info-copy,
+.daytidy-help-tools .daytidy-debug-info-copy {
+  padding: var(--daytidy-space-8);
+  border: 1px solid var(--daytidy-neutral-100);
+  border-radius: var(--daytidy-radius-10);
+  background: var(--daytidy-neutral-50);
+}
+
+body.daytidy-admin-screen #wpbody .daytidy-help-support .daytidy-debug-info-copy .daytidy-copyable-code-text[readonly] {
+  padding-inline-end: calc(var(--daytidy-space-8) + var(--daytidy-space-4));
+}
+
+body.daytidy-admin-screen #wpbody :is(.daytidy-help-overview, .daytidy-help-debug, .daytidy-help-tools) .daytidy-debug-info-copy .daytidy-copyable-code-text[readonly] {
+  display: block;
+  padding-block: 0;
+  padding-inline-start: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--daytidy-neutral-900);
+  font-family: 'DayTidy Inter', sans-serif;
+  font-size: var(--daytidy-font-size-11);
+  line-height: var(--daytidy-line-height-14);
+  box-shadow: none;
+}
+
+:is(.daytidy-help-overview, .daytidy-help-debug) .daytidy-debug-info-copy {
+  min-height: 434px;
+}
+
+body.daytidy-admin-screen #wpbody :is(.daytidy-help-overview, .daytidy-help-debug) .daytidy-debug-info-copy .daytidy-copyable-code-text[readonly] {
+  min-height: 378px;
+  height: 378px;
+}
+
+.daytidy-help-tool-list {
+  gap: var(--daytidy-space-16);
+}
+
+body.daytidy-admin-screen #wpbody .daytidy-help-tool--summary .daytidy-copyable-code-text[readonly] {
+  min-height: 70px;
+  height: 70px;
+}
+
+body.daytidy-admin-screen #wpbody .daytidy-help-tool--diagnostics .daytidy-copyable-code-text[readonly] {
+  min-height: 192px;
+  height: 192px;
+}
+
+.daytidy-help-tools .daytidy-cluster {
+  gap: var(--daytidy-space-6);
+}
+
+@media (max-width: 960px) {
+  .daytidy-help-support-layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--daytidy-space-8);
+  }
+
+  .daytidy-help-support-tabs {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .daytidy-help-link-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 782px) {
+  .daytidy-help-support-content {
+    padding: var(--daytidy-space-8);
+  }
+}

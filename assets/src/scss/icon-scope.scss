@@ -1,0 +1,5 @@
+// Builds the shared UI icon scope stylesheet.
+
+@import 'core/mixins/general';
+
+@include daytidy-core-icon-scope;

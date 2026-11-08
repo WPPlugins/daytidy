@@ -1,0 +1,449 @@
+// Defines shared DayTidy design tokens.
+
+:root {
+  // Brand colors.
+  --daytidy-brand-green-50: #e7f2eb;
+  --daytidy-brand-green-100: #d6ebdf;
+  --daytidy-brand-green-200: #b8dec9;
+  --daytidy-brand-green-500: #007f55;
+  --daytidy-brand-green-600: #006b47;
+  --daytidy-brand-green-700: #00563a;
+
+  // Primary shades follow the configurable primary color.
+  --daytidy-primary-50: color-mix(in srgb, var(--daytidy-primary-color) 10%, white);
+  --daytidy-primary-100: color-mix(in srgb, var(--daytidy-primary-color) 16%, white);
+  --daytidy-primary-200: color-mix(in srgb, var(--daytidy-primary-color) 28%, white);
+  --daytidy-primary-700: color-mix(in srgb, var(--daytidy-primary-color) 68%, black);
+  --daytidy-brand-blue-50: #eaf5fb;
+  --daytidy-brand-blue-500: #1181bd;
+  --daytidy-brand-blue-600: #0b689b;
+  --daytidy-brand-indigo-500: #6074db;
+  --daytidy-red-50: #fdf0f1;
+  --daytidy-red-500: #d9363e;
+  --daytidy-red-600: #b4232a;
+  --daytidy-yellow-50: #fff9e6;
+  --daytidy-yellow-500: #d99a16;
+
+  // Feedback colors.
+  --daytidy-feedback-neutral-100: #f1f1f1;
+  --daytidy-feedback-neutral-700: #505050;
+  --daytidy-feedback-neutral-800: var(--daytidy-neutral-800);
+  --daytidy-feedback-success-100: #dcefe1;
+  --daytidy-feedback-success-500: #16730f;
+  --daytidy-feedback-success-accent: #007f55;
+  --daytidy-feedback-warning-50: #fffbeb;
+  --daytidy-feedback-warning-100: #fff3cd;
+  --daytidy-feedback-warning-500: #8a5a00;
+  --daytidy-feedback-info-50: #eff6ff;
+  --daytidy-feedback-info-100: #d1ecf1;
+  --daytidy-feedback-info-500: #0b6f80;
+  --daytidy-feedback-error-50: #fef2f2;
+  --daytidy-feedback-error-100: #fde2e5;
+  --daytidy-feedback-error-500: var(--daytidy-red-600);
+
+  // General semantic colors.
+  --daytidy-primary-color: var(--daytidy-brand-green-500);
+  --daytidy-primary-hover-color: color-mix(in srgb, var(--daytidy-primary-color) 84%, black);
+  --daytidy-primary-active-color: var(--daytidy-primary-700);
+  --daytidy-secondary-color: var(--daytidy-primary-color);
+  --daytidy-secondary-50: var(--daytidy-primary-50);
+  --daytidy-accent-color: var(--daytidy-brand-blue-500);
+  --daytidy-focus-color: var(--daytidy-primary-color);
+  --daytidy-danger-color: var(--daytidy-red-500);
+  --daytidy-danger-hover-color: var(--daytidy-red-600);
+  --daytidy-white-color: #ffffff;
+  --daytidy-black-color: #000000;
+
+  // Neutral colors.
+  --daytidy-neutral-white: var(--daytidy-white-color);
+  --daytidy-neutral-50: #fafafa;
+  --daytidy-neutral-100: #e9e9e9;
+  --daytidy-neutral-150: #d5dadd;
+  --daytidy-neutral-200: #c8d0d4;
+  --daytidy-neutral-300: #7c898f;
+  --daytidy-neutral-400: #757575;
+  --daytidy-neutral-500: #666666;
+  --daytidy-neutral-600: #787878;
+  --daytidy-neutral-700: #424d52;
+  --daytidy-neutral-800: #323232;
+  --daytidy-neutral-900: #1e1e1e;
+  --daytidy-text-color: #22272b;
+  --daytidy-muted-color: #536574;
+  --daytidy-gray-100: #f7f8fa;
+  --daytidy-gray-200: #eef0f3;
+  --daytidy-gray-300: #e4e7ec;
+  --daytidy-gray-400: #d0d5dd;
+  --daytidy-gray-500: #b9c0c9;
+  --daytidy-gray-600: #98a2b3;
+  --daytidy-gray-700: #667085;
+
+  // Content colors.
+  --daytidy-content-heading-color: var(--daytidy-neutral-900);
+  --daytidy-content-text-color: var(--daytidy-neutral-900);
+  --daytidy-content-muted-color: #646970;
+  --daytidy-content-subtle-color: #8c8f94;
+  --daytidy-content-link-color: var(--daytidy-primary-color);
+  --daytidy-content-link-hover-color: #243fc2;
+  --daytidy-content-selection-color: var(--daytidy-primary-color);
+  --daytidy-content-selection-surface-color: var(--daytidy-primary-50);
+  --daytidy-content-selection-hover-color: var(--daytidy-primary-hover-color);
+  --daytidy-content-border-color: var(--daytidy-neutral-300);
+  --daytidy-content-separator-color: var(--daytidy-neutral-200);
+  --daytidy-light-yellow-color: var(--daytidy-feedback-warning-100);
+  --daytidy-tab-text-color: #555555;
+
+  // Disabled and status colors.
+  --daytidy-disabled-text-color: var(--daytidy-gray-600);
+  --daytidy-disabled-background-color: #f2f4f7;
+  --daytidy-error-text-color: var(--daytidy-feedback-error-500);
+  --daytidy-error-background-color: var(--daytidy-feedback-error-50);
+  --daytidy-error-border-color: var(--daytidy-feedback-error-500);
+  --daytidy-warning-text-color: var(--daytidy-feedback-warning-500);
+  --daytidy-warning-background-color: var(--daytidy-feedback-warning-50);
+  --daytidy-warning-border-color: var(--daytidy-feedback-warning-500);
+  --daytidy-info-text-color: var(--daytidy-feedback-info-500);
+  --daytidy-info-background-color: var(--daytidy-feedback-info-50);
+  --daytidy-info-border-color: var(--daytidy-feedback-info-500);
+  --daytidy-success-text-color: var(--daytidy-feedback-success-accent);
+  --daytidy-success-action-color: #157347;
+  --daytidy-success-background-color: var(--daytidy-brand-green-50);
+  --daytidy-success-border-color: var(--daytidy-feedback-success-accent);
+
+  // Badges.
+  --daytidy-badge-success-background-color: var(--daytidy-feedback-success-100);
+  --daytidy-badge-success-text-color: var(--daytidy-feedback-success-500);
+  --daytidy-badge-warning-background-color: var(--daytidy-feedback-warning-100);
+  --daytidy-badge-warning-text-color: var(--daytidy-feedback-warning-500);
+  --daytidy-badge-info-background-color: var(--daytidy-feedback-info-100);
+  --daytidy-badge-info-text-color: var(--daytidy-feedback-info-500);
+  --daytidy-badge-danger-background-color: var(--daytidy-feedback-error-100);
+  --daytidy-badge-danger-text-color: var(--daytidy-feedback-error-500);
+  --daytidy-badge-neutral-background-color: var(--daytidy-feedback-neutral-100);
+  --daytidy-badge-neutral-text-color: var(--daytidy-feedback-neutral-700);
+
+  // Spacing and sizes.
+  --daytidy-space-0: 0;
+  --daytidy-space-1: 2px;
+  --daytidy-space-2: 4px;
+  --daytidy-space-3: 6px;
+  --daytidy-space-4: 8px;
+  --daytidy-space-5: 10px;
+  --daytidy-space-6: 12px;
+  --daytidy-space-7: 14px;
+  --daytidy-space-8: 16px;
+  --daytidy-space-9: 18px;
+  --daytidy-space-10: 20px;
+  --daytidy-space-11: 22px;
+  --daytidy-space-12: 24px;
+  --daytidy-space-13: 26px;
+  --daytidy-space-14: 28px;
+  --daytidy-space-15: 30px;
+  --daytidy-space-16: 32px;
+  --daytidy-space-17: 34px;
+  --daytidy-space-18: 36px;
+  --daytidy-space-19: 38px;
+  --daytidy-space-20: 40px;
+  --daytidy-space-21: 42px;
+  --daytidy-space-22: 44px;
+  --daytidy-space-23: 46px;
+  --daytidy-space-24: 48px;
+  --daytidy-space-25: 50px;
+  --daytidy-space-26: 52px;
+  --daytidy-space-27: 54px;
+  --daytidy-space-28: 56px;
+  --daytidy-space-29: 58px;
+  --daytidy-space-30: 60px;
+  --daytidy-space-31: 62px;
+  --daytidy-space-32: 64px;
+  --daytidy-size-10: 10px;
+  --daytidy-size-16: 16px;
+  --daytidy-size-20: 20px;
+  --daytidy-size-40: 40px;
+  --daytidy-size-80: 80px;
+  --daytidy-size-120: 120px;
+  --daytidy-size-200: 200px;
+  --daytidy-size-250: 250px;
+  --daytidy-size-300: 300px;
+
+  // Typography.
+  --daytidy-font-family-base: inherit;
+  --daytidy-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  // default text sizes.
+  --daytidy-font-size-xs: 0.75rem;
+  --daytidy-font-size-sm: 0.875rem;
+  --daytidy-font-size-base: 1rem;
+  --daytidy-font-size-lg: 1.125rem;
+  --daytidy-font-size-xl: 1.25rem;
+  --daytidy-font-size-2xl: 1.5rem;
+  --daytidy-font-size-3xl: 1.875rem;
+
+  // Existing DayTidy sizes
+  --daytidy-font-size-11: 0.6875rem;
+  --daytidy-font-size-13: 0.8125rem;
+  --daytidy-font-size-15: 0.9375rem;
+  --daytidy-font-size-21: 1.3125rem;
+  --daytidy-font-size-22: 1.375rem;
+  --daytidy-font-size-28: 1.75rem;
+  --daytidy-line-height-10: 1.66em;
+  --daytidy-line-height-11: 1.65em;
+  --daytidy-line-height-12: 1.64em;
+  --daytidy-line-height-13: 1.63em;
+  --daytidy-line-height-14: 1.62em;
+  --daytidy-line-height-15: 1.61em;
+  --daytidy-line-height-16: 1.6em;
+  --daytidy-line-height-18: 1.58em;
+  --daytidy-line-height-19: 1.56em;
+  --daytidy-line-height-19-5: 1.54em;
+  --daytidy-line-height-20: 1.52em;
+  --daytidy-line-height-21: 1.5em;
+  --daytidy-line-height-22: 1.48em;
+  --daytidy-line-height-24: 1.46em;
+  --daytidy-line-height-26: 1.44em;
+  --daytidy-line-height-28: 1.42em;
+  --daytidy-line-height-30: 1.42em;
+  --daytidy-line-height-32: 1.4em;
+  --daytidy-line-height-heading-tight: 1.1429em;
+  --daytidy-line-height-heading-compact: 1.1667em;
+  --daytidy-line-height-heading-snug: 1.25em;
+  --daytidy-line-height-heading-standard: 1.2727em;
+  --daytidy-line-height-heading-relaxed: 1.3333em;
+  --daytidy-line-height-body-snug: 1.4286em;
+  --daytidy-line-height-body-relaxed: 1.4444em;
+  --daytidy-font-weight-normal: 400;
+  --daytidy-font-weight-medium: 500;
+  --daytidy-font-weight-semibold: 600;
+  --daytidy-font-weight-bold: 700;
+  --daytidy-font-weight-extrabold: 800;
+
+  // radius scale, with the existing 10px size retained as a custom step.
+  --daytidy-radius-none: 0;
+  --daytidy-radius-xs: 2px;
+  --daytidy-radius-sm: 4px;
+  --daytidy-radius-md: 6px;
+  --daytidy-radius-lg: 8px;
+  --daytidy-radius-10: 10px;
+  --daytidy-radius-xl: 12px;
+  --daytidy-radius-2xl: 16px;
+  --daytidy-radius-3xl: 24px;
+  --daytidy-radius-4xl: 32px;
+  --daytidy-radius-full: 9999px;
+
+  // Collections.
+  --daytidy-collection-background-color: var(--daytidy-neutral-50);
+  --daytidy-collection-border-color: var(--daytidy-neutral-300);
+  --daytidy-collection-dash-width: 1px;
+  --daytidy-collection-dash-length: 6px;
+  --daytidy-collection-dash-gap: 6px;
+  --daytidy-collection-radius: var(--daytidy-radius-xl);
+  --daytidy-collection-gap: var(--daytidy-space-4);
+  --daytidy-collection-padding-block: var(--daytidy-space-8);
+  --daytidy-collection-padding-inline: var(--daytidy-space-8);
+  --daytidy-collection-item-background-color: var(--daytidy-neutral-100);
+  --daytidy-collection-item-border-color: var(--daytidy-neutral-200);
+  --daytidy-collection-nested-border-color: #e6e6e6;
+  --daytidy-collection-item-radius: var(--daytidy-radius-10);
+  --daytidy-collection-item-padding-block: var(--daytidy-space-4);
+  --daytidy-collection-item-padding-inline: var(--daytidy-space-8);
+  --daytidy-collection-expanded-radius: var(--daytidy-radius-lg);
+  --daytidy-collection-expanded-header-padding-block: 10px;
+  --daytidy-collection-expanded-header-padding-inline: var(--daytidy-space-6);
+  --daytidy-collection-expanded-body-padding-block-start: 14px;
+  --daytidy-collection-expanded-body-padding-inline: var(--daytidy-space-8);
+  --daytidy-collection-expanded-body-padding-block-end: var(--daytidy-space-8);
+  --daytidy-collection-expanded-body-gap: 14px;
+
+  // Borders and surfaces.
+  --daytidy-border-color: var(--daytidy-neutral-300);
+  --daytidy-border-color-muted: var(--daytidy-gray-200);
+  --daytidy-border-color-strong: var(--daytidy-neutral-300);
+  --daytidy-border-color-dashed: var(--daytidy-neutral-300);
+  --daytidy-frame-border-color: var(--daytidy-neutral-300);
+  --daytidy-separator-color: var(--daytidy-neutral-200);
+  --daytidy-surface-color: var(--daytidy-white-color);
+  --daytidy-surface-subtle-color: var(--daytidy-gray-100);
+
+  // General controls.
+  --daytidy-control-background-color: var(--daytidy-surface-color);
+  --daytidy-control-indicator-background: #f1f1f1;
+  --daytidy-control-indicator-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m3 4.5 3 3 3-3' stroke='%23424d52' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --daytidy-control-border-color: var(--daytidy-neutral-200);
+  --daytidy-control-hover-border-color: var(--daytidy-neutral-600);
+  --daytidy-control-focus-border-color: var(--daytidy-focus-color);
+  --daytidy-control-focus-shadow: var(--daytidy-shadow-none);
+  --daytidy-color-picker-helper-color: #338099;
+  --daytidy-control-disabled-background-color: var(--daytidy-disabled-background-color);
+  --daytidy-control-disabled-border-color: var(--daytidy-gray-300);
+  --daytidy-control-error-border-color: var(--daytidy-danger-color);
+  --daytidy-control-radius: var(--daytidy-radius-10);
+
+  // Checkboxes and radio buttons.
+  --daytidy-choice-size: var(--daytidy-size-16);
+  --daytidy-choice-border-width: 2px;
+  --daytidy-choice-border-color: var(--daytidy-neutral-300);
+  --daytidy-choice-background-color: var(--daytidy-white-color);
+  --daytidy-choice-selected-color: var(--daytidy-primary-color);
+
+  // Toggles.
+  --daytidy-toggle-width: 44px;
+  --daytidy-toggle-height: 24px;
+  --daytidy-toggle-padding: var(--daytidy-space-1);
+  --daytidy-toggle-thumb-size: var(--daytidy-size-20);
+  --daytidy-toggle-background-color: var(--daytidy-choice-border-color);
+
+  // WordPress admin and overlays.
+  --daytidy-overlay-background: rgba(0, 0, 0, 0.38);
+  --daytidy-system-background-color: #f0f2f3;
+  --daytidy-wp-canvas-color: #f0f0f0;
+  --daytidy-wp-sidebar-background-color: var(--daytidy-neutral-900);
+  --daytidy-wp-sidebar-text-color: #c8c8c8;
+  --daytidy-wp-sidebar-active-color: #0073aa;
+
+  // Shadows and focus rings.
+  --daytidy-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --daytidy-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --daytidy-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --daytidy-shadow-content-card: 0 1px 1.5px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --daytidy-card-border-subtle-color: #cccccc;
+  --daytidy-shadow-modal: 0 20px 56px rgba(0, 0, 0, 0.22);
+  --daytidy-shadow-dropdown: 0 12px 24px rgba(0, 0, 0, 0.12);
+  --daytidy-shadow-scroll: rgba(0, 0, 0, 0.22);
+  --daytidy-shadow-subtle: 0 1px 5px rgb(0 0 0 / 2%);
+  --daytidy-focus-ring-color: var(--daytidy-focus-color);
+  --daytidy-focus-ring-width: 1px;
+  --daytidy-focus-ring-offset: 2px;
+  --daytidy-shadow-focus: 0 0 0 var(--daytidy-focus-ring-width) var(--daytidy-focus-ring-color);
+  --daytidy-shadow-none: 0 0 0 rgba(255, 255, 255, 0);
+
+  // Layers.
+  --daytidy-z-base: 0;
+  --daytidy-z-raised: 1;
+  --daytidy-z-dropdown: 1000;
+  --daytidy-z-sticky: 1020;
+  --daytidy-z-fixed: 1030;
+  --daytidy-z-modal-backdrop: 99990;
+  --daytidy-z-modal: 100000;
+  --daytidy-z-popover: 100020;
+  --daytidy-z-tooltip: 100030;
+
+  // Transitions.
+  --daytidy-transition-fast: 0.15s ease-out;
+  --daytidy-transition-base: 0.2s ease-out;
+  --daytidy-transition-medium: 0.3s ease;
+  --daytidy-transition-slow: 0.4s ease;
+  --daytidy-transition-colors: background-color var(--daytidy-transition-base), border-color var(--daytidy-transition-base), color var(--daytidy-transition-base);
+
+  // Control dimensions.
+  --daytidy-control-height: 38px;
+  --daytidy-control-size-icon: 32px;
+  --daytidy-control-padding-inline: var(--daytidy-space-8);
+  --daytidy-control-padding-block: var(--daytidy-space-4);
+  --daytidy-control-textarea-height: 150px;
+
+  // Primary and shared buttons.
+  --daytidy-button-height: 38px;
+  --daytidy-button-padding-block: var(--daytidy-space-0);
+  --daytidy-button-gap: var(--daytidy-space-4);
+  --daytidy-button-disabled-opacity: 1;
+  --daytidy-button-padding-inline: var(--daytidy-space-10);
+  --daytidy-button-line-height: 16px;
+  --daytidy-button-line-height-relaxed: 20px;
+  --daytidy-button-focus-ring-width: 2px;
+  --daytidy-button-small-height: 30px;
+  --daytidy-button-small-padding-inline: var(--daytidy-space-6);
+
+  // Secondary buttons.
+  --daytidy-button-secondary-color: var(--daytidy-primary-700);
+  --daytidy-button-secondary-background: var(--daytidy-primary-50);
+  --daytidy-button-secondary-border: var(--daytidy-neutral-200);
+  --daytidy-button-secondary-hover-color: var(--daytidy-white-color);
+  --daytidy-button-secondary-hover-background: var(--daytidy-primary-color);
+  --daytidy-button-secondary-hover-border: var(--daytidy-primary-color);
+
+  // List filters.
+  --daytidy-list-select-min-width: 10rem;
+  --daytidy-list-select-max-width: 20rem;
+  --daytidy-list-search-width: 16rem;
+
+  // Tables.
+  --daytidy-table-header-background: var(--daytidy-surface-subtle-color);
+  --daytidy-table-border-color: var(--daytidy-frame-border-color);
+  --daytidy-table-radius: var(--daytidy-radius-10);
+  --daytidy-table-header-padding-block: 10px;
+  --daytidy-table-row-padding-block: var(--daytidy-space-6);
+  --daytidy-table-cell-padding-inline: var(--daytidy-space-8);
+  --daytidy-table-checkbox-size: 18px;
+
+  // Modals.
+  --daytidy-modal-width: 620px;
+  --daytidy-modal-radius: var(--daytidy-radius-xl);
+
+  // Horizontal tabs.
+  --daytidy-horizontal-tab-bg-active: var(--daytidy-primary-100);
+  --daytidy-horizontal-tab-color-active: var(--daytidy-primary-color);
+  --daytidy-horizontal-tab-panel-padding-y: var(--daytidy-space-6);
+  --daytidy-horizontal-tab-panel-padding-x: var(--daytidy-space-4);
+  --daytidy-horizontal-tab-item-padding-y: var(--daytidy-space-4);
+  --daytidy-horizontal-tab-item-padding-x: var(--daytidy-space-6);
+  --daytidy-horizontal-tab-item-gap: var(--daytidy-space-4);
+  --daytidy-horizontal-tab-item-min-height: 36px;
+
+  // Vertical tabs.
+  --daytidy-vertical-tab-bg-active: var(--daytidy-primary-100);
+  --daytidy-vertical-tab-sub-bg-active: var(--daytidy-primary-50);
+  --daytidy-vertical-tab-panel-background: var(--daytidy-neutral-white);
+  --daytidy-vertical-tab-color-active: var(--daytidy-primary-700);
+  --daytidy-vertical-tab-panel-width: 200px;
+  --daytidy-vertical-tab-layout-padding: var(--daytidy-space-8);
+  --daytidy-vertical-tab-panel-padding-y: var(--daytidy-space-6);
+  --daytidy-vertical-tab-panel-padding-x: var(--daytidy-space-4);
+  --daytidy-vertical-tab-item-padding-y: var(--daytidy-space-4);
+  --daytidy-vertical-tab-item-padding-x: var(--daytidy-space-6);
+  --daytidy-vertical-tab-item-gap: var(--daytidy-space-4);
+  --daytidy-vertical-tab-item-min-height: 36px;
+}
+
+// Backend design values override shared defaults only on DayTidy admin screens.
+body.daytidy-admin-screen {
+  // General controls.
+  --daytidy-control-radius: var(--daytidy-radius-md);
+
+  // Primary and secondary buttons.
+  --daytidy-button-padding-block: var(--daytidy-space-0);
+  --daytidy-button-secondary-color: var(--daytidy-primary-700);
+  --daytidy-button-secondary-background: var(--daytidy-primary-50);
+  --daytidy-button-secondary-border: var(--daytidy-neutral-200);
+  --daytidy-button-secondary-hover-color: var(--daytidy-white-color);
+  --daytidy-button-secondary-hover-background: var(--daytidy-primary-color);
+  --daytidy-button-secondary-hover-border: var(--daytidy-primary-color);
+
+  // Control states.
+  --daytidy-control-disabled-border-color: var(--daytidy-control-border-color);
+  --daytidy-control-error-border-color: var(--daytidy-red-600);
+
+  // Checkboxes and radio buttons.
+  --daytidy-choice-border-color: #949494;
+
+  // Toggles.
+  --daytidy-toggle-padding: var(--daytidy-space-2);
+  --daytidy-toggle-thumb-size: var(--daytidy-space-8);
+  --daytidy-toggle-background-color: var(--daytidy-choice-border-color);
+
+  // Tables and frames.
+  --daytidy-frame-border-color: var(--daytidy-gray-300);
+  --daytidy-table-border-color: var(--daytidy-neutral-200);
+  --daytidy-table-radius: var(--daytidy-radius-md);
+  --daytidy-table-header-padding-block: var(--daytidy-space-4);
+
+  // Horizontal tabs.
+  --daytidy-horizontal-tab-bg-active: var(--daytidy-surface-subtle-color);
+  --daytidy-horizontal-tab-color-active: var(--daytidy-primary-color);
+  --daytidy-horizontal-tab-item-min-height: 32px;
+  --daytidy-horizontal-tab-item-padding-x: var(--daytidy-space-4);
+
+  // Vertical tabs.
+  --daytidy-vertical-tab-color-active: var(--daytidy-horizontal-tab-color-active);
+  --daytidy-vertical-tab-bg-active: var(--daytidy-white-color);
+  --daytidy-vertical-tab-sub-bg-active: var(--daytidy-white-color);
+  --daytidy-vertical-tab-panel-background: #e4e5e6;
+}

@@ -1,0 +1,169 @@
+// Styles fee and tax builders.
+
+// Fees & Tax Builder
+.daytidy-fees-builder, .daytidy-taxes-builder {
+  > .daytidy-builder-toolbar {
+    gap: var(--daytidy-space-8);
+
+    h3 {
+      border: 0;
+      padding: 0;
+    }
+  }
+
+
+  .daytidy-fees-builder-summary,
+  .daytidy-taxes-builder-summary {
+    color: inherit;
+    white-space: nowrap;
+  }
+
+  .daytidy-fees-builder-taxable-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--daytidy-space-3);
+
+    input[type=checkbox] {
+      margin: 0;
+    }
+  }
+
+  .daytidy-pool-options {
+    border-top: 1px solid color-mix(in srgb, var(--daytidy-primary-700) 30%, transparent);
+    background: var(--daytidy-neutral-50);
+    padding-block: var(--daytidy-collection-expanded-body-padding-block-start) var(--daytidy-collection-expanded-body-padding-block-end);
+    padding-inline: var(--daytidy-collection-expanded-body-padding-inline);
+
+    > .daytidy-col-12 {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-collection-expanded-body-gap);
+      min-width: 0;
+
+      > .daytidy-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: var(--daytidy-space-2);
+        margin: 0;
+
+        > [class*="daytidy-col-"] {
+          grid-column: auto;
+          width: auto;
+          max-width: none;
+          min-width: 0;
+        }
+
+        > .daytidy-col-1 {
+          display: flex;
+          justify-content: flex-start;
+          align-items: center;
+          min-height: auto;
+        }
+
+        > .daytidy-col-5 {
+          display: flex;
+          flex-direction: column;
+          gap: var(--daytidy-space-2);
+          grid-column: auto;
+        }
+
+        p.description:not([class*="daytidy-admin-description"]) {
+          margin: 0;
+          color: var(--daytidy-neutral-500);
+          font-size: var(--daytidy-font-size-xs);
+          line-height: 18px;
+        }
+
+        label:not(.daytidy-admin-fields-label) {
+          color: var(--daytidy-neutral-700);
+          font-size: var(--daytidy-font-size-13);
+          font-weight: var(--daytidy-font-weight-medium);
+          line-height: 20px;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+        select,
+        textarea {
+          width: 100%;
+        }
+
+        input[type=checkbox] {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+
+  .daytidy-fees-builder-fee:has(> .daytidy-pool-options:not(.daytidy-is-hidden)) .daytidy-fees-builder-item-header,
+  .daytidy-taxes-builder-tax:has(> .daytidy-pool-options:not(.daytidy-is-hidden)) .daytidy-taxes-builder-item-header {
+    background: var(--daytidy-primary-50);
+    padding-block: var(--daytidy-collection-expanded-header-padding-block);
+    padding-inline: var(--daytidy-collection-expanded-header-padding-inline);
+  }
+
+  @media (max-width: 960px) {
+    .daytidy-fees-builder-summary,
+    .daytidy-taxes-builder-summary {
+      white-space: normal;
+    }
+
+    .daytidy-pool-options {
+      > .daytidy-col-12 {
+        > .daytidy-row {
+          grid-template-columns: 1fr;
+
+          > .daytidy-col-1 {
+            justify-content: flex-start;
+            min-height: auto;
+          }
+
+          > .daytidy-col-5 {
+            grid-column: auto;
+          }
+        }
+      }
+    }
+  }
+}
+
+.daytidy-fees-builder {
+  .daytidy-fees-builder-fee:has(> .daytidy-pool-options:not(.daytidy-is-hidden)) {
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-lg);
+  }
+
+  .daytidy-fees-builder-fee:has(> .daytidy-pool-options:not(.daytidy-is-hidden)) .daytidy-fees-builder-item-header {
+    background: var(--daytidy-white-color);
+  }
+
+  .daytidy-fees-builder-fee .daytidy-pool-options {
+    border-top: 1px solid var(--daytidy-neutral-200);
+    background: var(--daytidy-white-color);
+    padding-block: var(--daytidy-space-6);
+
+    > .daytidy-col-12 {
+      gap: var(--daytidy-space-6);
+
+      > .daytidy-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+
+  .daytidy-fees-builder-taxable-control {
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+}
+
+// Booking settings render these controls within a vertically-tabbed panel,
+// whose generic heading treatment includes a divider.
+.daytidy-vertical-tab-contents-wrapper .daytidy-vertical-tab-contents {
+  .daytidy-fees-builder > .daytidy-builder-toolbar h3,
+  .daytidy-taxes-builder > .daytidy-builder-toolbar h3 {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}

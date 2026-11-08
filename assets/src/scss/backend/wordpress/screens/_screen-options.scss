@@ -1,0 +1,135 @@
+// Styles WordPress Screen Options on DayTidy screens.
+
+// Keep native toggles visually unchanged and center the open options panel.
+body.daytidy-admin-screen #wpbody {
+  #screen-meta {
+    box-sizing: border-box;
+    margin-block: 0;
+    inline-size: calc(100% - var(--daytidy-space-12) * 2);
+    max-inline-size: 100%;
+    margin-inline: var(--daytidy-space-12);
+    border-color: var(--daytidy-neutral-200);
+  }
+
+  #screen-meta-links {
+    box-sizing: border-box;
+    inline-size: auto;
+    margin-block: 0;
+    margin-inline: 0 var(--daytidy-space-12);
+  }
+
+  #screen-meta-links {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--daytidy-space-4);
+    float: none;
+    clear: both;
+
+    .screen-meta-toggle {
+      float: none;
+      margin: 0;
+    }
+
+    #screen-options-link-wrap {
+      border: 0;
+      background: transparent;
+
+      #show-settings-link {
+        @include daytidy-button-theme;
+        @include daytidy-neutral-button-theme;
+
+        min-block-size: var(--daytidy-button-height);
+        border-top: none;
+        border-radius: 0 0 var(--daytidy-radius-md) var(--daytidy-radius-md);
+        box-shadow: none;
+
+        &:after {
+          padding: 0;
+        }
+      }
+    }
+  }
+
+  #screen-options-wrap {
+    padding: var(--daytidy-space-8);
+    color: var(--daytidy-content-text-color);
+    font-family: var(--daytidy-font-family-base);
+    font-size: var(--daytidy-font-size-sm);
+    line-height: var(--daytidy-line-height-21);
+
+    #adv-settings {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-6);
+    }
+
+    fieldset {
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    legend {
+      margin: 0;
+      padding: 0 0 var(--daytidy-space-4);
+      color: var(--daytidy-content-heading-color);
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-semibold);
+      line-height: var(--daytidy-line-height-21);
+    }
+
+    :is(.columns-prefs, .metabox-prefs) label,
+    label:has(> input:is([type='checkbox'], [type='radio'])) {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--daytidy-space-4);
+      margin-block: var(--daytidy-space-2);
+      margin-inline: 0 var(--daytidy-space-8);
+      padding: 0;
+      color: var(--daytidy-content-text-color);
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-normal);
+      line-height: var(--daytidy-line-height-21);
+
+      input[type='radio'] {
+        @include daytidy-choice-theme;
+
+        flex-shrink: 0;
+        margin: 0;
+
+        &:focus-visible {
+          border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+          outline: none;
+        }
+      }
+    }
+
+    .screen-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--daytidy-space-4);
+
+      label,
+      .screen-per-page {
+        margin: 0;
+      }
+
+      label {
+        padding: 0;
+      }
+    }
+
+    .submit {
+      align-self: flex-start;
+      margin: 0;
+      padding: 0;
+    }
+
+    #screen-options-apply {
+      inline-size: auto;
+      width: auto;
+    }
+  }
+}
+

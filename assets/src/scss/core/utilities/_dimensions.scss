@@ -1,0 +1,30 @@
+// Generates width and height utility classes.
+
+$daytidy-dimension-sizes: (
+  10: var(--daytidy-size-10),
+  20: var(--daytidy-size-20),
+  40: var(--daytidy-size-40),
+  80: var(--daytidy-size-80),
+  120: var(--daytidy-size-120),
+  200: var(--daytidy-size-200),
+  250: var(--daytidy-size-250),
+  300: var(--daytidy-size-300),
+);
+
+@each $name, $value in $daytidy-dimension-sizes {
+  .daytidy-height-#{$name} {
+    height: $value !important;
+  }
+
+  .daytidy-width-#{$name} {
+    width: $value !important;
+  }
+
+  .daytidy-min-height-#{$name} {
+    min-height: $value !important;
+  }
+
+  .daytidy-min-width-#{$name} {
+    min-width: $value !important;
+  }
+}

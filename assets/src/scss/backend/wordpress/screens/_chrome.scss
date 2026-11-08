@@ -1,0 +1,41 @@
+// Adjusts admin-screen chrome and replaced headers.
+
+body.daytidy-admin-screen :is(.daytidy-tabs li, .daytidy-horizontal-tab, .daytidy-wrap .nav-tab-wrapper .nav-tab) {
+  border-radius: var(--daytidy-radius-sm);
+  padding-block-start: var(--daytidy-horizontal-tab-item-padding-y);
+  padding-block-end: var(--daytidy-horizontal-tab-item-padding-y);
+}
+
+body.daytidy-admin-screen :is(.daytidy-horizontal-tabs, .daytidy-page-horizontal-tabs) {
+  padding-inline: var(--daytidy-horizontal-tab-panel-padding-x);
+}
+
+:where(body.daytidy-admin-screen) :is(.daytidy-label, .daytidy-field-label) {
+  @include daytidy-core-fields-label;
+}
+
+body.daytidy-admin-screen .daytidy-heading-3 {
+  line-height: 26px;
+}
+
+body.daytidy-admin-screen .daytidy-admin-switch input[type='checkbox']:checked + .daytidy-admin-slider,
+body.daytidy-admin-screen .daytidy-admin-switch input[type='checkbox']:checked:hover + .daytidy-admin-slider {
+  background-color: var(--daytidy-choice-selected-color);
+}
+
+// Suppress only rendered header replacements.
+// These markers exist only on an owned native screen with a rendered replacement.
+.wui {
+  &.daytidy-native-header-title {
+    & ~ #wpbody #wpbody-content > .wrap > h1 {
+      display: none;
+    }
+  }
+
+  &.daytidy-native-header-actions {
+    & ~ #wpbody #wpbody-content > .wrap > .page-title-action {
+      display: none;
+    }
+  }
+}
+

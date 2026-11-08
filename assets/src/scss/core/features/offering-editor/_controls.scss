@@ -1,0 +1,77 @@
+// Styles common offering-editor controls.
+
+// Date & Time Section
+.daytidy-metabox-datetime,
+.daytidy-metabox-offering-data,
+.daytidy-metabox-offering-schedule,
+.daytidy-metabox-offering-settings,
+.daytidy-metabox-offering-resources,
+.daytidy-metabox-agenda,
+.daytidy-metabox-host,
+.daytidy-metabox-options,
+.daytidy-metabox-schedule,
+.daytidy-metabox-presenter,
+.daytidy-metabox-sponsor,
+.daytidy-metabox-booking-forms,
+.daytidy-metabox-booking-options,
+.daytidy-metabox-options,
+.daytidy-taxonomy-pool {
+	display: flex;
+	flex-direction: column;
+	@include daytidy-core-field-group-gap;
+
+	h3,
+	p.description {
+		margin: 0;
+	}
+}
+
+.daytidy-option-advanced-options-indicator
+{
+	display: none;
+}
+
+.daytidy-toggle-bar .daytidy-toggle-bar-icons.daytidy-admin-accordion-indicator
+{
+	display: inline-flex;
+	padding: 0;
+}
+
+.daytidy-decorated-select
+{
+	position: relative;
+	display: block;
+	width: 100%;
+
+	select
+	{
+		display: block;
+		width: 100%;
+		appearance: none;
+		background-image: none !important;
+		padding-inline-end: var(--daytidy-space-16);
+	}
+
+	.daytidy-decorated-select__indicator
+	{
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-end: var(--daytidy-space-3);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--daytidy-space-12);
+		height: var(--daytidy-space-12);
+		border-radius: var(--daytidy-radius-full);
+		background: var(--daytidy-control-indicator-background);
+		color: var(--daytidy-neutral-700);
+		pointer-events: none;
+		transform: translateY(-50%);
+
+		.wui-icon:is(.wui-icon--down-arrow-s, .wui-icon--up-arrow-s)
+		{
+			@include daytidy-control-indicator-arrow;
+		}
+	}
+}
+

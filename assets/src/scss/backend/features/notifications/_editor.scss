@@ -1,0 +1,417 @@
+// Styles the notification editor and placeholders.
+
+// Placeholders
+.daytidy-notification-placeholder-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-4);
+
+  .daytidy-notification-placeholder-search {
+    margin: 0;
+    width: 100%;
+  }
+
+  .daytidy-notification-placeholders {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-4);
+    max-height: 800px;
+    overflow-y: auto;
+    padding: 0;
+
+    .daytidy-notification-placeholder-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-4);
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: var(--daytidy-space-4);
+        margin: 0;
+
+        li {
+          display: flex;
+          flex-direction: column;
+          gap: var(--daytidy-space-2);
+          margin: 0;
+
+          code, span {
+            margin: 0;
+          }
+
+          code:not(.daytidy-copyable-code) {
+            display: inline-block;
+          }
+
+          span {
+            display: block;
+          }
+        }
+      }
+    }
+  }
+
+}
+
+// Recipient Picker
+.daytidy-notification-picker {
+  display: flex;
+  flex-direction: column;
+  @include daytidy-core-field-group-gap;
+
+  > label,
+  .daytidy-notification-picker-label {
+    display: block;
+  }
+
+  .daytidy-notification-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-4);
+  }
+
+  textarea {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.daytidy-notification-role-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--daytidy-space-4) var(--daytidy-space-8);
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+
+  input[type=checkbox] {
+    margin: 0;
+  }
+
+  .daytidy-notification-recipient-role-label {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+}
+
+// Message Template
+#daytidy_metabox_notification_details {
+  .inside {
+    margin: 0;
+  }
+
+  .daytidy-notification-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-6);
+
+    .daytidy-notification-editor-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--daytidy-space-4);
+
+      .daytidy-notification-editor-primary-controls {
+        display: flex !important;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+        gap: var(--daytidy-space-8);
+
+        > [class*="daytidy-col-"] {
+          width: auto;
+          min-width: 0;
+          padding: 0;
+        }
+
+        > .daytidy-col-5 {
+          flex: 1 1 0;
+        }
+
+      }
+
+      .daytidy-notification-editor-control {
+        display: flex;
+        flex-direction: column;
+        gap: var(--daytidy-space-2);
+      }
+
+      .daytidy-notification-timing {
+        display: flex;
+        flex-direction: column;
+        @include daytidy-core-field-group-gap;
+        box-sizing: border-box;
+        border: 1px solid var(--daytidy-neutral-150);
+        border-radius: var(--daytidy-radius-md);
+        background: var(--daytidy-neutral-white);
+        padding: 18px var(--daytidy-space-12);
+
+        > .daytidy-notification-editor-control {
+          gap: var(--daytidy-space-6);
+        }
+
+      }
+
+      .daytidy-notification-timing-controls {
+        display: flex;
+        gap: var(--daytidy-space-8);
+        min-width: 0;
+
+        input[type='number'] {
+          flex: 0 0 128px;
+          width: 128px;
+        }
+
+        select {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+      }
+
+      .daytidy-notification-editor-enabled-row {
+        display: flex;
+        align-items: center;
+        gap: var(--daytidy-space-4);
+        min-height: var(--daytidy-control-height);
+
+        label {
+          margin: 0;
+          white-space: nowrap;
+        }
+      }
+
+      label:not([class*="daytidy-admin-title"]):not(.daytidy-admin-fields-label) {
+        display: block;
+        margin: 0;
+      }
+
+      select,
+      input[type='number'] {
+        width: 100%;
+        max-width: none;
+      }
+
+      @media (max-width: 480px) {
+        .daytidy-notification-editor-primary-controls {
+          flex-direction: column;
+          align-items: stretch;
+
+          > .daytidy-col-5 {
+            flex: 1 1 auto;
+            width: 100%;
+          }
+        }
+
+        .daytidy-notification-timing-controls {
+          flex-wrap: wrap;
+
+          select {
+            flex-basis: 100%;
+          }
+        }
+      }
+    }
+
+    .daytidy-notification-recipient-tabs {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      padding: 0 var(--daytidy-space-6) var(--daytidy-space-6);
+
+      > .daytidy-vertical-tabs,
+      > .daytidy-vertical-tab-contents-wrapper {
+        margin-block-start: var(--daytidy-space-6);
+      }
+    }
+
+    .daytidy-notification-context-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--daytidy-space-8);
+
+      > div:first-child {
+        display: flex;
+        flex-direction: column;
+      }
+
+    }
+
+    .daytidy-notification-active,
+    .daytidy-notification-checkbox {
+      display: inline-flex !important;
+      align-items: center;
+    }
+
+    .daytidy-notification-active {
+      gap: var(--daytidy-space-2);
+      cursor: pointer;
+
+      .daytidy-notification-active-label {
+        @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+      }
+    }
+
+    .daytidy-notification-ical-label {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+    }
+
+    .daytidy-notification-checkbox {
+      gap: 6px;
+    }
+
+    .daytidy-notification-active-options {
+      display: flex;
+      flex-direction: column;
+      @include daytidy-core-field-group-gap;
+    }
+
+    .daytidy-notification-collection-fields,
+    .daytidy-notification-test-send {
+      display: flex;
+      flex-direction: column;
+      @include daytidy-core-field-group-gap;
+    }
+
+    .daytidy-notification-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-4);
+
+      > label {
+        display: block;
+        margin: 0;
+      }
+
+      .daytidy-notification-checkbox {
+        margin: 0;
+
+        input[type=checkbox] {
+          margin: 0;
+        }
+      }
+
+      .daytidy-notification-attachments {
+        display: flex;
+        flex-direction: column;
+        gap: var(--daytidy-space-4);
+      }
+    }
+
+    .daytidy-notification-recipient-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      @include daytidy-core-field-group-gap;
+      column-gap: var(--daytidy-space-10);
+
+      .daytidy-notification-field {
+        min-width: 0;
+      }
+
+      .daytidy-notification-recipient-settings {
+        gap: var(--daytidy-space-2);
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        box-shadow: unset;
+      }
+
+      .daytidy-notification-recipient-settings-header {
+        flex-wrap: nowrap;
+      }
+
+      .daytidy-notification-recipient-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--daytidy-space-4);
+      }
+
+
+    }
+
+    .daytidy-notification-attachments {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-4);
+
+      > .daytidy-notification-attachment-list {
+        box-sizing: border-box;
+        min-height: 84px;
+        align-items: stretch;
+        justify-content: center;
+        margin: 0;
+        padding: var(--daytidy-space-4) !important;
+
+        .daytidy-notification-attachment-empty-message {
+          display: flex;
+          min-height: calc(84px - (var(--daytidy-space-4) * 2));
+          align-items: center;
+          justify-content: center;
+          margin: 0;
+          color: var(--daytidy-muted-color);
+          font-size: var(--daytidy-font-size-sm);
+        }
+      }
+
+      .daytidy-notification-attachment {
+        align-items: center;
+      }
+
+      .daytidy-notification-attachment-add {
+        width: 100%;
+      }
+    }
+
+    .daytidy-notification-attachment-preview {
+      min-width: 0;
+      overflow: hidden;
+      text-decoration: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:hover,
+      &:focus {
+        text-decoration: underline;
+      }
+    }
+
+    .daytidy-notification-test-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      gap: var(--daytidy-space-6);
+      align-items: center;
+
+      select,
+      input {
+        width: 100%;
+        max-width: none;
+      }
+
+      .button {
+        min-height: var(--daytidy-button-height);
+        border-radius: var(--daytidy-control-radius);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .daytidy-notification-context-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--daytidy-space-6);
+      }
+    }
+
+    @media (max-width: 782px) {
+      .daytidy-notification-recipient-options,
+      .daytidy-notification-test-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+    }
+  }
+}
+

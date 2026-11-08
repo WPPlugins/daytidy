@@ -1,0 +1,92 @@
+// Styles the shared offering taxonomy pool.
+
+
+// Taxonomy Pool
+.daytidy-taxonomy-pool
+{
+	display: flex;
+	flex-direction: column;
+	@include daytidy-core-field-group-gap;
+
+	> .daytidy-row
+	{
+		margin: 0;
+	}
+
+	.daytidy-taxonomy-pool-add-new-wrapper
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-6);
+		border: 1px solid var(--daytidy-collection-item-border-color);
+		padding: var(--daytidy-collection-padding-block) var(--daytidy-collection-padding-inline);
+		border-radius: var(--daytidy-collection-radius);
+		background: var(--daytidy-collection-background-color);
+
+		label
+		{
+			display: block;
+			text-align: end;
+		}
+
+		.daytidy-text-end
+		{
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			flex-wrap: wrap;
+			gap: var(--daytidy-space-3);
+			text-align: start;
+		}
+
+		.daytidy-taxonomy-pool-add-new-cancel-button,
+		.daytidy-taxonomy-pool-add-new-submit-button
+		{
+			display: inline-flex;
+			justify-content: center;
+		}
+
+	}
+
+	// Message
+	// Select Button
+	.daytidy-taxonomy-pool-select-wrapper
+	{
+		display: flex;
+		align-items: end;
+		justify-content: flex-start;
+		min-width: 0;
+		padding: 0;
+	}
+
+	// Pool List
+	.daytidy-taxonomy-pool-list-wrapper
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-4);
+
+		.daytidy-taxonomy-pool-success-message:empty
+		{
+			display: none;
+		}
+	}
+
+	.daytidy-taxonomy-pool-list
+	{
+		li > .daytidy-row
+		{
+			align-items: center;
+		}
+
+		li
+		{
+			&.daytidy-taxonomy-pool-item-primary
+			{
+				color: var(--daytidy-primary-700);
+				background-color: var(--daytidy-primary-50);
+				border-color: var(--daytidy-primary-color);
+			}
+		}
+	}
+}

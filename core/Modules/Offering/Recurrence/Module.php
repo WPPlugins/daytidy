@@ -1,0 +1,110 @@
+<?php
+namespace DayTidy\Modules\Offering\Recurrence;
+
+use DayTidy\Data\RepeatTypes;
+use DayTidy\Db\SessionScheduler;
+use DayTidy\Entities\Advent;
+use DayTidy\Modules\Base;
+use DayTidy\Interfaces\Module as ModuleInterface;
+use DayTidy\Posts\Offering;
+use DayTidy\PostType;
+use DayTidy\Recurrence\Factory;
+use Exception;
+use Webilia\WP\Interfaces\Entity\Post;
+use Webilia\WP\TimeZone;
+
+class Module extends Base implements ModuleInterface
+{
+    public string $parent = 'offering/core';
+    public string $key = 'offering/recurrence';
+
+    public function name(): string
+    {
+        return esc_html__('Offering Recurrence', 'daytidy');
+    }
+
+    public function description(): string
+    {
+        return esc_html__('Generate and Use Recurrences', 'daytidy');
+    }
+
+    public function category(): array
+    {
+        return [
+            'category' => 'offering',
+            'name' => esc_html__('Offering', 'daytidy'),
+        ];
+    }
+
+    /**
+     * Calls when the Module is Enabled (Turned On)
+     *
+     * @return void
+     */
+    public function on(): void
+    {
+        add_action('DayTidy/A__DayTidy/Post__save/after_save', [$this, 'rfc'], 10, 3);
+        add_action('DayTidy/A__DayTidy/Post__save/after_save', [$this, 'sessions'], 20, 3);
+    }
+
+    /**
+     * Generate RFC and DTSTART rules
+     *
+     * @param Post    $entity
+     * @param mixed[] $data
+     * @param PostType   $post_type
+     * @return void
+     * @throws Exception
+     */
+    public function rfc(Post $entity, array $data, PostType $post_type): void
+    {
+        // Not Offering
+        if ($post_type->PT !== Offering::PT) return;
+
+        // Offering Timezone
+        $timezone = (new TimeZone($data['timezone'] ?? $entity->id()))->get();
+
+        // Recurrence
+        $recurrence = Factory::recurrence($data, $timezone);
+
+        // Invalid Recurrence (Custom, etc.)
+        if (!$recurrence) return;
+
+        // DateTime Start Rule
+        $dtstart = $recurrence->getDTStartRule();
+
+        // RFC Rule
+        $rfc = $recurrence->rfcString();
+
+        // Meta Handler
+        $entity->meta_store([
+            'daytidy_recurrence_rule' => $rfc,
+            'daytidy_dtstart' => $dtstart,
+        ]);
+    }
+
+    /**
+     * Generate Sessions
+     *
+     * @param Post    $entity
+     * @param mixed[] $data
+     * @param PostType   $post_type
+     * @return void
+     * @throws Exception
+     */
+    public function sessions(Post $entity, array $data, PostType $post_type): void
+    {
+        // Not a bookable post entity.
+        if ($post_type->PT !== Offering::PT) return;
+
+        // Advent
+        $advent = Advent::getInstanceById($entity->id());
+
+        // Frequency
+        $frequency = $entity->meta_get('daytidy_freq', RepeatTypes::CUSTOM);
+
+        // Schedule Sessions
+        (new SessionScheduler())
+            ->reschedule($advent, SessionScheduler::getMaximum($frequency));
+    }
+}

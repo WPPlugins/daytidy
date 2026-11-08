@@ -1,0 +1,531 @@
+// Styles DayTidy post list tables.
+
+// Native chrome and the Screen Options toggle remain WordPress-owned.
+// Native form controls consume the shared product theme in wp-backend.scss.
+// Native DayTidy post list tables do not expose a custom component class.
+// Apply the shared table surface here so the WordPress list-table behavior is
+// preserved while its visual system matches the DayTidy data-table component.
+body.edit-php:is(
+  .post-type-daytidy-booking,
+  .post-type-daytidy-coupon,
+  .post-type-daytidy-notification,
+  .post-type-daytidy-offering,
+  .post-type-daytidy-view
+) #posts-filter {
+  // Keep list controls visually separate from the data surface. WordPress
+  // supplies these controls without a component wrapper on post list screens.
+  > .tablenav.top {
+    margin: 0 0 var(--daytidy-space-6);
+  }
+
+  > .tablenav.bottom {
+    margin: var(--daytidy-space-6) 0 0;
+  }
+
+  .wp-list-table {
+    @include daytidy-data-table-theme;
+
+  .row-title,
+  a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+    @include daytidy-text-link-theme;
+
+    font-weight: var(--daytidy-font-weight-medium);
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      text-decoration: underline;
+    }
+  }
+  }
+}
+
+// Keep the list-table wrapper transparent. The table itself owns the visual
+// frame, while controls and pagination sit directly on the admin canvas.
+:is(
+  body.edit-php:is(
+    .post-type-daytidy-booking,
+    .post-type-daytidy-coupon,
+    .post-type-daytidy-notification,
+    .post-type-daytidy-offering,
+    .post-type-daytidy-view
+  ) .daytidy-list-table-surface,
+  body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] #col-right .col-wrap,
+  .daytidy-resources-list-panel
+) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.daytidy-list-table-surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
+
+  > .subsubsub,
+  .daytidy-list-table-status-search > .subsubsub {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0;
+    row-gap: var(--daytidy-space-3);
+    float: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      margin: 0;
+      color: transparent;
+      font-size: 0;
+
+      &:not(:last-child)::after {
+        content: "|";
+        color: var(--daytidy-neutral-400);
+        font-size: var(--daytidy-font-size-sm);
+        line-height: 20px;
+        margin-inline: var(--daytidy-space-4);
+      }
+    }
+
+    a {
+      @include daytidy-text-link-theme;
+
+      display: inline;
+      background: transparent;
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-normal);
+      line-height: 20px;
+      padding: 0;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: var(--daytidy-transition-colors);
+
+      &:hover,
+      &:focus,
+      &.current {
+        background: transparent;
+      }
+
+      &.current {
+        color: var(--daytidy-primary-color);
+        font-weight: var(--daytidy-font-weight-normal);
+      }
+    }
+
+    .count {
+      color: currentColor;
+      font-weight: inherit;
+    }
+
+    li.current a {
+      color: var(--daytidy-primary-color);
+    }
+  }
+}
+
+:is(.daytidy-list-table-surface, .daytidy-resources-list-panel) .subsubsub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0;
+  row-gap: var(--daytidy-space-3);
+  float: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    color: var(--daytidy-neutral-900);
+    font-size: 0;
+    margin: 0;
+
+    &:not(:last-child)::after {
+      content: "|";
+      color: var(--daytidy-neutral-400);
+      font-size: var(--daytidy-font-size-sm);
+      line-height: 20px;
+      margin-inline: var(--daytidy-space-4);
+    }
+  }
+
+  a {
+    @include daytidy-text-link-theme;
+
+    background: transparent;
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-normal);
+    padding: 0;
+
+    &:hover,
+    &:focus,
+    &.current {
+      background: transparent;
+    }
+
+    &.current {
+      color: var(--daytidy-primary-color);
+    }
+  }
+
+  li.current a {
+    color: var(--daytidy-primary-color);
+  }
+}
+
+// The Figma "Status & Search" component is shared by native DayTidy list
+// tables and the Resources table. Keep both controls inside their original
+// form while presenting them as one responsive toolbar.
+:is(.daytidy-list-table-surface, .daytidy-resources-list-panel) .daytidy-list-table-status-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--daytidy-space-4);
+  min-width: 0;
+
+  > .subsubsub {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  > .search-box {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    gap: var(--daytidy-space-4);
+    margin: 0;
+
+    label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      border: 0;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    input[type='search'] {
+      width: 151px;
+      max-width: 100%;
+    }
+  }
+}
+
+.daytidy-list-table-surface #posts-filter > .daytidy-list-table-status-search {
+  margin-bottom: var(--daytidy-space-4);
+}
+
+body.edit-php.post-type-daytidy-offering #posts-filter {
+  > .daytidy-list-table-status-search {
+    margin-bottom: var(--daytidy-space-8);
+  }
+
+  > .tablenav.top {
+    margin-bottom: var(--daytidy-space-4);
+  }
+}
+
+// WordPress gives its native Filter submit control a horizontal margin. Within
+// DayTidy list panels the toolbar gap owns this spacing, so remove the legacy
+// margin without affecting controls elsewhere in wp-admin.
+:is(
+  body.edit-php:is(
+    .post-type-daytidy-booking,
+    .post-type-daytidy-coupon,
+    .post-type-daytidy-notification,
+    .post-type-daytidy-offering,
+    .post-type-daytidy-view
+  ) #posts-filter,
+  body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] #col-right .col-wrap,
+  .daytidy-resources-list-panel,
+  .daytidy-notification-table-form,
+  .daytidy-notification-table-panel
+) .tablenav #post-query-submit {
+  margin: 0;
+}
+
+// WordPress adds another 8px inset to sortable header links. The table cell
+// already owns the shared header padding, so remove the nested inset to keep
+// sortable and plain headers at the same compact height.
+:is(
+  body.edit-php:is(
+    .post-type-daytidy-booking,
+    .post-type-daytidy-coupon,
+    .post-type-daytidy-notification,
+    .post-type-daytidy-offering,
+    .post-type-daytidy-view
+  ) #posts-filter,
+  body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] #col-right .col-wrap,
+  .daytidy-resources-list-panel,
+  .daytidy-notification-table-panel
+) .wp-list-table :is(th.sortable, th.sorted) > a {
+  padding: 0;
+}
+
+@media screen and (max-width: 782px) {
+  :is(
+    body.edit-php:is(
+      .post-type-daytidy-booking,
+      .post-type-daytidy-coupon,
+      .post-type-daytidy-notification,
+      .post-type-daytidy-offering,
+      .post-type-daytidy-view
+    ) .daytidy-list-table-surface,
+    body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] #col-right .col-wrap
+  ) {
+    padding: var(--daytidy-space-8);
+  }
+
+  :is(
+    body.edit-php:is(
+      .post-type-daytidy-booking,
+      .post-type-daytidy-coupon,
+      .post-type-daytidy-notification,
+      .post-type-daytidy-offering,
+      .post-type-daytidy-view
+    ) #posts-filter,
+    body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] #col-right .col-wrap,
+    .daytidy-resources-list-panel,
+    .daytidy-notification-table-form
+  ) .tablenav.top {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+
+    > .actions,
+    > .tablenav-pages {
+      grid-column: auto;
+    }
+  }
+}
+
+body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] {
+  // WordPress taxonomy forms use a 95% width declaration for text controls.
+  // DayTidy taxonomy screens use the same full-width field component as the
+  // rest of the admin, so keep the add form and list table on a shared grid.
+  #col-container {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: var(--daytidy-space-12);
+    margin: 0;
+  }
+
+  #col-left,
+  #col-right {
+    box-sizing: border-box;
+    float: none;
+    width: auto;
+  }
+
+  #col-left {
+    .col-wrap {
+      box-sizing: border-box;
+      border: 1px solid var(--daytidy-table-border-color);
+      border-radius: var(--daytidy-table-radius);
+      background: var(--daytidy-white-color);
+      padding: var(--daytidy-space-8);
+    }
+
+    .form-wrap {
+      h2 {
+        margin-block: 0 var(--daytidy-space-8);
+        @include daytidy-admin-panel-title;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--daytidy-space-2) !important;
+        margin: 0 0 var(--daytidy-space-6);
+        padding: 0;
+
+        label {
+          @include daytidy-core-fields-label;
+        }
+
+        p {
+          @include daytidy-core-description;
+          color: var(--daytidy-neutral-400);
+          @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+        }
+      }
+
+      // Override WordPress's default 95% taxonomy field width. The form card
+      // owns its horizontal padding, so controls should use all remaining
+      // space without a trailing gutter.
+      :is(
+        input[type='text']:not(.wp-color-picker),
+        input[type='email'],
+        input[type='url'],
+        input[type='search'],
+        textarea,
+        select
+      ) {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: none;
+      }
+
+      .wp-picker-container {
+        max-width: 100%;
+      }
+
+      :is(.submit input[type='submit'], .submit button, .daytidy-select-image-button, .daytidy-remove-image-button) {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  }
+
+  #col-right {
+    min-width: 0;
+
+    .col-wrap {
+      width: 100%;
+      margin: 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--daytidy-space-4);
+      float: none;
+      margin: 0 0 var(--daytidy-space-6);
+
+      label {
+        display: none;
+      }
+
+      input[type='search'] {
+        box-sizing: border-box;
+        width: 200px;
+        max-width: 100%;
+      }
+
+    }
+
+    .tablenav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--daytidy-button-height);
+      margin: 0 0 var(--daytidy-space-6);
+      padding: 0;
+
+      .actions {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--daytidy-space-4);
+      }
+
+      select {
+        width: 154px;
+      }
+
+      .tablenav-pages {
+        margin: 0;
+        color: var(--daytidy-neutral-500);
+        font-size: var(--daytidy-font-size-13);
+        line-height: 20px;
+      }
+
+      &.bottom {
+        margin: var(--daytidy-space-6) 0 0;
+      }
+    }
+
+    .wp-list-table {
+      @include daytidy-data-table-theme;
+
+      .row-title,
+      a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+        @include daytidy-text-link-theme;
+
+        font-weight: var(--daytidy-font-weight-medium);
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  #edittag {
+    box-sizing: border-box;
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+    padding: var(--daytidy-space-10);
+  }
+
+  @media screen and (max-width: 782px) {
+    #col-container {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #col-right .search-box {
+      justify-content: flex-start;
+
+      input[type='search'] {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}
+
+.daytidy-color-picker-control {
+  @include daytidy-core-color-picker-control;
+}
+
+// The Color field renders through WordPress's taxonomy form markup. Its
+// wrapper receives this class when the shared picker is initialized, keeping
+// every DayTidy color field aligned with the Figma field component.
+.daytidy-color-picker-field:not(.daytidy-admin-fields-gap) {
+  gap: var(--daytidy-space-4) !important;
+}
+
+.daytidy-color-picker-field {
+  @include daytidy-core-color-picker-field;
+}
+
+// Modals are rendered outside #wpbody-content, so native WordPress focus
+// styles need the same primary-700 override as the admin screen beneath them.
+.wui.daytidy-ui.wui-modal {
+  :is(
+    input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+    select,
+    textarea
+  ):focus {
+    border-color: var(--daytidy-primary-700);
+    box-shadow: var(--daytidy-control-focus-shadow);
+    outline: none;
+  }
+
+  :is(
+    a.button,
+    button,
+    input[type='button'],
+    input[type='submit'],
+    input[type='reset']
+  ):focus {
+    border-color: var(--daytidy-primary-700);
+    box-shadow: var(--daytidy-control-focus-shadow);
+    outline: none;
+  }
+
+  :is(input[type='checkbox'], input[type='radio']):focus {
+    border-color: var(--daytidy-primary-700);
+    box-shadow: var(--daytidy-shadow-focus);
+    outline: none;
+  }
+}

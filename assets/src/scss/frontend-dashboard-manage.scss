@@ -1,0 +1,7 @@
+// Builds frontend dashboard management styles.
+
+@import 'core/mixins/index';
+
+$daytidy-fe-include-font-face: false;
+@import 'frontend/general';
+@import 'frontend/dashboard/base';

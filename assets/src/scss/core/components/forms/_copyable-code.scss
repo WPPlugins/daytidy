@@ -1,0 +1,49 @@
+// Styles copyable code and textarea controls.
+
+.daytidy-copyable-code {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: var(--daytidy-control-radius);
+  background: var(--daytidy-gray-100);
+  color: var(--daytidy-text-color);
+  font-family: var(--daytidy-font-family-mono);
+  font-size: var(--daytidy-font-size-sm);
+  line-height: var(--daytidy-line-height-21);
+  padding-block: var(--daytidy-space-4);
+  padding-inline: var(--daytidy-space-4) var(--daytidy-space-2);
+  vertical-align: middle;
+
+  .daytidy-copyable-code-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .daytidy-copyable-code-button:not(.daytidy-copyable-textarea-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    background: transparent;
+    color: var(--daytidy-muted-color);
+    cursor: pointer;
+    line-height: var(--daytidy-line-height-16);
+    padding: 0;
+
+    &:hover,
+    &:focus {
+      color: var(--daytidy-primary-color);
+      outline: none;
+    }
+
+    &.daytidy-copyable-code-button-copied {
+      color: var(--daytidy-secondary-color);
+    }
+  }
+}

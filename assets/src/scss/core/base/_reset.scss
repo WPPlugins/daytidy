@@ -1,0 +1,40 @@
+// Resets default spacing and box sizing inside DayTidy UI.
+
+[class^="daytidy-"],
+[class*=" daytidy-"] {
+  box-sizing: border-box;
+}
+
+.daytidy-clearfix::after {
+  content: " ";
+  display: block;
+  height: 0;
+  clear: both;
+}
+
+:is([class^="daytidy-"], [class*=" daytidy-"]):is(h1, h2, h3, h4, h5, h6, ul, ol),
+:is([class^="daytidy-"], [class*=" daytidy-"]) :is(h1, h2, h3, h4, h5, h6, ul, ol) {
+  margin-block: 0;
+}
+
+:is([class^="daytidy-"], [class*=" daytidy-"]):is(ul, ol),
+:is([class^="daytidy-"], [class*=" daytidy-"]) :is(ul, ol) {
+  padding-inline-start: 0;
+}
+
+.daytidy-rich-text :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--daytidy-space-8) var(--daytidy-space-4);
+}
+
+.daytidy-rich-text :is(ul, ol) {
+  margin-block: var(--daytidy-space-4);
+  padding-inline-start: var(--daytidy-space-12);
+}
+
+.daytidy-rich-text ul {
+  list-style: disc;
+}
+
+.daytidy-rich-text ol {
+  list-style: decimal;
+}

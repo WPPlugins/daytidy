@@ -1,0 +1,71 @@
+// Styles WordPress navigation tabs on DayTidy screens.
+
+body.daytidy-admin-screen :is(.daytidy-horizontal-tabs, .daytidy-page-horizontal-tabs) {
+	padding-inline: var(--daytidy-horizontal-tab-panel-padding-x);
+}
+/**
+ * WordPress Tabs
+ */
+.daytidy-wrap
+{
+	.nav-tab-wrapper
+	{
+		display: flex;
+		align-items: flex-start;
+		gap: var(--daytidy-space-2);
+		border: 1px solid var(--daytidy-neutral-200) !important;
+		border-radius: var(--daytidy-radius-10);
+		background: var(--daytidy-white-color);
+		padding-block: var(--daytidy-horizontal-tab-panel-padding-y);
+		padding-inline: var(--daytidy-horizontal-tab-panel-padding-x);
+
+		.nav-tab {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: var(--daytidy-horizontal-tab-item-gap);
+			min-height: var(--daytidy-horizontal-tab-item-min-height);
+			background: transparent;
+			border: 0;
+			border-radius: var(--daytidy-radius-lg);
+			color: var(--daytidy-neutral-500);
+			font-size: var(--daytidy-font-size-sm);
+			font-weight: var(--daytidy-font-weight-medium);
+			line-height: 20px;
+			margin: 0;
+			outline: none;
+			box-shadow: none;
+			float: none;
+			padding-block: var(--daytidy-horizontal-tab-item-padding-y);
+			padding-inline: var(--daytidy-horizontal-tab-item-padding-x);
+		}
+
+		.nav-tab i,
+		.nav-tab .wui-icon,
+		.nav-tab .dashicons {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex: 0 0 16px;
+			width: 16px;
+			height: 16px;
+			color: currentcolor;
+			font-size: 16px;
+			line-height: 1;
+		}
+
+		.nav-tab-active
+		{
+			background-color: var(--daytidy-horizontal-tab-bg-active);
+			color: var(--daytidy-horizontal-tab-color-active);
+			font-weight: var(--daytidy-font-weight-semibold);
+		}
+	}
+}
+
+body.daytidy-admin-screen .daytidy-vertical-tab-contents-wrapper .daytidy-vertical-tab-contents {
+	&.daytidy-is-active,
+	&.daytidy-vertical-tab-content-active {
+		@include daytidy-core-field-group-gap;
+	}
+}

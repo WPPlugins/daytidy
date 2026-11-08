@@ -1,0 +1,139 @@
+// Adjusts native post and taxonomy screen layouts.
+
+body.daytidy-native-screen #wpbody {
+  #titlediv #title-prompt-text {
+    padding-block: var(--daytidy-control-padding-block);
+    padding-inline: var(--daytidy-control-padding-inline);
+    font-size: var(--daytidy-font-size-sm);
+    line-height: var(--daytidy-line-height-21);
+  }
+
+  #poststuff .misc-pub-section :is(a, .button-link) {
+    color: var(--daytidy-content-link-color);
+
+    &:hover {
+      color: var(--daytidy-primary-hover-color);
+    }
+
+    &:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+    }
+  }
+
+  #poststuff .wp-editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--daytidy-space-4);
+    padding-block-end: var(--daytidy-space-4);
+    border: unset;
+    background: unset;
+
+    &::after {
+      display: none;
+    }
+
+    .wp-media-buttons,
+    .wp-editor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--daytidy-space-4);
+      float: none;
+      margin: 0;
+    }
+  }
+
+  #poststuff :is(.html-active .switch-html, .tmce-active .switch-tmce) {
+    color: var(--daytidy-primary-color);
+    border-color: var(--daytidy-primary-color);
+    background: var(--daytidy-primary-50);
+  }
+}
+
+body.daytidy-admin-screen:not(.daytidy-native-screen) #wpbody {
+  #screen-meta-links {
+    margin-inline: var(--daytidy-space-12);
+  }
+}
+
+@media (max-width: 782px) {
+  body.daytidy-admin-screen #wpbody {
+    #screen-meta {
+      inline-size: calc(100% - (var(--daytidy-space-4) * 2));
+    }
+
+    #screen-meta-links {
+      margin-inline-end: var(--daytidy-space-4);
+    }
+  }
+
+  body.daytidy-admin-screen:not(.daytidy-native-screen) #wpbody {
+    #screen-meta-links {
+      margin-inline-start: var(--daytidy-space-4);
+    }
+  }
+}
+
+body.daytidy-native-screen:is(.edit-php, .edit-tags-php) {
+  #wpbody-content > .wrap {
+
+    > .subtitle {
+      display: block;
+      margin: 0 0 var(--daytidy-space-6);
+      padding: 0;
+      color: var(--daytidy-content-muted-color);
+      font-size: var(--daytidy-font-size-sm);
+      line-height: var(--daytidy-line-height-21);
+    }
+  }
+
+  .search-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--daytidy-space-4);
+    float: none;
+    margin: 0 0 var(--daytidy-space-6);
+
+    input[type='search'] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      margin: 0;
+    }
+  }
+
+  .daytidy-list-table-status-search {
+    flex-wrap: wrap;
+
+    > .search-box {
+      float: none;
+      margin: 0;
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Auto margin aligns this flex toolbar item at the end without adding fixed spacing. */
+      margin-inline-start: auto;
+    }
+  }
+
+  #wpbody-content > .wrap > .search-form {
+    margin: 0;
+
+    .search-box {
+      margin-inline: 0;
+    }
+  }
+
+  @media (max-width: 782px) {
+    .search-box {
+      justify-content: flex-start;
+      inline-size: 100%;
+
+      input[type='search'] {
+        flex: 1 1 10ch;
+        inline-size: auto;
+      }
+    }
+  }
+}
+

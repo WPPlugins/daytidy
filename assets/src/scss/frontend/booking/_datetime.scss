@@ -1,0 +1,32 @@
+// Styles booking date and time selection.
+
+.daytidy-seg-datetime {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-6);
+
+  .daytidy-seg-datetime-date, .daytidy-seg-datetime-time {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--daytidy-space-6);
+
+    h3 {
+      margin: 0;
+      padding: 0;
+      text-transform: uppercase;
+      color: var(--daytidy-black-color);
+    }
+
+    :is(i, .wui-icon) {
+      color: var(--daytidy-primary-color);
+    }
+
+    .daytidy-date, .daytidy-time {
+      color: var(--daytidy-muted-color);
+    }
+  }
+}

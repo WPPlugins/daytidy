@@ -1,0 +1,318 @@
+// Fits the offering editor into WordPress post editing.
+
+.post-php.post-type-daytidy-offering,
+.post-new-php.post-type-daytidy-offering
+{
+	--daytidy-offering-editor-sidebar-width: 240px;
+	--daytidy-offering-editor-layout-gap: var(--daytidy-space-10);
+
+	#poststuff
+	{
+		box-sizing: border-box;
+		width: 100%;
+		max-width: none;
+		min-width: 0;
+		padding-top: var(--daytidy-space-10);
+	}
+
+	#poststuff #post-body.columns-2
+	{
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--daytidy-offering-editor-sidebar-width);
+		gap: var(--daytidy-offering-editor-layout-gap);
+		align-items: start;
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		margin: 0;
+	}
+
+	#post-body-content
+	{
+		grid-column: 1;
+		grid-row: 1;
+		float: none;
+		width: 100%;
+		min-width: 0;
+		margin: 0;
+	}
+
+	#postbox-container-1
+	{
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		float: none;
+		width: var(--daytidy-offering-editor-sidebar-width);
+		min-width: 0;
+		margin: 0;
+	}
+
+	#postbox-container-2
+	{
+		grid-column: 1;
+		grid-row: 2;
+		float: none;
+		width: 100%;
+		min-width: 0;
+		margin: var(--daytidy-space-10) 0 0;
+	}
+
+	// WordPress uses a negative sidebar margin for its float layout. The editor
+	// uses CSS Grid instead, so reset those legacy dimensions at matching scope.
+	#poststuff #post-body.columns-2 #post-body-content,
+	#poststuff #post-body.columns-2 #postbox-container-1,
+	#poststuff #post-body.columns-2 #postbox-container-2
+	{
+		float: none !important;
+		margin: 0 !important;
+		min-width: 0;
+	}
+
+	#poststuff #post-body.columns-2 #post-body-content,
+	#poststuff #post-body.columns-2 #postbox-container-2
+	{
+		width: auto !important;
+	}
+
+	#poststuff #post-body.columns-2 #postbox-container-1
+	{
+		width: var(--daytidy-offering-editor-sidebar-width) !important;
+	}
+
+	#poststuff #post-body.columns-2 #postbox-container-2
+	{
+		margin-block-start: var(--daytidy-space-10) !important;
+	}
+
+	#side-sortables,
+	#normal-sortables,
+	#postbox-container-1 .postbox,
+	#postbox-container-2 .postbox
+	{
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	// Keep WordPress's publishing footer inside the rounded postbox frame.
+	#submitdiv.postbox
+	{
+		overflow: hidden;
+	}
+
+	#titlediv #title
+	{
+		min-height: var(--daytidy-control-height);
+		border-color: var(--daytidy-control-border-color);
+		border-radius: var(--daytidy-control-radius);
+		box-shadow: none;
+		color: var(--daytidy-neutral-900);
+		font-size: var(--daytidy-font-size-sm);
+		line-height: var(--daytidy-line-height-20);
+		padding: var(--daytidy-space-2) var(--daytidy-control-padding-inline);
+	}
+
+	// WordPress reserves space for its permalink editor before a new post has a slug.
+	// Keep the real editor available as soon as WordPress adds its content.
+	#edit-slug-box:empty
+	{
+		display: none;
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck,
+	#daytidy_metabox_booking_details .daytidy-metabox-stuck
+	{
+		grid-template-columns: var(--daytidy-vertical-tab-panel-width) minmax(0, 1fr);
+		column-gap: var(--daytidy-space-10);
+		align-items: start;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: none;
+		min-width: 0;
+		padding: 0 var(--daytidy-space-6) var(--daytidy-space-6);
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-offering-type-context
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--daytidy-space-2);
+
+		// The metabox owns the horizontal gutter. Do not inset this row twice.
+		padding: var(--daytidy-space-6) 0 0;
+		border-bottom: 0;
+		background: transparent;
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-offering-type-context .daytidy-offering-type-select
+	{
+		width: 100%;
+		min-width: 0;
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tabs
+	{
+		grid-column: 1;
+		margin: var(--daytidy-space-6) 0 0;
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper
+	{
+		grid-column: 2;
+		justify-self: stretch;
+		box-sizing: border-box;
+		width: auto;
+		max-width: none;
+		min-width: 0;
+		margin-block-start: var(--daytidy-space-6);
+	}
+
+	#daytidy_metabox_booking_details .daytidy-metabox-stuck > .daytidy-vertical-tabs
+	{
+		margin: var(--daytidy-space-6) 0 0;
+	}
+
+	#daytidy_metabox_booking_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper
+	{
+		justify-self: stretch;
+		box-sizing: border-box;
+		width: auto;
+		max-width: none;
+		min-width: 0;
+		margin-block-start: var(--daytidy-space-6);
+	}
+
+	#daytidy_metabox_offering_details .daytidy-vertical-tab-contents,
+	#daytidy_metabox_booking_details .daytidy-vertical-tab-contents
+	{
+		box-sizing: border-box;
+		width: 100%;
+		max-width: none;
+		padding: 0 0 var(--daytidy-space-10);
+	}
+
+	#daytidy_metabox_offering_details .daytidy-vertical-tab-contents h3,
+	#daytidy_metabox_booking_details .daytidy-vertical-tab-contents h3
+	{
+		padding: 0;
+		border: 0;
+	}
+
+	#daytidy_metabox_booking_details .daytidy-metabox-booking-options
+	{
+		gap: var(--daytidy-space-6);
+	}
+
+	#daytidy_metabox_booking_details .daytidy-metabox-booking-options > .daytidy-row,
+	#daytidy_metabox_booking_details .daytidy-metabox-booking-options > .daytidy-box-gray-2 > .daytidy-row
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--daytidy-space-4);
+		width: 100%;
+		margin: 0;
+
+		> [class*="daytidy-col-"]
+		{
+			box-sizing: border-box;
+			width: 100%;
+			max-width: none;
+			min-width: 0;
+			padding: 0;
+		}
+
+		select,
+		input,
+		textarea
+		{
+			box-sizing: border-box;
+			width: 100%;
+			max-width: none;
+			margin: 0;
+		}
+	}
+
+	#daytidy_metabox_booking_details .daytidy-metabox-booking-options > .daytidy-box-gray-2
+	{
+		gap: 0 !important;
+		overflow: hidden;
+		padding: 0 !important;
+		border: 1px solid var(--daytidy-collection-item-border-color);
+		border-radius: var(--daytidy-radius-lg);
+		background: var(--daytidy-white-color);
+
+		> h3
+		{
+			padding: var(--daytidy-space-4) var(--daytidy-space-8) !important;
+			border-bottom: 1px solid var(--daytidy-collection-item-border-color) !important;
+		}
+
+		> .daytidy-row
+		{
+			padding: var(--daytidy-space-8);
+			background: var(--daytidy-gray-100);
+
+			label
+			{
+				display: block;
+				max-width: 120px;
+			}
+		}
+	}
+
+	@media (max-width: 960px)
+	{
+		#poststuff #post-body.columns-2
+		{
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		#postbox-container-1,
+		#postbox-container-2
+		{
+			grid-column: 1;
+			grid-row: auto;
+			width: 100%;
+		}
+
+		#postbox-container-1
+		{
+			margin-block-start: var(--daytidy-space-10);
+		}
+
+		#poststuff #post-body.columns-2 #postbox-container-1,
+		#poststuff #post-body.columns-2 #postbox-container-2
+		{
+			width: 100% !important;
+		}
+
+		#poststuff #post-body.columns-2 #postbox-container-1
+		{
+			margin-block-start: var(--daytidy-space-10) !important;
+		}
+
+		#daytidy_metabox_offering_details .daytidy-metabox-stuck,
+		#daytidy_metabox_booking_details .daytidy-metabox-stuck
+		{
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tabs,
+		#daytidy_metabox_booking_details .daytidy-metabox-stuck > .daytidy-vertical-tabs
+		{
+			width: 100%;
+			min-width: 0;
+			margin-inline: 0;
+		}
+
+		#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper,
+		#daytidy_metabox_booking_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper
+		{
+			grid-column: 1;
+		}
+	}
+}

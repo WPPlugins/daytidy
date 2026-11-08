@@ -1,0 +1,123 @@
+// Styles notification list and editor screen foundations.
+
+// Notification Table
+body.post-type-daytidy-notification {
+  --daytidy-notification-editor-sidebar-width: 250px;
+  --daytidy-notification-editor-layout-gap: var(--daytidy-space-8);
+
+  font-family: 'DayTidy Inter', sans-serif;
+
+  #poststuff {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding-top: var(--daytidy-space-8);
+  }
+
+  #poststuff #post-body.columns-2 {
+    display: grid;
+    grid-template-areas:
+      "content sidebar"
+      "main sidebar";
+    grid-template-columns: minmax(0, 1fr) var(--daytidy-notification-editor-sidebar-width);
+    grid-template-rows: max-content minmax(0, 1fr);
+    gap: var(--daytidy-notification-editor-layout-gap);
+    align-items: start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  #poststuff #post-body.columns-2 #post-body-content,
+  #poststuff #post-body.columns-2 #postbox-container-1,
+  #poststuff #post-body.columns-2 #postbox-container-2 {
+    float: none !important;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  #poststuff #post-body.columns-2 #post-body-content {
+    grid-area: content;
+    width: 100% !important;
+  }
+
+  #poststuff #post-body.columns-2 #postbox-container-1 {
+    grid-area: sidebar;
+    position: static;
+    width: 100% !important;
+  }
+
+  #poststuff #post-body.columns-2 #postbox-container-2 {
+    grid-area: main;
+    width: 100% !important;
+  }
+
+  #normal-sortables,
+  #side-sortables,
+  #postbox-container-1 .postbox,
+  #postbox-container-2 .postbox {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  @media (max-width: 960px) {
+    #poststuff #post-body.columns-2 {
+      display: grid;
+      grid-template-areas:
+        "content"
+        "sidebar"
+        "main";
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    #poststuff #post-body.columns-2 #post-body-content,
+    #poststuff #post-body.columns-2 #postbox-container-1,
+    #poststuff #post-body.columns-2 #postbox-container-2 {
+      position: static;
+      width: 100% !important;
+    }
+
+  }
+
+  #titlediv #title {
+    min-height: 44px;
+    border-color: var(--daytidy-neutral-300);
+    border-radius: var(--daytidy-radius-10);
+    box-shadow: none;
+    color: var(--daytidy-neutral-900);
+    font-size: var(--daytidy-font-size-15);
+    line-height: 20px;
+    padding: 11px 12px;
+  }
+
+  .wp-list-table {
+    .column-enabled {
+      width: 8%;
+      text-align: center;
+    }
+
+    .column-type {
+      width: 10%;
+    }
+
+    .daytidy-notification-enabled-icon {
+      font-size: var(--daytidy-font-size-lg);
+
+      &.daytidy-notification-enabled-icon-active {
+        color: var(--daytidy-secondary-color);
+      }
+
+      &.daytidy-notification-enabled-icon-inactive {
+        color: var(--daytidy-disabled-text-color);
+      }
+    }
+  }
+}
+

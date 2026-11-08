@@ -1,0 +1,115 @@
+// Provides the public offering font and reusable frontend panel styling.
+
+$daytidy-fe-include-font-face: false !default;
+
+@if $daytidy-fe-include-font-face {
+  @each $weight in (400, 500, 600, 700, 800) {
+    @font-face {
+      font-family: 'DayTidy Poppins';
+      font-style: normal;
+      font-weight: $weight;
+      font-display: swap;
+      src: url('../fonts/Poppins-#{$weight}.woff2') format('woff2');
+    }
+  }
+}
+
+@mixin daytidy-fe-font {
+  --daytidy-font-family-base: 'DayTidy Poppins', sans-serif;
+
+  font-family: var(--daytidy-font-family-base);
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--daytidy-font-family-base);
+  }
+}
+
+@mixin daytidy-fe-box {
+  padding: var(--daytidy-space-12);
+  border: 1px solid var(--daytidy-neutral-200);
+  border-radius: var(--daytidy-radius-xl);
+  background: var(--daytidy-white-color);
+  box-shadow: none;
+}
+
+// Keep Webilia action buttons aligned with the frontend button radius.
+.wui.daytidy-ui.daytidy-fe-ui :is(button, a, input).wui-button {
+  border-radius: var(--daytidy-radius-lg);
+}
+
+// Keep DayTidy frontend selects native, with the shared indicator and room for it.
+body:not(.wp-admin) .wui.daytidy-ui {
+  select:not([multiple]) {
+    @include daytidy-select-indicator;
+
+    min-inline-size: 0;
+    padding-inline-start: var(--daytidy-control-padding-inline);
+    text-align: start;
+  }
+
+  :is(select.daytidy-select, select.daytidy-fe-fields):not([multiple]):not(.select2-hidden-accessible) {
+    &,
+    &:disabled {
+      background-image: var(--daytidy-control-indicator-arrow), radial-gradient(circle 12px at center, var(--daytidy-control-indicator-background) 98%, transparent 100%);
+      background-size: 12px 12px, var(--daytidy-space-12) var(--daytidy-space-12);
+      background-position: right 12px center, right var(--daytidy-space-3) center;
+    }
+
+    &:dir(rtl) {
+      background-position: left 12px center, left var(--daytidy-space-3) center;
+    }
+  }
+
+  :is(select.daytidy-select, select.daytidy-fe-fields) + .select2-container .select2-selection--single .select2-selection__arrow {
+    inset-block-start: 50%;
+    inset-inline: auto var(--daytidy-space-3);
+    inline-size: var(--daytidy-space-12);
+    block-size: var(--daytidy-space-12);
+    transform: translateY(-50%);
+    border-radius: var(--daytidy-radius-full);
+    background: var(--daytidy-control-indicator-background) var(--daytidy-control-indicator-arrow) center / 12px 12px no-repeat;
+
+    b {
+      display: none;
+    }
+  }
+}
+
+// Remove underlines from DayTidy frontend links without changing their default colors.
+body:not(.wp-admin) .wui.daytidy-ui a {
+  text-decoration: none;
+}
+
+// Smooth frontend text-link color changes on hover and keyboard focus.
+body:not(.wp-admin) .wui.daytidy-ui a:not(.wui-button, .daytidy-button, .daytidy-fe-button, .button, .submitdelete, .daytidy-fe-dashboard-tab, .daytidy-seg-link, .daytidy-dashboard-edit-link, [class*='daytidy-fe-heading'], [role='button']):not(:is(h1, h2, h3, h4, h5, h6) a) {
+  transition: var(--daytidy-transition-colors);
+  color: color-mix(in srgb, var(--daytidy-primary-color) 70%, white);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--daytidy-primary-color);
+  }
+}
+
+// Spaces compact frontend headings and their adjacent content.
+@mixin daytidy-fe-intro-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-4);
+}
+
+// Spaces the main offering content and overview blocks.
+@mixin daytidy-fe-section-grid {
+  display: grid;
+  gap: var(--daytidy-space-12);
+}
+
+// Emits frontend field classes from the shared core mixins.
+@mixin daytidy-fe-field-classes {
+  .wui.daytidy-ui .daytidy-fe-fields-label {
+    @include daytidy-core-fields-label;
+  }
+
+  .wui.daytidy-ui .daytidy-fe-field-group-gap {
+    @include daytidy-core-field-group-gap;
+  }
+}

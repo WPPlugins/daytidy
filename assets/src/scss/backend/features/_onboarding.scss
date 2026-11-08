@@ -1,0 +1,439 @@
+// Styles onboarding screens and notices.
+
+.daytidy-onboarding-notice {
+  border-inline-start-color: var(--daytidy-primary-color);
+}
+
+.daytidy-onboarding-notice-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--daytidy-space-6);
+  padding-block: var(--daytidy-space-3);
+
+  p {
+    margin-block: 0 var(--daytidy-space-2);
+  }
+}
+
+.daytidy-onboarding-dashboard-card {
+  max-width: 760px;
+}
+
+.wui.daytidy-ui {
+  .daytidy-onboarding-layout {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .daytidy-onboarding-wizard,
+  .daytidy-onboarding-result {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1080px;
+  }
+
+  .daytidy-onboarding-message:empty {
+    display: none;
+  }
+
+  .daytidy-onboarding-progress-row {
+    display: flex;
+    justify-content: center;
+    scroll-margin-block-start: var(--daytidy-space-16);
+    padding-block: var(--daytidy-space-4) var(--daytidy-space-16);
+  }
+
+  .daytidy-onboarding-progress {
+    --daytidy-stepper-count: 3;
+    --daytidy-stepper-marker-size: 32px;
+
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: 296px;
+    max-width: 100%;
+
+    &::before {
+      position: absolute;
+      inset-block-start: calc((var(--daytidy-stepper-marker-size) - 2px) / 2);
+      inset-inline: calc(var(--daytidy-stepper-marker-size) / 2);
+      height: 2px;
+      background: var(--daytidy-neutral-300);
+      content: '';
+    }
+
+    > li {
+      flex: 0 0 var(--daytidy-stepper-marker-size);
+      gap: var(--daytidy-space-2);
+      color: var(--daytidy-neutral-500);
+      font-size: var(--daytidy-font-size-xs);
+      line-height: var(--daytidy-line-height-16);
+      white-space: nowrap;
+    }
+
+    > li::before {
+      border-color: var(--daytidy-neutral-200);
+      background: var(--daytidy-white-color);
+      color: var(--daytidy-neutral-500);
+    }
+
+    > li:not(:last-child)::after {
+      display: none;
+    }
+
+    > li.daytidy-is-active,
+    > li.daytidy-is-complete {
+      color: var(--daytidy-primary-color);
+    }
+
+    > li.daytidy-is-active::before,
+    > li.daytidy-is-complete::before {
+      border-color: var(--daytidy-primary-color);
+      background: var(--daytidy-primary-color);
+      color: var(--daytidy-white-color);
+      box-shadow: none;
+    }
+
+  }
+
+  .daytidy-onboarding-card.wui-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-10);
+    margin: 0;
+    padding: var(--daytidy-space-16);
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+    box-shadow: none;
+  }
+
+  .daytidy-onboarding-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-10);
+    min-width: 0;
+  }
+
+  .daytidy-onboarding-step-header {
+    gap: var(--daytidy-space-4);
+    width: 100%;
+    text-align: start;
+  }
+
+  .daytidy-onboarding-use-cases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--daytidy-space-8);
+  }
+
+  .daytidy-onboarding-use-case {
+    min-height: 88px;
+    margin: 0;
+    border-color: var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+
+    &:hover,
+    &:has(input:checked) {
+      border-color: var(--daytidy-primary-color);
+      background: var(--daytidy-white-color);
+    }
+
+    &:has(input:checked) {
+      border-width: 2px;
+    }
+  }
+
+  .daytidy-onboarding-use-case-body {
+    justify-content: center;
+    min-height: 86px;
+    gap: var(--daytidy-space-2);
+    padding: var(--daytidy-space-8);
+    border-radius: var(--daytidy-radius-10);
+  }
+
+  .daytidy-onboarding-use-case-title {
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: var(--daytidy-line-height-20);
+  }
+
+  .daytidy-onboarding-use-case-description {
+    color: var(--daytidy-neutral-500);
+    font-size: var(--daytidy-font-size-xs);
+    font-weight: var(--daytidy-font-weight-normal);
+    line-height: var(--daytidy-line-height-16);
+  }
+
+  .daytidy-onboarding-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include daytidy-core-field-group-gap;
+    column-gap: var(--daytidy-space-10);
+
+    .daytidy-field-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-2);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .daytidy-field-label {
+      justify-content: start;
+      min-height: 0;
+      @include daytidy-core-fields-label;
+      text-align: start;
+    }
+
+    .daytidy-field-control {
+      display: flex;
+      flex-direction: column;
+      gap: var(--daytidy-space-4);
+      min-width: 0;
+      width: 100%;
+    }
+
+    :is(input[type='date'], input[type='number'], input[type='text'], input[type='time'], select) {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+    }
+  }
+
+  .daytidy-onboarding-field-wide {
+    grid-column: 1 / -1;
+  }
+
+  .daytidy-onboarding-form-section-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-2);
+    padding-block-start: var(--daytidy-space-8);
+    border-block-start: 1px solid var(--daytidy-neutral-200);
+  }
+
+  .daytidy-onboarding-resource {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-6);
+
+    .daytidy-onboarding-resource-label {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+    }
+  }
+
+  .daytidy-onboarding-option-label {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+  }
+
+  .daytidy-onboarding-next-label {
+    @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+  }
+
+  .daytidy-onboarding-weekdays {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--daytidy-space-3);
+
+    .daytidy-day-pill {
+      min-height: 28px;
+      padding: var(--daytidy-space-2) var(--daytidy-space-6);
+      border-radius: var(--daytidy-radius-full);
+      font-size: var(--daytidy-font-size-xs);
+      line-height: var(--daytidy-line-height-16);
+    }
+  }
+
+  .daytidy-onboarding-weekdays-field legend {
+    padding-block-end: var(--daytidy-space-4);
+  }
+
+  .daytidy-onboarding-price,
+  .daytidy-onboarding-page-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-2);
+  }
+
+  .daytidy-onboarding-price {
+    max-width: 240px;
+  }
+
+  .daytidy-onboarding-page-options {
+    display: flex;
+    flex-direction: column;
+    @include daytidy-core-field-group-gap;
+  }
+
+  .daytidy-onboarding-page-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--daytidy-space-6);
+    min-height: 74px;
+    padding: var(--daytidy-space-8);
+    border-color: var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-white-color);
+    box-shadow: unset !important;
+    outline: none !important;
+
+    &:hover,
+    &:has(input:checked) {
+      border-color: var(--daytidy-primary-color);
+      background: var(--daytidy-white-color);
+    }
+
+    &:has(input:checked) {
+      border-width: 2px;
+    }
+
+    &:focus-within {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+      box-shadow: unset;
+    }
+
+    input[type='radio'] {
+      position: static;
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: var(--daytidy-space-1) 0 0;
+      opacity: 1;
+      pointer-events: auto;
+      accent-color: var(--daytidy-primary-color);
+      box-shadow: unset;
+      outline: none;
+
+      &:checked {
+        border-color: var(--daytidy-primary-color);
+        background-color: var(--daytidy-primary-color);
+      }
+    }
+
+    .daytidy-choice-card-body {
+      gap: var(--daytidy-space-2);
+      min-width: 0;
+      padding: 0;
+    }
+
+    .daytidy-choice-card-title {
+      font-size: var(--daytidy-font-size-sm);
+      line-height: var(--daytidy-line-height-20);
+    }
+
+    .daytidy-choice-card-description {
+      color: var(--daytidy-neutral-500);
+      font-size: var(--daytidy-font-size-xs);
+      font-weight: var(--daytidy-font-weight-normal);
+      line-height: var(--daytidy-line-height-16);
+    }
+  }
+
+  .daytidy-onboarding-existing-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-6);
+  }
+
+  .daytidy-onboarding-page-picker {
+    padding-inline: var(--daytidy-space-8);
+  }
+
+  .daytidy-onboarding-actions,
+  .daytidy-onboarding-actions-start,
+  .daytidy-onboarding-actions-end {
+    display: flex;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+  }
+
+  .daytidy-onboarding-actions {
+    justify-content: space-between;
+
+    [data-daytidy-onboarding-dismiss] {
+      padding-inline: var(--daytidy-space-2);
+      color: var(--daytidy-primary-color);
+      font-size: var(--daytidy-font-size-xs);
+    }
+  }
+
+  .daytidy-onboarding-result {
+    display: flex;
+    justify-content: center;
+    min-height: 400px;
+    padding: var(--daytidy-space-12);
+  }
+
+  .daytidy-onboarding-result-content {
+    align-items: center;
+    width: 100%;
+    text-align: center;
+
+    > [data-daytidy-onboarding-result-message],
+    > [data-daytidy-onboarding-result-warning] {
+      width: 100%;
+    }
+
+    .wui-notice {
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  .daytidy-onboarding-result-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--daytidy-space-4);
+  }
+
+  @media screen and (max-width: 900px) {
+    .daytidy-onboarding-use-cases {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    .daytidy-onboarding-card.wui-card {
+      padding: var(--daytidy-space-8);
+    }
+
+    .daytidy-onboarding-form-grid,
+    .daytidy-onboarding-use-cases {
+      grid-template-columns: 1fr;
+    }
+
+    .daytidy-onboarding-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .daytidy-onboarding-actions-start,
+    .daytidy-onboarding-actions-end {
+      width: 100%;
+    }
+
+    .daytidy-onboarding-actions-end .wui-button {
+      width: 100%;
+    }
+  }
+}
+
+@media screen and (max-width: 782px) {
+  .daytidy-onboarding-notice-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

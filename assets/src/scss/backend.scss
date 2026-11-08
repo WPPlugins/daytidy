@@ -1,0 +1,75 @@
+// Builds the shared DayTidy backend stylesheet.
+
+// Base
+@import 'core/base/reset';
+@import 'core/base/typography';
+@import 'core/base/motion';
+@import 'core/base/focus';
+
+// Utilities
+@import 'core/utilities/dimensions';
+@import 'core/utilities/display';
+@import 'core/utilities/spacing';
+@import 'core/utilities/layout';
+@import 'core/utilities/state';
+@import 'core/utilities/responsive';
+@import 'core/utilities/direction';
+
+// Layout
+@import 'core/layout/grid';
+
+// Components
+$daytidy-admin-link-theme: true;
+@import 'core/mixins/index';
+@import 'backend/wordpress/mixins';
+@import 'core/components/forms/switcher';
+@import 'core/components/forms/index';
+@import 'core/components/forms/generated';
+@import 'core/components/feedback/empty-state';
+@import 'core/components/primitives';
+@import 'backend/features/admin-primitives';
+@import 'core/components/content';
+@import 'core/components/scrollable-content';
+@import 'core/components/forms/schedule-picker';
+@import 'core/components/navigation/tabs';
+@import 'backend/wordpress/screens/tabs';
+@import 'core/components/navigation/list-filter';
+
+// Shared Features
+@import 'core/features/offering-editor/controls';
+@import 'backend/features/offerings/controls';
+@import 'core/features/offering-editor/data-agenda';
+@import 'backend/features/offerings/wordpress-layout';
+@import 'core/features/offering-editor/responsive-options';
+@import 'core/features/offering-editor/settings';
+@import 'backend/features/offerings/settings-overrides';
+@import 'core/features/offering-editor/resources-schedule';
+@import 'backend/features/offerings/sessions';
+@import 'core/features/offering-editor/taxonomy-pool';
+@import 'backend/features/offerings/taxonomy-pool-editor';
+@import 'core/features/offering-editor/options';
+
+// Backend Features
+@import 'backend/features/layout';
+@import 'backend/features/dashboard';
+@import 'backend/features/settings';
+@import 'backend/features/bookings';
+@import 'backend/features/notifications';
+@import 'backend/features/resources';
+@import 'backend/features/views';
+@import 'backend/features/help-support';
+@import 'backend/features/reports';
+@import 'backend/features/coupons';
+@import 'backend/features/onboarding';
+@import 'backend/features/connect';
+@import 'backend/features/list-tables';
+
+body.daytidy-admin-screen .wui.daytidy-ui {
+  &.wui-card,
+  .wui-card {
+    border: 1px solid var(--daytidy-card-border-subtle-color);
+    border-radius: var(--daytidy-radius-10);
+    background: var(--daytidy-surface-color);
+    box-shadow: none;
+  }
+}

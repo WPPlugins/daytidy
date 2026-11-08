@@ -1,0 +1,28 @@
+// Defines transition tokens and reduced-motion behavior.
+
+:root {
+  --daytidy-transition-none: none;
+}
+
+.daytidy-motion-none {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --daytidy-transition-fast: 0.01ms linear;
+    --daytidy-transition-base: 0.01ms linear;
+    --daytidy-transition-medium: 0.01ms linear;
+    --daytidy-transition-slow: 0.01ms linear;
+  }
+
+  :is([class^="daytidy-"], [class*=" daytidy-"]),
+  :is([class^="daytidy-"], [class*=" daytidy-"])::before,
+  :is([class^="daytidy-"], [class*=" daytidy-"])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

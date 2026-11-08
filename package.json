@@ -1,0 +1,52 @@
+{
+  "name": "daytidy",
+  "version": "1.0.0",
+  "description": "Universal Offering Booking Engine",
+  "private": true,
+  "scripts": {
+    "dev": "webpack --config webpack.dev.js",
+    "dev-watch": "webpack --config webpack.dev.js --watch",
+    "build": "webpack --config webpack.prod.js",
+    "check:assets": "npm run lint && npm run build",
+    "lint:js": "eslint \"assets/src/js/**/*.js\"",
+    "lint:scss": "stylelint \"assets/src/scss/**/*.scss\"",
+    "lint": "npm run lint:scss && npm run lint:js",
+    "test:e2e": "playwright test",
+    "prod": "webpack --config webpack.prod.js",
+    "prod-watch": "webpack --config webpack.prod.js --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webilia/daytidy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-2.0-or-later",
+  "bugs": {
+    "url": "https://github.com/webilia/daytidy/issues"
+  },
+  "homepage": "https://github.com/webilia/daytidy#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.61.1",
+    "css-loader": "^7.1.4",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "eslint": "^10.4.1",
+    "globals": "^17.6.0",
+    "mini-css-extract-plugin": "^2.10.2",
+    "postcss": "^8.5.15",
+    "postcss-loader": "^8.2.1",
+    "sass": "^1.100.0",
+    "sass-loader": "^17.0.0",
+    "stylelint": "^17.12.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "webpack": "^5.107.2",
+    "webpack-cli": "^7.0.3",
+    "webpack-merge": "^6.0.1"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.20",
+    "@fullcalendar/daygrid": "^6.1.20",
+    "@fullcalendar/timegrid": "^6.1.20"
+  }
+}

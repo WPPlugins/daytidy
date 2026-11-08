@@ -1,0 +1,34 @@
+// Defines visibility and display state utilities.
+
+.daytidy-is-visible,
+.daytidy-util-show {
+  display: block !important;
+}
+
+// Keep hidden state above unlayered component display rules, including !important rules.
+.daytidy-is-hidden,
+.daytidy-util-hide {
+  display: none !important;
+}
+
+@layer daytidy-visibility {
+  .daytidy-is-hidden,
+  .daytidy-util-hide {
+    display: none !important;
+  }
+}
+
+.daytidy-text-start { text-align: start; }
+
+.daytidy-text-end { text-align: end; }
+
+.daytidy-text-center { text-align: center; }
+
+.daytidy-d-inline { display: inline; }
+.daytidy-d-inline-block { display: inline-block; }
+.daytidy-d-block { display: block; }
+
+.daytidy-cursor-move { cursor: move; }
+.daytidy-cursor-pointer { cursor: pointer; }
+.daytidy-no-border { border: none !important; }
+.daytidy-uppercase { text-transform: uppercase; }

@@ -1,0 +1,173 @@
+// Styles WordPress postboxes, editor, and calendar-feed panel.
+
+// Apply the shared DayTidy frame to WordPress postboxes on owned editors.
+// The inner content of product metaboxes can still use its own layout.
+body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sortables > .postbox {
+  margin-block-end: var(--daytidy-space-8);
+  border: 1px solid var(--daytidy-card-border-subtle-color);
+  border-radius: var(--daytidy-radius-10);
+  background: var(--daytidy-surface-color);
+  box-shadow: none;
+
+  > .postbox-header {
+    box-sizing: border-box;
+    align-items: center;
+    min-block-size: 42px;
+    padding-inline: var(--daytidy-space-6);
+    border-block-end: 1px solid var(--daytidy-collection-nested-border-color);
+    border-radius: calc(var(--daytidy-radius-10) - 1px) calc(var(--daytidy-radius-10) - 1px) 0 0;
+    background: var(--daytidy-surface-color);
+
+    > .hndle {
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      color: var(--daytidy-content-heading-color);
+      font-family: var(--daytidy-font-family-base);
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-semibold);
+      line-height: var(--daytidy-line-height-20);
+    }
+
+    .handle-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .handle-actions button:focus {
+      box-shadow: none;
+    }
+
+    .handle-actions button:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+    }
+  }
+
+  > .inside {
+    margin: 0;
+    padding: 12px;
+    border-radius: 0 0 calc(var(--daytidy-radius-10) - 1px) calc(var(--daytidy-radius-10) - 1px);
+    background: var(--daytidy-surface-color);
+
+    a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+      @include daytidy-text-link-theme;
+    }
+
+    .spinner {
+      display: none;
+    }
+
+    .categorydiv {
+      div.tabs-panel {
+        padding: 0.9em;
+      }
+    }
+  }
+}
+
+body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sortables > .postbox.closed > .postbox-header {
+  border-block-end: 0;
+  border-radius: calc(var(--daytidy-radius-10) - 1px);
+}
+
+// Style the native Classic Editor frame without overriding WordPress editor layout.
+body.daytidy-admin-screen:is(.post-php, .post-new-php) #post-body-content > #postdivrich {
+  @include daytidy-core-classic-editor-theme;
+
+  #wp-content-editor-container {
+    border-radius: var(--daytidy-radius-10) var(--daytidy-radius-10) 0 0;
+  }
+
+  #post-status-info {
+    border-radius: 0 0 var(--daytidy-radius-10) var(--daytidy-radius-10);
+    border: none;
+  }
+
+}
+
+// Match the placed Calendar Feed panel while retaining the shared copy action.
+body.daytidy-admin-screen .wui.daytidy-ui.daytidy-calendar-feed-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-4);
+
+  .daytidy-calendar-feed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+    min-inline-size: 0;
+  }
+
+  > .description {
+    @include daytidy-core-description;
+    color: var(--daytidy-neutral-400);
+    @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+  }
+
+  > .description:first-child {
+    padding-inline-end: var(--daytidy-space-6);
+  }
+
+  .daytidy-calendar-feed-url.daytidy-copyable-code {
+    display: contents;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: var(--daytidy-space-4);
+    inline-size: 100%;
+    max-inline-size: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    font-family: var(--daytidy-font-family-base);
+  }
+
+  .daytidy-calendar-feed-url .daytidy-copyable-code-text {
+    display: block;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--daytidy-control-height);
+    padding: var(--daytidy-space-4) var(--daytidy-space-6);
+    overflow: hidden;
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-control-radius);
+    background: var(--daytidy-neutral-100);
+    color: var(--daytidy-content-muted-color);
+    font-size: var(--daytidy-font-size-11);
+    line-height: var(--daytidy-line-height-14);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .daytidy-calendar-feed-url .daytidy-copyable-code-button {
+    @include daytidy-neutral-button-theme;
+
+    flex: 0 0 auto;
+    inline-size: auto;
+    min-block-size: var(--daytidy-control-height);
+  }
+
+  .daytidy-calendar-feed-regenerate {
+    flex: 0 0 auto;
+    inline-size: auto;
+  }
+
+  &.daytidy-calendar-feed-control--metabox {
+    .daytidy-calendar-feed-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .daytidy-calendar-feed-url .daytidy-copyable-code-button,
+    .daytidy-calendar-feed-regenerate {
+      box-sizing: border-box;
+      inline-size: 100%;
+      width: 100% !important;
+    }
+  }
+}
+

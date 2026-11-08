@@ -1,0 +1,141 @@
+// Styles reports and filters.
+
+.daytidy-reports-page {
+  width: 100%;
+}
+
+.daytidy-reports-page-shell {
+  gap: var(--daytidy-space-12);
+}
+
+.daytidy-reports-filter-panel,
+.daytidy-reports-results-panel {
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.daytidy-reports-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  @include daytidy-core-field-group-gap;
+  column-gap: var(--daytidy-space-8);
+  align-items: end;
+}
+
+.daytidy-reports-page .daytidy-reports-filter-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.daytidy-reports-filter-form--custom .daytidy-reports-filter-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.daytidy-reports-filter-form {
+  .daytidy-field-row {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    &:not(.daytidy-admin-fields-gap) {
+      gap: var(--daytidy-space-1);
+    }
+  }
+
+  .daytidy-field-label {
+    justify-content: start;
+    min-height: auto;
+    @include daytidy-core-fields-label;
+    text-align: start;
+  }
+
+  .daytidy-field-control {
+    width: 100%;
+  }
+
+  input[type="date"],
+  select {
+    width: 100%;
+  }
+}
+
+.daytidy-reports-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-6);
+}
+
+.daytidy-reports-export-actions {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.daytidy-reports-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-16);
+}
+
+.daytidy-reports-panel {
+  gap: var(--daytidy-space-8);
+
+  + .daytidy-reports-panel {
+    padding-block-start: var(--daytidy-space-16);
+    border-block-start: 1px solid var(--daytidy-neutral-100);
+  }
+
+  .wui-notice,
+  .daytidy-empty-state {
+    margin: 0;
+  }
+
+  .widefat,
+  table.widefat {
+    margin: 0;
+  }
+
+  table.widefat {
+    @include daytidy-data-table-theme;
+  }
+}
+
+@media (max-width: 1100px) {
+  .daytidy-reports-page .daytidy-reports-filter-fields,
+  .daytidy-reports-filter-form--custom .daytidy-reports-filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 782px) {
+  .daytidy-reports-filter-form,
+  .daytidy-reports-results {
+    padding: var(--daytidy-space-8);
+  }
+
+  .daytidy-reports-results {
+    gap: var(--daytidy-space-12);
+  }
+
+  .daytidy-reports-panel + .daytidy-reports-panel {
+    padding-block-start: var(--daytidy-space-12);
+  }
+
+  .daytidy-reports-filter-actions,
+  .daytidy-reports-filter-actions .daytidy-cluster,
+  .daytidy-reports-filter-actions .button {
+    width: 100%;
+  }
+
+  .daytidy-reports-export-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .daytidy-reports-page .daytidy-reports-filter-fields,
+  .daytidy-reports-filter-form--custom .daytidy-reports-filter-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

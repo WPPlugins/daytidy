@@ -1,0 +1,300 @@
+// Themes DayTidy-owned shared Webilia UI components.
+
+@import '../mixins/index';
+
+// Configure properties that the shared release does not expose as semantic tokens.
+// This theme belongs to owned roots, including independently mounted dialogs.
+:is(.wui.daytidy-ui, .wui.daytidy-engagement) {
+  // Keep theme and package outlines out of DayTidy-owned UI, including mounted dialogs.
+  &, *, *::before, *::after {
+    outline: none !important;
+  }
+
+  &.wui-admin-header .wui-header :is(.wui-header__page) .wui-button {
+    @include daytidy-button-theme;
+    @include daytidy-primary-button-theme;
+  }
+
+  .wui-card a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+    body.wp-admin & {
+      @include daytidy-text-link-theme;
+    }
+  }
+
+  .wui-notice {
+    --daytidy-notice-accent: var(--daytidy-brand-blue-500);
+
+    align-items: center;
+    gap: var(--daytidy-space-6);
+    padding: var(--daytidy-space-6) var(--daytidy-space-8);
+    border-inline-start-width: 3px;
+    border-color: var(--daytidy-notice-accent);
+    border-radius: var(--daytidy-radius-lg);
+    background: var(--daytidy-feedback-info-50);
+
+    a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+      body.wp-admin & {
+        @include daytidy-text-link-theme;
+      }
+    }
+
+    .wui-notice__icon {
+      flex: 0 0 var(--daytidy-space-12);
+      inline-size: var(--daytidy-space-12);
+      block-size: var(--daytidy-space-12);
+      border-radius: var(--daytidy-radius-full);
+      background: var(--daytidy-notice-accent);
+      color: var(--daytidy-white-color);
+      font-size: var(--daytidy-font-size-sm);
+    }
+
+    &.wui-notice--success {
+      --daytidy-notice-accent: var(--daytidy-feedback-success-accent);
+
+      background: var(--daytidy-feedback-success-100);
+
+      .wui-notice__icon {
+        background: transparent;
+        color: var(--daytidy-notice-accent);
+        font-size: var(--daytidy-space-12);
+      }
+    }
+
+    &.wui-notice--warning {
+      --daytidy-notice-accent: var(--daytidy-yellow-500);
+
+      background: var(--daytidy-feedback-warning-50);
+    }
+
+    &.wui-notice--danger {
+      --daytidy-notice-accent: var(--daytidy-red-500);
+
+      background: var(--daytidy-feedback-error-50);
+    }
+
+    .wui-notice__message {
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-medium);
+      line-height: var(--daytidy-line-height-20);
+
+      :is(p, ul, ol, li) {
+        margin: 0;
+      }
+    }
+
+    .wui-notice__dismiss.wui-button {
+      flex: 0 0 var(--daytidy-space-8);
+      box-sizing: border-box;
+      min-inline-size: 0;
+      min-block-size: 0;
+      inline-size: var(--daytidy-space-8);
+      block-size: var(--daytidy-space-8);
+      padding: 0;
+      border-radius: var(--daytidy-radius-full);
+      background: transparent;
+      color: var(--daytidy-notice-accent);
+      font-size: var(--daytidy-font-size-base);
+      line-height: var(--daytidy-line-height-12);
+    }
+  }
+
+  .wui-badge {
+    box-sizing: border-box;
+    block-size: var(--daytidy-space-10);
+    padding: var(--daytidy-space-1) var(--daytidy-space-4);
+    border-radius: var(--daytidy-radius-sm);
+    font-size: var(--daytidy-font-size-11);
+    font-weight: var(--daytidy-font-weight-medium);
+    line-height: 1em;
+    color: var(--daytidy-badge-neutral-text-color);
+    background: var(--daytidy-badge-neutral-background-color);
+    white-space: nowrap;
+
+    &.wui-badge--success {
+      color: var(--daytidy-badge-success-text-color);
+      background: var(--daytidy-badge-success-background-color);
+    }
+
+    &.wui-badge--warning {
+      color: var(--daytidy-badge-warning-text-color);
+      background: var(--daytidy-badge-warning-background-color);
+    }
+
+    &.wui-badge--info {
+      color: var(--daytidy-badge-info-text-color);
+      background: var(--daytidy-badge-info-background-color);
+    }
+
+    &.wui-badge--danger {
+      color: var(--daytidy-badge-danger-text-color);
+      background: var(--daytidy-badge-danger-background-color);
+    }
+  }
+
+  // Classic themes use button:not(:hover):not(:active):not(.has-background).
+  // Own the same properties at product scope so theme controls stay untouched.
+  &.wui :is(button, a, input).wui-button {
+    @include daytidy-button-theme;
+    @include daytidy-primary-button-theme;
+
+    &.wui-button--secondary {
+      @include daytidy-secondary-button-theme;
+    }
+
+    &.wui-button--neutral {
+      @include daytidy-neutral-button-theme;
+    }
+
+    &.wui-button--ghost,
+    &.wui-button--tertiary {
+      @include daytidy-ghost-button-theme;
+    }
+
+    &.wui-button--link {
+      @include daytidy-link-button-theme;
+    }
+
+    &.wui-button--danger {
+      background: var(--wui-color-danger);
+
+      &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+        background: var(--daytidy-danger-hover-color);
+      }
+    }
+
+    &.wui-button--icon:not(.wui-modal__close, .wui-notice__dismiss, .daytidy-copyable-code-button:not(.daytidy-copyable-textarea-button)) {
+      min-inline-size: var(--daytidy-button-height);
+      inline-size: var(--daytidy-button-height);
+      block-size: var(--daytidy-button-height);
+      padding: 0;
+      color: var(--wui-color-text);
+
+      &:hover:not(:disabled, [aria-disabled="true"], .daytidy-is-disabled, .disabled) {
+        color: var(--daytidy-primary-color);
+        background: var(--daytidy-surface-subtle-color);
+      }
+
+      &.daytidy-copyable-code-button-copied {
+        color: var(--daytidy-feedback-success-500);
+      }
+    }
+
+    &:disabled,
+    &[aria-disabled="true"],
+    &.daytidy-is-disabled,
+    &.disabled {
+      @include daytidy-disabled-button-theme;
+    }
+
+    &.wui-button--secondary:is(:disabled, [aria-disabled="true"], .daytidy-is-disabled, .disabled) {
+      padding-inline: var(--daytidy-space-6);
+      line-height: var(--daytidy-button-line-height);
+    }
+
+  }
+
+  body:not(.wp-admin) & :is(button, input).daytidy-is-loading {
+    opacity: 1;
+    cursor: progress;
+
+    &:not(.daytidy-fe-button--secondary, .wui-button--secondary, .wui-button--danger) {
+      color: var(--daytidy-white-color);
+      background: var(--daytidy-primary-color);
+      border-color: transparent;
+    }
+
+    &:is(.daytidy-fe-button--secondary, .wui-button--secondary) {
+      color: var(--daytidy-content-text-color);
+      background: var(--daytidy-white-color);
+      border-color: var(--daytidy-neutral-200);
+    }
+
+    &.wui-button--danger {
+      color: var(--daytidy-white-color);
+      background: var(--daytidy-danger-color);
+      border-color: transparent;
+    }
+  }
+
+  :is(.wui-input, .wui-select, .wui-textarea) {
+    @include daytidy-fields;
+  }
+
+  .wui-choice {
+    align-items: center;
+  }
+
+  .wui-choice input:is([type="checkbox"], [type="radio"]) {
+    @include daytidy-choice-theme;
+    box-shadow: unset !important;
+    outline: none !important;
+  }
+
+  .daytidy-has-errors :is(.wui-input, .wui-select, .wui-textarea) {
+    border-color: var(--daytidy-control-error-border-color);
+  }
+}
+
+.wui.daytidy-ui.wui-modal,
+.wui.daytidy-engagement.wui-modal {
+  z-index: calc(var(--daytidy-z-modal) + var(--wui-modal-stack, 0));
+
+  .wui-modal__header {
+    @include daytidy-divider;
+  }
+
+  button.wui-modal__close.wui-button {
+    min-inline-size: var(--daytidy-space-20);
+    min-block-size: var(--daytidy-space-20);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--daytidy-content-text-color);
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--daytidy-font-size-3xl);
+    font-weight: var(--daytidy-font-weight-normal);
+    line-height: 1;
+
+    &:is(:hover, :active):not(:disabled) {
+      color: var(--daytidy-primary-color);
+      background: transparent;
+    }
+
+    &:focus-visible {
+      border: 0;
+      box-shadow: var(--daytidy-shadow-focus);
+    }
+  }
+
+  .wui-modal__footer {
+    @include daytidy-divider(block-start);
+  }
+
+  .wui-modal__backdrop {
+    background: var(--daytidy-overlay-background);
+  }
+
+  .wui-modal__body {
+    min-block-size: 0;
+  }
+}
+
+// Select2 mounts its dropdown on body, outside the modal's stacking context.
+body:has(.wui.daytidy-ui.wui-modal:not([hidden]), .wui.daytidy-engagement.wui-modal:not([hidden])) > .select2-container--open {
+  z-index: var(--daytidy-z-popover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.wui.daytidy-ui, .wui.daytidy-engagement) {
+    --wui-transition-fast: 0s;
+
+    .wui-button,
+    .wui-input,
+    .wui-select,
+    .wui-textarea {
+      // Beat the base product motion fallback on controls with daytidy-* hooks.
+      transition: none !important;
+    }
+  }
+}

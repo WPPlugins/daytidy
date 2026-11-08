@@ -1,0 +1,191 @@
+// Defines shared button variant mixins.
+
+@mixin daytidy-button-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: var(--daytidy-button-height);
+  padding-block: var(--daytidy-button-padding-block);
+  padding-inline: var(--daytidy-button-padding-inline);
+  gap: var(--daytidy-button-gap);
+  border: 1px solid transparent;
+  border-radius: var(--daytidy-radius-md);
+  font-family: var(--daytidy-font-family-base);
+  font-size: var(--daytidy-font-size-sm);
+  font-weight: var(--daytidy-font-weight-medium);
+  line-height: var(--daytidy-button-line-height);
+  text-align: center;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  box-shadow: unset;
+  transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-fast);
+
+  &:focus-visible {
+    border: var(--daytidy-button-focus-ring-width) solid var(--daytidy-primary-hover-color);
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+@mixin daytidy-primary-button-theme {
+  color: var(--daytidy-white-color);
+  background: var(--daytidy-primary-color);
+  box-shadow: unset;
+
+  &:hover:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-white-color);
+    background: var(--daytidy-primary-hover-color);
+    text-decoration: none;
+  }
+
+  &:active:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    background: var(--daytidy-primary-active-color);
+  }
+}
+
+@mixin daytidy-secondary-button-theme {
+  color: var(--daytidy-button-secondary-color);
+  background: var(--daytidy-button-secondary-background);
+  padding-block: var(--daytidy-space-4);
+  border: 1px solid var(--daytidy-button-secondary-border);
+  outline: none;
+  white-space: nowrap;
+
+  &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-button-secondary-hover-color);
+    background: var(--daytidy-button-secondary-hover-background);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border: var(--daytidy-button-focus-ring-width) solid var(--daytidy-primary-hover-color);
+  }
+}
+
+@mixin daytidy-neutral-button-theme {
+  color: var(--daytidy-content-text-color);
+  background: var(--daytidy-white-color);
+  border: 1px solid var(--daytidy-neutral-200);
+  outline: none;
+
+  &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-content-text-color);
+    background: var(--daytidy-disabled-background-color);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border: var(--daytidy-button-focus-ring-width) solid var(--daytidy-primary-hover-color);
+  }
+}
+
+@mixin daytidy-ghost-button-theme {
+  color: var(--daytidy-primary-color);
+  background: transparent;
+
+  &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-primary-color);
+    background: var(--daytidy-disabled-background-color);
+  }
+}
+
+@mixin daytidy-link-button-theme {
+  padding-inline: 0;
+  gap: 0;
+  color: var(--daytidy-primary-700);
+  background: transparent;
+  font-size: var(--daytidy-font-size-13);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: unset;
+
+  &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-primary-hover-color);
+    background: transparent;
+    text-decoration: none;
+    box-shadow: unset;
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border: none;
+  }
+
+  &:focus-visible {
+    border: var(--daytidy-button-focus-ring-width) solid var(--daytidy-primary-hover-color);
+    outline: none;
+  }
+}
+
+@mixin daytidy-disabled-button-theme {
+  color: var(--daytidy-disabled-text-color);
+  background: var(--daytidy-disabled-background-color);
+  border: 0;
+  outline: none;
+  opacity: var(--daytidy-button-disabled-opacity);
+  text-decoration: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+@mixin daytidy-context-button($prefix) {
+  .wui.daytidy-ui :is(a, button, input).daytidy-#{$prefix}-button {
+    @include daytidy-button-theme;
+    padding-inline: var(--daytidy-space-8);
+    gap: var(--daytidy-space-2);
+    border-radius: var(--daytidy-radius-lg);
+    color: var(--daytidy-white-color);
+    background: var(--daytidy-primary-color);
+
+    &:hover:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+      color: var(--daytidy-white-color);
+      background: var(--daytidy-primary-hover-color);
+    }
+
+    &:active:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+      background: var(--daytidy-primary-active-color);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--daytidy-button-focus-ring-width) var(--daytidy-brand-indigo-500);
+    }
+
+    &.daytidy-#{$prefix}-button--secondary {
+      color: var(--daytidy-content-text-color);
+      background: var(--daytidy-white-color);
+      border: 1px solid var(--daytidy-neutral-200);
+
+      &:hover:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+        color: var(--daytidy-content-text-color);
+        background: var(--daytidy-primary-50);
+      }
+
+      &:active:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+        color: var(--daytidy-content-text-color);
+        background: var(--daytidy-primary-50);
+        border-color: var(--daytidy-primary-active-color);
+      }
+    }
+
+    &:disabled:not(.daytidy-is-loading),
+    &[aria-disabled='true']:not(.daytidy-is-loading),
+    &.daytidy-is-disabled:not(.daytidy-is-loading),
+    &.disabled:not(.daytidy-is-loading) {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    @if $prefix == 'fe' {
+      &.wui-button:not(.daytidy-fe-button--secondary, .daytidy-is-loading):is(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+        color: var(--daytidy-white-color);
+        background: var(--daytidy-primary-color);
+        opacity: 0.4;
+      }
+    }
+  }
+}

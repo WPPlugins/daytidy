@@ -1,0 +1,266 @@
+<?php
+namespace DayTidy\Entities;
+
+use Webilia\UI\Badge;
+
+use DayTidy\Booking\Draft;
+use DayTidy\Booking\Refund;
+use DayTidy\Booking\StateService;
+use DayTidy\Booking\Transaction;
+use DayTidy\Config;
+use DayTidy\Data\BookingStatus;
+use DayTidy\Data\GeneralSettings;
+use DayTidy\Data\PaymentStatus;
+use DayTidy\DateTime;
+use DayTidy\Interfaces\PaymentGateway\Gateway;
+use DayTidy\Render\Price;
+use DayTidy\Resources\Repository as ResourcesRepository;
+use DayTidy\Resources\Resource;
+use Webilia\WP\Entities\Post;
+use Webilia\WP\Formats\DateTime as DateTimeFormat;
+
+class Booking extends Post
+{
+    private GeneralSettings $settings;
+
+    /**
+     * Constructor
+     *
+     * @param int $id
+     */
+    public function __construct(int $id)
+    {
+        parent::__construct($id);
+
+        // General Settings
+        $this->settings = Config::general();
+    }
+
+    /**
+     * @return Offering|null
+     */
+    public function offering(): ?Offering
+    {
+        // Offering ID
+        $offering_id = $this->meta_get('daytidy_offering_id', 0);
+
+        // Offering Entity
+        return $offering_id ? new Offering($offering_id, $this->settings) : null;
+    }
+
+    public function total(): Price
+    {
+        $total = $this->meta_get('daytidy_total', 0);
+        return $this->price($total);
+    }
+
+    public function getGateway(): Gateway
+    {
+        return $this->getTransaction()
+            ->getGateway();
+    }
+
+    /**
+     * @param float $price
+     * @return Price
+     */
+    public function price(float $price): Price
+    {
+        $offering = $this->offering();
+        if ($offering)
+        {
+            $currency = $offering->getCurrency();
+            $currency_position = $offering->getCurrencyPosition();
+        }
+        else
+        {
+            $currency = $this->settings->currency();
+            $currency_position = $this->settings->currencyPosition();
+        }
+
+        return new Price($price, $currency, $currency_position);
+    }
+
+    public function bookingStatus(): string
+    {
+        return BookingStatus::label($this->bookingStatusValue());
+    }
+
+    public function paymentStatus(): string
+    {
+        return PaymentStatus::label($this->paymentStatusValue());
+    }
+
+    public function bookingBadge(): string
+    {
+        $status = $this->bookingStatusValue();
+        return '<span class="wui daytidy-ui">' . Badge::render(['class' => $this->badgeClasses($status, 'booking'), 'label' => $this->bookingStatus(), 'tone' => $this->badgeTone($status, 'booking')]) . '</span>';
+    }
+
+    public function paymentBadge(): string
+    {
+        $status = $this->paymentStatusValue();
+        return '<span class="wui daytidy-ui">' . Badge::render(['class' => $this->badgeClasses($status, 'payment'), 'label' => $this->paymentStatus(), 'tone' => $this->badgeTone($status, 'payment')]) . '</span>';
+    }
+
+    private function badgeTone(string $status, string $dimension): string
+    {
+        if (in_array($status, ['confirmed', 'completed', 'paid', 'not_required'], true)) return 'success';
+        if (in_array($status, ['declined', 'cancelled', 'expired', 'failed', 'refunded', 'partially_refunded'], true)) return 'danger';
+        if ($dimension === 'payment' && $status === 'pending') return 'warning';
+        return 'neutral';
+    }
+
+    private function badgeClasses(string $status, string $dimension): string
+    {
+        $classes = [
+            'daytidy-booking-status-badge',
+            'daytidy-booking-status-badge-' . sanitize_html_class($dimension),
+            'daytidy-booking-status-badge-' . sanitize_html_class(str_replace('_', '-', $status)),
+            'daytidy-booking-status-badge-' . sanitize_html_class($status),
+        ];
+
+        return implode(' ', array_unique($classes));
+    }
+
+    public function statusBadges(): string
+    {
+        return '<div class="daytidy-booking-status-badges">
+            ' . $this->bookingBadge() . $this->paymentBadge() . '
+        </div>';
+    }
+
+    public function bookingStatusValue(): string
+    {
+        return (new StateService())->status($this->id(), StateService::DIMENSION_BOOKING);
+    }
+
+    public function paymentStatusValue(): string
+    {
+        return (new StateService())->status($this->id(), StateService::DIMENSION_PAYMENT);
+    }
+
+    public function optionsSummary(): string
+    {
+        $offering = $this->offering();
+        $data = $this->getData();
+
+        $options_str = '';
+        $options = $data->getOptions();
+
+        foreach ($options as $option_id => $count)
+        {
+            if (!$count) continue;
+
+            $option = $offering->getOptions()->get($option_id);
+            if (!$option) continue;
+
+            $count_str = $count > 1 ? ' <span class="daytidy-booking-option-count">(' . $count . ')</span>' : '';
+
+            $options_str .= '<li>' . $option->title() . $count_str . '</li>';
+        }
+
+        $option_count = $data->getTotalOptions();
+        $option_count_str = $option_count > 1 ? ' <span class="daytidy-booking-total-option-count">(' . $option_count . ')</span>' : '';
+
+        return '<div class="daytidy-booking-options-summary">
+            <div class="daytidy-bts-top"><a href="' . get_permalink($offering->id()) . '">' . $offering->get()->post_title . '</a>' . $option_count_str . '</div>
+            <div class="daytidy-bts-bottom">
+                <ul class="daytidy-bts-options">' . $options_str . '</ul>
+            </div>
+        </div>';
+    }
+
+    public function sessionSummary(): string
+    {
+        $data = $this->getData();
+
+        $session_str = '';
+        $sessions = $data->getAllSessions();
+
+        foreach ($sessions as $session)
+        {
+            $session_str .= '<li>' . DateTime::render($session, DateTimeFormat::wp(), $this->offering()->getTimeZone()) . '</li>';
+        }
+
+        return '<div class="daytidy-booking-session-summary">
+            <ul class="daytidy-bds-sessions daytidy-ul">' . $session_str . '</ul>
+        </div>';
+    }
+
+    public function resourcesSummary(): string
+    {
+        $data = $this->getData();
+        $resources = $data->getResources();
+        if (!count($resources)) return '';
+
+        $offering = $this->offering();
+        $repository = new ResourcesRepository();
+        $items = '';
+
+        foreach ($resources as $option_id => $resource_id)
+        {
+            $resource = $repository->resource(absint($resource_id));
+            if (!$resource instanceof Resource) continue;
+
+            $option_label = '';
+            if ($offering)
+            {
+                $option = $offering->getOptions()->get(absint($option_id));
+                if ($option) $option_label = '<span class="daytidy-booking-resource-option-label">' . esc_html($option->title()) . ':</span> ';
+            }
+
+            $items .= '<li>' . $option_label . esc_html($resource->name()) . '</li>';
+        }
+
+        if (!$items) return '';
+
+        return '<div class="daytidy-booking-resource-summary">
+            <ul class="daytidy-bds-resources daytidy-ul">' . $items . '</ul>
+        </div>';
+    }
+
+    public function refId(): string
+    {
+        return $this->meta_get('daytidy_ref', '');
+    }
+
+    public function getData(): Draft
+    {
+        return (new Draft())->byJson(
+            $this->meta_get('daytidy_booking', '{}')
+        );
+    }
+
+    public function getTransaction(): Transaction
+    {
+        return (new Transaction())->byJson(
+            $this->meta_get('daytidy_transaction', '{}')
+        );
+    }
+
+    public function refundableAmount(): float
+    {
+        return Refund::defaultAmount($this);
+    }
+
+    public function refundCurrency(): string
+    {
+        return Refund::currency($this);
+    }
+
+    public function canRefundCharge(): bool
+    {
+        try
+        {
+            $transaction = $this->getTransaction();
+            if (!$transaction->getGatewayRefId()) return false;
+
+            return Refund::supportsGateway($transaction->getGateway());
+        }
+        catch (\Throwable $e)
+        {
+            return false;
+        }
+    }
+}

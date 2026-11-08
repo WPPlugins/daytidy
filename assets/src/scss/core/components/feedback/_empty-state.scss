@@ -1,0 +1,55 @@
+// Styles shared empty states.
+
+.daytidy-empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-4);
+  align-items: center;
+  padding: var(--daytidy-space-8);
+  color: var(--daytidy-muted-color);
+  background: var(--daytidy-gray-100);
+  border: 1px dashed var(--daytidy-gray-200);
+  border-radius: var(--daytidy-radius-md);
+  font-size: var(--daytidy-font-size-sm);
+  line-height: var(--daytidy-line-height-21);
+  text-align: center;
+
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+
+  a {
+    font-weight: var(--daytidy-font-weight-semibold);
+  }
+
+  > .button,
+  > a.button {
+    margin-block-start: var(--daytidy-space-2);
+  }
+}
+
+.daytidy-empty-state-info {
+  color: var(--daytidy-info-text-color);
+  background-color: var(--daytidy-info-background-color);
+  border-color: var(--daytidy-info-border-color);
+}
+
+.daytidy-empty-state-success {
+  color: var(--daytidy-success-text-color);
+  background-color: var(--daytidy-success-background-color);
+  border-color: var(--daytidy-success-border-color);
+}
+
+.daytidy-empty-state-warning {
+  color: var(--daytidy-warning-text-color);
+  background-color: var(--daytidy-warning-background-color);
+  border-color: var(--daytidy-warning-border-color);
+}
+
+.daytidy-empty-state-error {
+  color: var(--daytidy-error-text-color);
+  background-color: var(--daytidy-error-background-color);
+  border-color: var(--daytidy-error-border-color);
+}

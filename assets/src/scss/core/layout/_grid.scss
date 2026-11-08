@@ -1,0 +1,28 @@
+// Defines the shared DayTidy row and column grid.
+
+.daytidy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--daytidy-space-4) var(--daytidy-space-16);
+
+  > [class*="daytidy-col-"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}
+
+.rtl .daytidy-row {
+  direction: rtl;
+}
+
+@media (min-width: 768px) {
+  .daytidy-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    @for $column from 1 through 12 {
+      > .daytidy-col-#{$column} {
+        grid-column: span $column;
+      }
+    }
+  }
+}

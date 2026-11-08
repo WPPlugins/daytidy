@@ -1,0 +1,52 @@
+// Styles DayTidy-owned admin UI primitives.
+
+#poststuff .wui.daytidy-ui {
+  @include daytidy-owned-typography;
+}
+
+.wui.daytidy-ui,
+#poststuff .wui.daytidy-ui {
+  .daytidy-admin-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--daytidy-space-6);
+  }
+
+  @include daytidy-typography-variants('admin');
+}
+
+body.daytidy-admin-screen .daytidy-admin-fields-label {
+  @include daytidy-core-fields-label;
+}
+
+// Shared form builders can also render frontend-labelled fields in the admin.
+.wui.daytidy-ui .daytidy-fe-fields-label {
+  @include daytidy-core-fields-label;
+}
+
+body.daytidy-admin-screen .daytidy-admin-field-group-gap {
+  @include daytidy-core-field-group-gap;
+}
+
+body.daytidy-admin-screen .daytidy-admin-description--sm-relaxed,
+body.daytidy-admin-screen .wui.daytidy-ui .daytidy-admin-description--sm-relaxed {
+  @include daytidy-core-description;
+  @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+  color: var(--daytidy-neutral-500);
+}
+
+body.daytidy-admin-screen .daytidy-admin-fields-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-2) !important;
+}
+
+body.wp-admin :is(.daytidy-list, .daytidy-fe-list) a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
+  @include daytidy-text-link-theme;
+}
+
+@include daytidy-accordion('admin');
+@include daytidy-switch('admin');
+@include daytidy-checkbox-switcher('admin');
+@include daytidy-surface('admin');
+@include daytidy-table('admin');

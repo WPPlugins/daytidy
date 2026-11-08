@@ -1,0 +1,1054 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DayTidy\n"
+"POT-Creation-Date: 2022-11-29 18:32-0800\n"
+"PO-Revision-Date: 2022-11-29 18:32-0800\n"
+"Last-Translator: Totalery <info@totalery.com>\n"
+"Language-Team: Webilia <info@webilia.com>\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.1.1\n"
+"X-Poedit-KeywordsList: __;_e;esc_html__;esc_html_e;_x;_ex;esc_attr__;"
+"esc_attr_e;esc_attr_x;_n;_nx\n"
+"X-Poedit-Basepath: ../..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: node_modules\n"
+"X-Poedit-SearchPathExcluded-1: .sass-cache\n"
+"X-Poedit-SearchPathExcluded-2: vendor\n"
+"X-Poedit-SearchPathExcluded-3: tests\n"
+"X-Poedit-SearchPathExcluded-4: bin\n"
+
+#: core/AjaxHandler.php:73
+msgid "Security nonce is invalid."
+msgstr ""
+
+#: core/AjaxHandler.php:80
+msgid "You cannot access this section."
+msgstr ""
+
+#: core/AjaxHandler.php:123
+msgid "Unknown error."
+msgstr ""
+
+#: core/Form.php:56
+msgid "Upload/Select image"
+msgstr ""
+
+#: core/Form.php:57
+msgid "Remove image"
+msgstr ""
+
+#: core/Form.php:89
+msgid "Inherit from global options"
+msgstr ""
+
+#: core/PostType.php:116
+#, php-format
+msgid "Add %s"
+msgstr ""
+
+#: core/PostType.php:117 core/Taxonomy.php:261
+#, php-format
+msgid "Add New %s"
+msgstr ""
+
+#: core/PostType.php:118 core/Taxonomy.php:258
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#: core/PostType.php:119
+#, php-format
+msgid "New %s"
+msgstr ""
+
+#: core/PostType.php:120 core/PostType.php:121 core/Taxonomy.php:259
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#: core/PostType.php:122 core/Taxonomy.php:264
+#, php-format
+msgid "Search %s"
+msgstr ""
+
+#: core/PostType.php:123
+#, php-format
+msgid "No %s found!"
+msgstr ""
+
+#: core/PostType.php:124
+#, php-format
+msgid "No %s found in Trash!"
+msgstr ""
+
+#: core/PostType.php:125 core/Taxonomy.php:257
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: core/PostType.php:126
+#, php-format
+msgid "%s Archives"
+msgstr ""
+
+#: core/Taxonomy.php:260
+#, php-format
+msgid "Update %s"
+msgstr ""
+
+#: core/Taxonomy.php:262
+#, php-format
+msgid "New %s Name"
+msgstr ""
+
+#: core/Taxonomy.php:263
+#, php-format
+msgid "Popular %s"
+msgstr ""
+
+#: core/Taxonomy.php:265
+#, php-format
+msgid "Separate %s with commas"
+msgstr ""
+
+#: core/Taxonomy.php:266
+#, php-format
+msgid "Add or remove %s"
+msgstr ""
+
+#: core/Taxonomy.php:267
+#, php-format
+msgid "Choose from the most used %s"
+msgstr ""
+
+#: core/Taxonomy.php:268
+#, php-format
+msgid "No %s found."
+msgstr ""
+
+#: core/Taxonomy.php:269
+#, php-format
+msgid "Back to %s"
+msgstr ""
+
+#: core/Taxonomy.php:270
+#, php-format
+msgid "Parent %s"
+msgstr ""
+
+#: core/Taxonomy.php:271
+#, php-format
+msgid "Parent %s:"
+msgstr ""
+
+#: core/Taxonomy.php:272
+#, php-format
+msgid "Filter by %s"
+msgstr ""
+
+#: core/Taxonomy.php:273
+#, php-format
+msgid "%s link"
+msgstr ""
+
+#: core/Taxonomy.php:274
+#, php-format
+msgid "A link to a %s"
+msgstr ""
+
+#: core/Taxonomy.php:275
+#, php-format
+msgid "No %s"
+msgstr ""
+
+#: core/data/Months.php:29
+msgid "January"
+msgstr ""
+
+#: core/data/Months.php:30
+msgid "February"
+msgstr ""
+
+#: core/data/Months.php:31
+msgid "March"
+msgstr ""
+
+#: core/data/Months.php:32
+msgid "April"
+msgstr ""
+
+#: core/data/Months.php:33
+msgid "May"
+msgstr ""
+
+#: core/data/Months.php:34
+msgid "June"
+msgstr ""
+
+#: core/data/Months.php:35
+msgid "July"
+msgstr ""
+
+#: core/data/Months.php:36
+msgid "August"
+msgstr ""
+
+#: core/data/Months.php:37
+msgid "September"
+msgstr ""
+
+#: core/data/Months.php:38
+msgid "October"
+msgstr ""
+
+#: core/data/Months.php:39
+msgid "November"
+msgstr ""
+
+#: core/data/Months.php:40
+msgid "December"
+msgstr ""
+
+#: core/data/RepeatTypes.php:33
+msgid "Custom Date and Times"
+msgstr ""
+
+#: core/data/RepeatTypes.php:34
+msgid "Minutely"
+msgstr ""
+
+#: core/data/RepeatTypes.php:35
+msgid "Hourly"
+msgstr ""
+
+#: core/data/RepeatTypes.php:36
+msgid "Daily"
+msgstr ""
+
+#: core/data/RepeatTypes.php:37
+msgid "Weekly"
+msgstr ""
+
+#: core/data/RepeatTypes.php:38
+msgid "Monthly"
+msgstr ""
+
+#: core/data/RepeatTypes.php:39
+msgid "Yearly"
+msgstr ""
+
+#: core/data/RepeatTypes.php:51
+msgid "First"
+msgstr ""
+
+#: core/data/RepeatTypes.php:52
+msgid "Second"
+msgstr ""
+
+#: core/data/RepeatTypes.php:53
+msgid "Third"
+msgstr ""
+
+#: core/data/RepeatTypes.php:54
+msgid "Fourth"
+msgstr ""
+
+#: core/data/RepeatTypes.php:55
+msgid "Last"
+msgstr ""
+
+#: core/data/Weekdays.php:24
+msgid "Sunday"
+msgstr ""
+
+#: core/data/Weekdays.php:25
+msgid "Monday"
+msgstr ""
+
+#: core/data/Weekdays.php:26
+msgid "Tuesday"
+msgstr ""
+
+#: core/data/Weekdays.php:27
+msgid "Wednesday"
+msgstr ""
+
+#: core/data/Weekdays.php:28
+msgid "Thursday"
+msgstr ""
+
+#: core/data/Weekdays.php:29
+msgid "Friday"
+msgstr ""
+
+#: core/data/Weekdays.php:30
+msgid "Saturday"
+msgstr ""
+
+#: core/menu/menus/Dashboard.php:18
+#: views/cache/22654382b42bdd7c6c769fb1f25e5f7ec36d7b62.php:9
+#: views/cache/9056560d465167a81f5459d5b6400e2fb3735240.php:2
+msgid "DayTidy"
+msgstr ""
+
+#: core/menu/menus/Dashboard.php:19
+msgid "Dashboard"
+msgstr ""
+
+#: core/menu/menus/Documentation.php:19 core/menu/menus/Documentation.php:20
+msgid "Documentation"
+msgstr ""
+
+#: core/menu/menus/Settings.php:28 core/menu/menus/Settings.php:29
+#: core/plugin/ActionLinks.php:42
+#: views/cache/22654382b42bdd7c6c769fb1f25e5f7ec36d7b62.php:2
+msgid "Settings"
+msgstr ""
+
+#: core/menu/menus/Settings.php:114
+msgid "General"
+msgstr ""
+
+#: core/menu/menus/Settings.php:118
+msgid "Modules"
+msgstr ""
+
+#: core/menu/menus/Support.php:19 core/menu/menus/Support.php:20
+msgid "Support"
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModuleCategory.php:45
+msgid "Module category saved successfully."
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModuleCategory.php:64
+msgid "Category should be a string."
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModuleOptions.php:47
+#: core/menu/menus/settings/AjaxHandlerSettings.php:44
+msgid "Configuration saved successfully."
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModuleOptions.php:63
+#: core/menu/menus/settings/AjaxHandlerSettings.php:60
+msgid "Configurations should be sent as an array."
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModules.php:48
+msgid "Modules saved successfully. Please wait while the page refreshes."
+msgstr ""
+
+#: core/menu/menus/settings/AjaxHandlerModules.php:64
+msgid "Modules should be sent as an array."
+msgstr ""
+
+#: core/plugin/Requirements.php:39
+#, php-format
+msgid ""
+"%1$s requires PHP %2$s or higher, but your server PHP version is %3$s. "
+"Please contact your hosting provider and ask them to upgrade PHP on your "
+"server or switch to a compatible hosting provider."
+msgstr ""
+
+#: core/plugin/Requirements.php:55
+#, php-format
+msgid ""
+"%1$s requires WordPress %2$s or higher, but your WordPress version is %3$s. "
+"Please update WordPress first."
+msgstr ""
+
+#: core/taxonomy/Metabox.php:88
+#, php-format
+msgid "Please select one %s"
+msgstr ""
+
+#: modules/offering/category/Taxonomy.php:42
+#: modules/offering/category/Taxonomy.php:45
+msgid "Categories"
+msgstr ""
+
+#: modules/offering/category/Taxonomy.php:44
+msgid "Category"
+msgstr ""
+
+#: modules/offering/category/Module.php:23
+#: views/cache/820af27967d55f2e923730adb7257fa14ae710eb.php:2
+msgid "Offering Category"
+msgstr ""
+
+#: modules/offering/category/Module.php:24
+msgid "Ability to classify offerings into hierarchical categories."
+msgstr ""
+
+#: modules/offering/category/Module.php:26 modules/offering/core/Module.php:26
+#: modules/offering/core/Module.php:29 modules/offering/core/metaboxes/Details.php:30
+#: modules/offering/core/posts/Offering.php:41 modules/offering/infolink/Module.php:25
+#: modules/offering/label/Module.php:24 modules/offering/mainlink/Module.php:29
+#: modules/offering/midnight/Module.php:26 modules/offering/host/Module.php:26
+#: modules/offering/recurrence/Module.php:26 modules/offering/schedule/Module.php:27
+#: modules/offering/tag/Module.php:24 modules/offering/location/Module.php:26
+msgid "Offering"
+msgstr ""
+
+#: modules/offering/category/Taxonomy.php:63
+#: modules/offering/category/Taxonomy.php:82 modules/offering/label/Taxonomy.php:64
+#: modules/offering/label/Taxonomy.php:97
+msgid "Color"
+msgstr ""
+
+#: modules/offering/category/Taxonomy.php:64
+msgid "It's offerings' featured color."
+msgstr ""
+
+#: modules/offering/core/Module.php:27
+msgid ""
+"Ability to add and sell offerings. If you want to sell only offerings, then "
+"you can disable this module."
+msgstr ""
+
+#: modules/offering/core/Module.php:72
+msgid "At least one offering entity must be enabled."
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerPreview.php:59
+#, php-format
+msgid "Count: %s"
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerPreview.php:83
+msgid "Recurring rules should be sent as an array."
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerPreview.php:90
+#: modules/offering/core/handlers/AjaxHandlerTaxonomyPool.php:78
+msgid "Some required data is missing."
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerTaxonomyPool.php:52
+#, php-format
+msgid "New %s created successfully."
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerTaxonomyPool.php:85
+msgid "Unsupported taxonomy."
+msgstr ""
+
+#: modules/offering/core/handlers/AjaxHandlerTaxonomyPool.php:92
+msgid "Email address is not valid."
+msgstr ""
+
+#: modules/offering/core/metaboxes/DateTime.php:28
+msgid "Date & Time"
+msgstr ""
+
+#: modules/offering/core/metaboxes/Details.php:81
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:3
+msgid "Date and Time"
+msgstr ""
+
+#: modules/offering/core/metaboxes/Details.php:86
+#: modules/offering/host/Taxonomy.php:44
+#: modules/offering/host/Taxonomy.php:47
+msgid "Hosts"
+msgstr ""
+
+#: modules/offering/core/metaboxes/Details.php:91
+#: modules/offering/location/Taxonomy.php:44 modules/offering/location/Taxonomy.php:47
+msgid "Locations"
+msgstr ""
+
+#: modules/offering/core/metaboxes/Details.php:96
+#: modules/offering/core/metaboxes/Options.php:24
+msgid "Options"
+msgstr ""
+
+#: modules/offering/core/metaboxes/Entity.php:25
+msgid "Entity"
+msgstr ""
+
+#: modules/offering/core/posts/Offering.php:42
+msgid "Offerings"
+msgstr ""
+
+#: modules/offering/infolink/Module.php:22
+#: modules/offering/infolink/handlers/Metabox.php:48
+msgid "Information Link"
+msgstr ""
+
+#: modules/offering/infolink/Module.php:23
+msgid "Add a more information link or button to offerings."
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:49
+msgid "An optional link or button to provide more information to visitors."
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:52
+msgid "Link"
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:53
+msgid "An optional link for more information."
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:59
+msgid "Button Title"
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:60
+msgid "More Information"
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:66
+msgid "Open in"
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:70
+msgid "Current Window"
+msgstr ""
+
+#: modules/offering/infolink/handlers/Metabox.php:71
+msgid "New Window"
+msgstr ""
+
+#: modules/offering/label/Module.php:21
+msgid "Offering Label"
+msgstr ""
+
+#: modules/offering/label/Module.php:22
+msgid "Ability to display stylish labels for offerings."
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:43 modules/offering/label/Taxonomy.php:46
+msgid "Labels"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:45
+msgid "Label"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:65
+msgid "Label color"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:72
+msgid "Display as"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:73
+msgid "Label display method"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:79
+msgid "Normal"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:80
+msgid "Featured"
+msgstr ""
+
+#: modules/offering/label/Taxonomy.php:81
+msgid "Canceled"
+msgstr ""
+
+#: modules/offering/mainlink/Module.php:26
+msgid "Main Link"
+msgstr ""
+
+#: modules/offering/mainlink/Module.php:27
+msgid "Set a details link for offerings to change the default link."
+msgstr ""
+
+#: modules/offering/mainlink/handlers/Metabox.php:46
+#: modules/offering/mainlink/handlers/Metabox.php:49
+msgid "Offering Link"
+msgstr ""
+
+#: modules/offering/mainlink/handlers/Metabox.php:50
+msgid ""
+"If filled, it will be used to override the default details page link. You "
+"can use it to link the offering to an external or custom page."
+msgstr ""
+
+#: modules/offering/midnight/Module.php:23
+#: modules/offering/midnight/handlers/Settings.php:44
+msgid "Midnight Hour"
+msgstr ""
+
+#: modules/offering/midnight/Module.php:24
+msgid "Ability to change midnight hour from 12:00 AM."
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:45
+msgid ""
+"Change the midnight hour if you hold offerings after the standard midnight "
+"hour; otherwise, your offerings will be considered multi-day offerings."
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:50
+msgid "12:00 AM"
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:51
+msgid "1:00 AM"
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:52
+msgid "2:00 AM"
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:53
+msgid "3:00 AM"
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:54
+msgid "4:00 AM"
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:72
+msgid "Midnight hour is missing."
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:78
+msgid "Midnight hour should be numeric."
+msgstr ""
+
+#: modules/offering/midnight/handlers/Settings.php:84
+msgid "Midnight hour is not valid."
+msgstr ""
+
+#: modules/offering/host/Module.php:23
+#: modules/offering/host/metaboxes/Pool.php:25
+#: views/cache/17255b3615c2c0f13bd8b371bac9ad2cd025db6e.php:2
+#: views/cache/3c5ed9df896cbafd35dfd5bd09f91cedb83811c6.php:2
+msgid "Offering Host"
+msgstr ""
+
+#: modules/offering/host/Module.php:24
+msgid "Introduce offering hosts."
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:46
+msgid "Host"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:66
+#: modules/offering/host/Taxonomy.php:96
+msgid "Tel"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:67
+msgid "Contact Phone"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:72
+#: modules/offering/host/Taxonomy.php:104
+msgid "Email"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:73
+msgid "Contact Email"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:78 modules/offering/location/Taxonomy.php:94
+msgid "Featured Image"
+msgstr ""
+
+#: modules/offering/host/Taxonomy.php:79
+msgid "Optional host image"
+msgstr ""
+
+#: modules/offering/recurrence/Module.php:23
+msgid "Offering Recurrence"
+msgstr ""
+
+#: modules/offering/recurrence/Module.php:24
+msgid "Generate and Use Recurrences"
+msgstr ""
+
+#: modules/offering/schedule/Module.php:24
+#: modules/offering/schedule/metaboxes/Schedule.php:25
+#: views/cache/273cc63d5422d0bb1d2bb5bd7e805a37d8e80f54.php:6
+msgid "Offering Schedule"
+msgstr ""
+
+#: modules/offering/schedule/Module.php:25
+msgid "Specify your offering schedule."
+msgstr ""
+
+#: modules/offering/schedule/Module.php:61
+msgid "Schedule"
+msgstr ""
+
+#: modules/offering/tag/Module.php:21
+msgid "Offering Tag"
+msgstr ""
+
+#: modules/offering/tag/Module.php:22
+msgid "Ability to classify offerings with tags."
+msgstr ""
+
+#: modules/offering/tag/Taxonomy.php:39 modules/offering/tag/Taxonomy.php:42
+msgid "Tags"
+msgstr ""
+
+#: modules/offering/tag/Taxonomy.php:41
+msgid "Tag"
+msgstr ""
+
+#: modules/offering/location/Module.php:23 modules/offering/location/metaboxes/Pool.php:25
+#: views/cache/6862c73c780c2d82b7f59e780fcc28046e24937a.php:2
+#: views/cache/82b0eb8fba2848accde9d6615d794151de99634c.php:2
+msgid "Offering Location"
+msgstr ""
+
+#: modules/offering/location/Module.php:24
+msgid "Specify where the offerings are going to happen."
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:46
+msgid "Location"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:66 modules/offering/location/Taxonomy.php:112
+msgid "Address"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:67
+msgid "Location Address"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:68
+msgid "The more accurate the address, the better..."
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:73 modules/offering/location/Taxonomy.php:74
+msgid "Latitude"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:75 modules/offering/location/Taxonomy.php:82
+msgid "An accurate geographic point is required for best functionality."
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:80 modules/offering/location/Taxonomy.php:81
+msgid "Longitude"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:87
+msgid "Website"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:88
+msgid "Location Website URL with http:// or https://"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:89
+msgid "https://domain.com"
+msgstr ""
+
+#: modules/offering/location/Taxonomy.php:95
+msgid "Optional location image"
+msgstr ""
+
+#: modules/integrations/blockeditor/Module.php:20
+msgid "Block Editor"
+msgstr ""
+
+#: modules/integrations/blockeditor/Module.php:21
+msgid "Simply enable WordPress block editor for offerings."
+msgstr ""
+
+#: modules/integrations/blockeditor/Module.php:23
+msgid "Integrations"
+msgstr ""
+
+#: views/cache/045b5d75e83d4ed585d5b7bc76a5664d3604d446.php:6
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:10
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:42
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:43
+msgid "Title"
+msgstr ""
+
+#: views/cache/10ea80d51a1895057b3a0379dab67c714516379d.php:44
+#, php-format
+msgid "Nothing found. %s your first offering now."
+msgstr ""
+
+#: views/cache/10ea80d51a1895057b3a0379dab67c714516379d.php:45
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:53
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:35
+msgid "Add"
+msgstr ""
+
+#: views/cache/1895fae4570538577d8ee9294d32d4b3c916d184.php:22
+#: views/cache/2aa769a222c88a74bdf7a2a36683a093e668b93d.php:35
+#: views/cache/cea9ab21f4cc20f5afdc94d2fbe3ba2e32e07e0f.php:16
+#: views/cache/e87a05d08b874a63b180aee980ded5cd428063a4.php:29
+msgid "Save"
+msgstr ""
+
+#: views/cache/18dc79215e6ce4adc58568a58c6434ca9b610090.php:26
+msgid "View"
+msgstr ""
+
+#: views/cache/18dc79215e6ce4adc58568a58c6434ca9b610090.php:31
+msgid "Delete"
+msgstr ""
+
+#: views/cache/22654382b42bdd7c6c769fb1f25e5f7ec36d7b62.php:8
+#, php-format
+msgid "Easily configure %1$s to change its functionality and look."
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:5
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:105
+msgid "Make it primary"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:15
+msgid "Name"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:23
+#, php-format
+msgid "%s Name"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:26
+msgid "Name is required"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:47
+msgid "Cancel"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:74
+msgid "Select"
+msgstr ""
+
+#: views/cache/23ca19229107c1a7b93f4d6ba4c9a0944bdf20c8.php:82
+msgid "Add New"
+msgstr ""
+
+#: views/cache/273cc63d5422d0bb1d2bb5bd7e805a37d8e80f54.php:9
+msgid ""
+"You can create a single-day or multi-day schedule. Start by adding days to "
+"your schedule."
+msgstr ""
+
+#: views/cache/273cc63d5422d0bb1d2bb5bd7e805a37d8e80f54.php:13
+msgid "Add Day"
+msgstr ""
+
+#: views/cache/2aa769a222c88a74bdf7a2a36683a093e668b93d.php:2
+msgid "DayTidy Modules"
+msgstr ""
+
+#: views/cache/2aa769a222c88a74bdf7a2a36683a093e668b93d.php:6
+msgid "All"
+msgstr ""
+
+#: views/cache/2aa769a222c88a74bdf7a2a36683a093e668b93d.php:26
+msgid "No modules found."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:8
+msgid "Repeat Type"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:21
+msgid "Sessions"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:27
+msgid "Start and End Datetime"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:61
+msgid "Start and Duration"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:65
+msgid "Start Datetime"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:71
+msgid "Please select a date and time as the starting point for finding sessions."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:76
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:81
+msgid "Days"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:91
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:96
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:221
+msgid "Hours"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:106
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:111
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:196
+msgid "Minutes"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:123
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:127
+msgid "Repeat Interval"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:134
+msgid ""
+"If you enter 2 as the interval value, the offering occurs every two matching "
+"units (days, weeks)."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:142
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:147
+msgid "Finish Method"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:151
+msgid "After n repeats"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:152
+msgid "On following date"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:159
+msgid "Count"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:164
+msgid "Repeat Count"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:174
+msgid "Until"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:179
+msgid "Repeat Until"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:184
+msgid "Please select a date and time as the ending point for finding sessions."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:202
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:227
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:252
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:277
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:302
+msgid "Leave all items unselected to include all of them."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:246
+msgid "Month Days"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:271
+msgid "Week Days"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:296
+msgid "Months"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:321
+msgid "Nth Instance"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:327
+msgid "Select the items you want to include."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:347
+msgid "Advanced Options"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:353
+msgid "More date and time options..."
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:359
+msgid "Timezone"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:383
+msgid "Preview"
+msgstr ""
+
+#: views/cache/4da8b6a6c88344d3010ae10354e6f39b82d7cacd.php:385
+msgid "Preview offering sessions based on your configuration..."
+msgstr ""
+
+#: views/cache/9056560d465167a81f5459d5b6400e2fb3735240.php:8
+#, php-format
+msgid "Effortless Unique %1$s and %2$s."
+msgstr ""
+
+#: views/cache/9056560d465167a81f5459d5b6400e2fb3735240.php:9
+msgid "Offerings Booking"
+msgstr ""
+
+#: views/cache/c6d4caecc40198204f2e63c136e1d39465f14f3f.php:7
+#: views/cache/c6d4caecc40198204f2e63c136e1d39465f14f3f.php:8
+msgid "Day Title"
+msgstr ""
+
+#: views/cache/c6d4caecc40198204f2e63c136e1d39465f14f3f.php:13
+msgid "Add Row"
+msgstr ""
+
+#: views/cache/c6d4caecc40198204f2e63c136e1d39465f14f3f.php:14
+msgid "Remove"
+msgstr ""
+
+#: views/cache/cea9ab21f4cc20f5afdc94d2fbe3ba2e32e07e0f.php:2
+msgid "General Options"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:4
+msgid "Start"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:7
+msgid "End"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:22
+msgid "Start Hour"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:23
+msgid "08:00, 8am"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:32
+msgid "End Hour"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:33
+msgid "08:30, 8:30am"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:54
+msgid "Description"
+msgstr ""
+
+#: views/cache/dffeb733175d30a31629e047f329c837bc7301eb.php:55
+msgid "Enter your description here..."
+msgstr ""
+
+#: views/cache/e87a05d08b874a63b180aee980ded5cd428063a4.php:21
+msgid "Close"
+msgstr ""

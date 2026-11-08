@@ -1,0 +1,74 @@
+// Themes WordPress-generated buttons and fields.
+
+// WordPress generates these controls, including AJAX rows and Screen Options.
+// Theme their presentation without changing markup, forms or editor chrome.
+body.daytidy-admin-screen #wpbody :is(
+  #posts-filter,
+  #poststuff,
+  #addtag,
+  #edittag,
+  #screen-options-wrap,
+  .search-form,
+  .inline-edit-row,
+  .daytidy-notification-table-form,
+  .daytidy-resources-list-panel
+) {
+  :is(.button, .button-primary, .button-secondary, .wp-switch-editor, input[type='submit']):not(.wui-button):not(.wp-color-result):not(.wp-picker-clear):not(.wp-picker-default):not(.ed_button):not(.edit-slug) {
+    @include daytidy-button-theme;
+    @include daytidy-neutral-button-theme;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    block-size: auto;
+    margin: 0;
+    line-height: var(--daytidy-line-height-20);
+    box-shadow: none;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &.button-primary {
+      @include daytidy-primary-button-theme;
+    }
+
+    // WordPress renders list search, bulk actions, and filters without a
+    // secondary variant class. Reuse the same theme as DayTidy buttons.
+    &:is(.button-secondary, #search-submit, #doaction, #doaction2, #post-query-submit) {
+      @include daytidy-secondary-button-theme;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'],
+    &.disabled {
+      @include daytidy-disabled-button-theme;
+    }
+  }
+
+  :is(input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='submit'], [type='button'], [type='image'], [type='range'], [type='color'], [type='file']), select, textarea):not(.wui-input, .wui-select, .wui-textarea, .wp-editor-area):not(.daytidy-number-spinner input) {
+    @include daytidy-fields;
+
+    &:is(input[type='date'], input[type='datetime-local'], input[type='month'], input[type='week'], input[type='time']) {
+      @include daytidy-date-indicator;
+    }
+
+    &:is(select) {
+      @include daytidy-select-indicator;
+    }
+  }
+
+  input[type='radio'] {
+    @include daytidy-choice-theme;
+
+    vertical-align: middle;
+
+    &:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+      box-shadow: unset;
+    }
+  }
+}
+

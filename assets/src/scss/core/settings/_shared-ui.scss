@@ -1,0 +1,256 @@
+// Maps DayTidy tokens to shared Webilia UI variables.
+
+.wui.daytidy-ui,
+.wui.daytidy-engagement {
+  --wui-color-primary: var(--daytidy-primary-color);
+  --wui-color-primary-hover: var(--daytidy-primary-hover-color);
+  --wui-color-on-primary: var(--daytidy-white-color);
+  --wui-color-text: var(--daytidy-content-text-color);
+  --wui-color-muted: var(--daytidy-content-muted-color);
+  --wui-color-surface: var(--daytidy-surface-color);
+  --wui-color-background: var(--daytidy-surface-subtle-color);
+  --wui-color-border: var(--daytidy-control-border-color);
+  --wui-color-focus: var(--daytidy-focus-color);
+  --wui-color-disabled: var(--daytidy-control-disabled-background-color);
+  --wui-color-info: var(--daytidy-info-text-color);
+  --wui-color-info-soft: var(--daytidy-info-background-color);
+  --wui-color-success: var(--daytidy-success-action-color);
+  --wui-color-success-soft: var(--daytidy-success-background-color);
+  --wui-color-warning: var(--daytidy-warning-text-color);
+  --wui-color-warning-soft: var(--daytidy-warning-background-color);
+  --wui-color-danger: var(--daytidy-danger-color);
+  --wui-color-danger-soft: var(--daytidy-error-background-color);
+  --wui-space-1: var(--daytidy-space-2);
+  --wui-space-2: var(--daytidy-space-4);
+  --wui-space-3: var(--daytidy-space-6);
+  --wui-space-4: var(--daytidy-space-8);
+  --wui-space-5: var(--daytidy-space-12);
+  --wui-space-6: var(--daytidy-space-16);
+  --wui-radius-sm: var(--daytidy-control-radius);
+  --wui-radius-md: var(--daytidy-radius-md);
+  --wui-radius-lg: var(--daytidy-modal-radius);
+  --wui-radius-pill: var(--daytidy-radius-full);
+  --wui-shadow-card: var(--daytidy-shadow-content-card);
+  --wui-shadow-dialog: var(--daytidy-shadow-modal);
+  --wui-font-family: var(--daytidy-font-family-base);
+  --wui-font-size-sm: var(--daytidy-font-size-xs);
+  --wui-font-size-md: var(--daytidy-font-size-sm);
+  --wui-font-size-lg: var(--daytidy-font-size-lg);
+  --wui-font-weight-normal: var(--daytidy-font-weight-normal);
+  --wui-font-weight-semibold: var(--daytidy-font-weight-semibold);
+  --wui-focus-ring: var(--daytidy-shadow-focus);
+  --wui-transition-fast: var(--daytidy-transition-fast);
+}
+
+.wui.wui-admin-header.daytidy-admin-header {
+  // Outrank the package's .wui.wui-admin-header gutter rule regardless of load order.
+  // Account for the WordPress admin gutter on native and DayTidy pages.
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Match the shared AdminHeader's native WordPress gutter compensation. */
+  margin-inline-start: calc(-1 * var(--daytidy-admin-gutter, 20px));
+  inline-size: calc(100% + var(--daytidy-admin-gutter, 20px));
+
+  .wui-header {
+    --daytidy-header-padding: var(--wui-space-5);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--wui-space-3);
+    padding: var(--wui-space-3) 0;
+    border-block-end: 1px solid var(--daytidy-content-separator-color);
+
+    &:has(> .wui-header__nav) {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .wui-header__top {
+    display: contents;
+  }
+
+  .wui-header__brand {
+    grid-column: 1;
+    grid-row: 1;
+    padding-inline-start: var(--daytidy-header-padding);
+  }
+
+  .wui-header__title:empty {
+    display: none;
+  }
+
+  .wui-header__page {
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  .wui-header__icon-action .wui-icon--inbox {
+    font-size: 21px;
+  }
+
+  .wui-header__icon-action .wui-badge {
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 20px;
+    min-block-size: 20px;
+    block-size: 20px;
+    padding: 0 4px;
+    border-radius: var(--wui-radius-pill);
+    line-height: 1;
+
+    &:not([hidden]) {
+      display: inline-flex;
+    }
+  }
+
+  .wui-header__page-title {
+    font-size: var(--daytidy-font-size-22);
+    font-weight: var(--daytidy-font-weight-semibold);
+    line-height: var(--daytidy-line-height-32);
+  }
+
+  .wui-header__actions {
+    grid-column: 3;
+    grid-row: 1;
+    padding-inline-end: var(--daytidy-header-padding);
+
+    .wui-button {
+      min-block-size: var(--daytidy-button-height);
+      padding-block: var(--daytidy-button-padding-block);
+      padding-inline: var(--daytidy-button-padding-inline);
+      border-radius: var(--daytidy-radius-md);
+      font-size: var(--daytidy-font-size-sm);
+      font-weight: var(--daytidy-font-weight-medium);
+      line-height: var(--daytidy-line-height-20);
+    }
+  }
+
+  .daytidy-webilia-connected .wui-header__actions > a[href*="page=daytidy-connect"] {
+    // Inline vector paints with the header CSS, without JS or icon-font loading.
+    &::before {
+      content: '';
+      flex: 0 0 1em;
+      inline-size: 1em;
+      block-size: 1em;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+  }
+
+  .wui-header__nav {
+    grid-column: 1 / -1;
+    gap: var(--wui-space-1);
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 56px;
+    padding-block: var(--daytidy-space-6);
+    padding-inline: 0;
+    padding-inline-start: var(--daytidy-space-12);
+    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    border-block-end: 1px solid var(--daytidy-content-separator-color);
+  }
+
+  .wui-header__nav-link {
+    gap: var(--daytidy-space-2);
+    min-block-size: 32px;
+    padding-block: var(--daytidy-space-4);
+    padding-inline: var(--daytidy-space-4);
+    border-radius: var(--daytidy-radius-sm);
+    color: var(--daytidy-neutral-500);
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-medium);
+    line-height: var(--daytidy-line-height-20);
+    outline: none;
+    box-shadow: unset;
+
+    .daytidy-icon-scope {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .wui-icon {
+      font-size: var(--daytidy-font-size-base);
+    }
+
+    &:hover,
+    &.is-active {
+      color: var(--daytidy-horizontal-tab-color-active);
+      border-block-end-color: transparent;
+      border-radius: var(--daytidy-radius-sm);
+      background: var(--daytidy-horizontal-tab-bg-active);
+    }
+
+    &:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+    }
+  }
+
+  .daytidy-brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (min-width: 783px) {
+    .wui-header {
+      padding-block: 0;
+    }
+
+    .wui-header__page {
+      min-block-size: 60px;
+    }
+  }
+
+  @media (max-width: 782px) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Match the shared AdminHeader's responsive WordPress gutter compensation. */
+    margin-inline-start: calc(-1 * var(--daytidy-admin-gutter, 10px));
+    inline-size: calc(100% + var(--daytidy-admin-gutter, 10px));
+
+    .wui-header {
+      --daytidy-header-padding: var(--wui-space-4);
+
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .wui-header__actions {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding-inline-start: var(--daytidy-header-padding);
+    }
+  }
+}
+
+#webilia-announcements-daytidy.wui.daytidy-engagement {
+  [role='tablist'] {
+    gap: var(--wui-space-1);
+    align-items: center;
+  }
+
+  [data-wui-announcement-tab].wui-button {
+    min-block-size: 32px;
+    padding-block: var(--daytidy-space-4);
+    padding-inline: var(--daytidy-space-4);
+    border-radius: var(--daytidy-radius-sm);
+    color: var(--daytidy-neutral-500);
+    font-size: var(--daytidy-font-size-sm);
+    font-weight: var(--daytidy-font-weight-medium);
+    line-height: var(--daytidy-line-height-20);
+    box-shadow: none;
+
+    &:hover,
+    &[aria-selected='true'] {
+      color: var(--daytidy-horizontal-tab-color-active);
+      background: var(--daytidy-horizontal-tab-bg-active);
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline: none;
+    }
+  }
+}

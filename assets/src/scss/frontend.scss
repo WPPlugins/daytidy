@@ -1,0 +1,37 @@
+// Builds the base DayTidy frontend stylesheet.
+
+// Base
+@import 'core/base/reset';
+@import 'core/base/typography';
+@import 'core/base/motion';
+@import 'core/base/focus';
+
+// Utilities
+@import 'core/utilities/dimensions';
+@import 'core/utilities/display';
+@import 'core/utilities/spacing';
+@import 'core/utilities/layout';
+@import 'core/utilities/state';
+@import 'core/utilities/responsive';
+@import 'core/utilities/direction';
+
+// Layout
+@import 'core/layout/grid';
+
+// Components
+@import 'core/mixins/index';
+
+$daytidy-fe-include-font-face: true;
+@import 'frontend/general';
+@import 'core/components/forms/switcher';
+@import 'frontend/admin-bar';
+@import 'core/components/feedback/empty-state';
+@import 'core/components/primitives';
+@import 'core/components/content';
+@import 'core/components/scrollable-content';
+@import 'core/components/navigation/tabs';
+@import 'core/components/navigation/list-filter';
+
+@include daytidy-fe-field-classes;
+@include daytidy-context-button('fe');
+

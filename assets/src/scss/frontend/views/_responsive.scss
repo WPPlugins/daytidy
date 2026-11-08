@@ -1,0 +1,107 @@
+// Adjusts display views for screen width.
+
+@media (min-width: 1140px) {
+  .wui.daytidy-ui.daytidy-view-list,
+  .wui.daytidy-ui.daytidy-view-grid,
+  .wui.daytidy-ui.daytidy-view-full-calendar {
+    position: relative;
+    left: 50%;
+    width: min(calc(100vw - var(--daytidy-space-16)), 1172px);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 1139px) {
+  .wui.daytidy-ui.daytidy-view-full-calendar .fc .fc-timeGridWeek-view {
+    overflow-x: auto;
+
+    .fc-scrollgrid,
+    .fc-col-header,
+    .fc-timegrid-body,
+    .fc-timegrid-body table {
+      min-width: 980px;
+    }
+  }
+}
+
+@media (max-width: 899px) {
+  .wui.daytidy-ui.daytidy-view-full-calendar .fc .fc-dayGridMonth-view {
+    overflow-x: auto;
+
+    .fc-scrollgrid,
+    .fc-col-header,
+    .fc-daygrid-body,
+    .fc-daygrid-body table {
+      min-width: 700px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .wui.daytidy-ui.daytidy-view-list {
+    padding-inline: var(--daytidy-space-8);
+
+    .daytidy-view-item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .daytidy-view-item-image {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-start-end-radius: var(--daytidy-radius-2xl);
+      border-end-start-radius: 0;
+    }
+
+    .daytidy-view-item-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .daytidy-view-item-action {
+      justify-self: stretch;
+    }
+  }
+
+  .wui.daytidy-ui.daytidy-view-grid {
+    .daytidy-view-items {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .wui.daytidy-ui.daytidy-view-full-calendar {
+    .daytidy-view-calendar-card {
+      padding: var(--daytidy-space-8);
+    }
+
+    .fc .fc-header-toolbar {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: var(--daytidy-space-4);
+    }
+
+    .fc .fc-toolbar-chunk {
+      min-width: 0;
+      justify-content: center;
+
+      &:first-child {
+        grid-row: 2;
+      }
+
+      &:nth-child(2) {
+        grid-row: 1;
+      }
+
+      &:last-child {
+        grid-row: 3;
+      }
+    }
+
+    .fc .fc-button.fc-button-primary {
+      min-block-size: 44px;
+    }
+
+    .fc :is(.fc-prev-button, .fc-next-button) {
+      min-inline-size: 44px;
+    }
+  }
+}

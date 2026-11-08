@@ -1,0 +1,48 @@
+// Styles shared form control details.
+
+// Checkbox Switchers
+@include daytidy-checkbox-switcher;
+
+.daytidy-agreement-label {
+  @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+}
+
+// Subtitle
+h1, h2, h3, h4, h5, h6 {
+  .daytidy-subtitle {
+    margin: 0;
+    font-size: var(--daytidy-font-size-xs);
+    color: var(--daytidy-disabled-text-color);
+    font-weight: var(--daytidy-font-weight-normal);
+  }
+}
+
+// Sub-heading
+.daytidy-subheading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-1);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--daytidy-gray-200);
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: var(--daytidy-font-size-15);
+    margin: 0;
+  }
+
+  .daytidy-subtitle {
+    margin: 0;
+    font-size: var(--daytidy-font-size-xs);
+    color: var(--daytidy-disabled-text-color);
+    font-weight: var(--daytidy-font-weight-normal);
+  }
+}
+
+// Toggle Bar
+.daytidy-toggle-bar {
+  cursor: pointer;
+
+  .daytidy-toggle-bar-icons {
+    padding-inline-start: 4px;
+  }
+}

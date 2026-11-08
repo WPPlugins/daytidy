@@ -1,0 +1,118 @@
+// Styles booking metabox field displays.
+
+/**
+ * Booking Form Data
+ */
+.daytidy-booking-fields-display {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+
+  > div {
+    &.daytidy-booking-fields-display-separator {
+      flex: 0 0 100%;
+      padding: 0 0 var(--daytidy-space-2);
+      border-bottom: 1px solid var(--daytidy-gray-600);
+    }
+
+    .daytidy-booking-fields-display-label:not([class*="daytidy-admin-description"]) {
+      color: var(--daytidy-muted-color);
+    }
+
+    .daytidy-booking-fields-display-value:not([class*="daytidy-admin-description"]) {
+      color: var(--daytidy-black-color);
+    }
+  }
+
+}
+
+/**
+ * Metabox
+ */
+.daytidy-metabox-booking-options {
+  font-size: var(--daytidy-font-size-sm);
+
+  h3:not([class*="daytidy-admin-title"]) {
+    margin: 0;
+    padding-bottom: 3px !important;
+    font-size: var(--daytidy-font-size-base) !important;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .daytidy-booking-label:not(.daytidy-admin-fields-label):not([class*="daytidy-admin-description"]) {
+    color: var(--daytidy-muted-color);
+  }
+
+  .daytidy-booking-value {
+    color: var(--daytidy-black-color);
+  }
+}
+
+// Status Metabox
+#daytidy_metabox_booking_status {
+  .inside {
+    margin: 0;
+  }
+}
+
+.post-new-php.post-type-daytidy-booking {
+  #titlediv,
+  #submitdiv,
+  #daytidy_metabox_booking_status {
+    display: none;
+  }
+
+  .daytidy-bookings-calendar-panel {
+    margin-inline: var(--daytidy-space-4);
+  }
+
+  #poststuff {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding-top: var(--daytidy-space-12);
+  }
+
+  #poststuff #post-body.columns-2 {
+    margin-right: 0;
+  }
+
+  #post-body.columns-2 #postbox-container-1 {
+    display: none;
+  }
+
+  #post-body.columns-2 #postbox-container-2 {
+    float: none;
+    width: 100%;
+  }
+
+  #poststuff,
+  #post-body,
+  #postbox-container-2,
+  #daytidy_metabox_booking_details,
+  #daytidy_metabox_booking_details .inside {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #daytidy_metabox_booking_details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #daytidy_metabox_booking_details .hndle {
+    min-width: 0;
+  }
+
+  #daytidy_metabox_booking_details .inside {
+    margin: 0;
+  }
+}
+

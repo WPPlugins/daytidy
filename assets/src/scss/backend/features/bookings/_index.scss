@@ -1,0 +1,7 @@
+// Imports backend booking styles in cascade order.
+
+@import 'status-summary';
+@import 'calendar';
+@import 'metabox';
+@import 'details';
+@import 'manual-booking';

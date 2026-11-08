@@ -1,0 +1,513 @@
+// Defines field, select, date, switch, choice, and indicator mixins.
+
+@mixin daytidy-control-indicator-arrow {
+  inline-size: var(--daytidy-space-6);
+  block-size: var(--daytidy-space-6);
+  transform-origin: center;
+  transform: none;
+
+  &::before {
+    content: '';
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--daytidy-control-indicator-arrow) center / contain no-repeat;
+  }
+
+  &.wui-icon--up-arrow-s::before {
+    transform: rotate(180deg);
+  }
+}
+
+@mixin daytidy-switch-rules($prefix) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  --daytidy-toggle-thumb-translation: calc(
+    var(--daytidy-toggle-width) - var(--daytidy-toggle-thumb-size) - (var(--daytidy-toggle-padding) * 2)
+  );
+
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  inline-size: var(--daytidy-toggle-width);
+  block-size: var(--daytidy-toggle-height);
+  vertical-align: middle;
+  margin: 0;
+
+  input[type="checkbox"] {
+    appearance: none;
+    cursor: pointer;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+    z-index: var(--daytidy-z-raised);
+    box-shadow: unset;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .#{$class-prefix}-slider {
+    background-color: var(--daytidy-toggle-background-color);
+    border-radius: var(--daytidy-radius-full);
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: background-color var(--daytidy-transition-base), box-shadow var(--daytidy-transition-fast);
+
+    &::before {
+      background-color: var(--daytidy-white-color);
+      block-size: var(--daytidy-toggle-thumb-size);
+      border-radius: 50%;
+      content: "";
+      inline-size: var(--daytidy-toggle-thumb-size);
+      inset-block-start: var(--daytidy-toggle-padding);
+      inset-inline-start: var(--daytidy-toggle-padding);
+      position: absolute;
+      transform: translateX(0);
+      transition: transform var(--daytidy-transition-base);
+    }
+  }
+
+  input[type="checkbox"]:checked + .#{$class-prefix}-slider {
+    background-color: var(--daytidy-primary-color);
+
+    &::before {
+      transform: translateX(var(--daytidy-toggle-thumb-translation));
+    }
+  }
+
+  input[type="checkbox"]:hover:not(:disabled) + .#{$class-prefix}-slider {
+    background-color: var(--daytidy-gray-400);
+  }
+
+  input[type="checkbox"]:checked:hover:not(:disabled) + .#{$class-prefix}-slider {
+    background-color: var(--daytidy-primary-hover-color);
+  }
+
+  input[type="checkbox"]:focus-visible + .#{$class-prefix}-slider {
+    box-shadow: var(--daytidy-shadow-focus);
+  }
+
+  input[type="checkbox"]:disabled + .#{$class-prefix}-slider {
+    background-color: var(--daytidy-control-disabled-background-color);
+  }
+
+  input[type="checkbox"]:checked:disabled + .#{$class-prefix}-slider {
+    background-color: var(--daytidy-gray-500);
+  }
+}
+
+@mixin daytidy-switch($prefix: null) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  .#{$class-prefix}-switch {
+    @include daytidy-switch-rules($prefix);
+  }
+
+  [dir='rtl'] .#{$class-prefix}-switch input[type='checkbox']:checked + .#{$class-prefix}-slider::before {
+    transform: translateX(calc(var(--daytidy-toggle-thumb-translation) * -1));
+  }
+}
+
+@mixin daytidy-checkbox-switcher-rules($prefix) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--daytidy-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &.#{$class-prefix}-checkbox-switcher-compact {
+    label {
+      inline-size: var(--daytidy-control-height);
+      padding-inline: 0;
+    }
+  }
+
+  li {
+    margin: 0;
+  }
+
+  label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 26px;
+    padding: 0 var(--daytidy-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--daytidy-radius-md);
+    background: var(--daytidy-gray-200);
+    color: var(--daytidy-neutral-900);
+    cursor: pointer;
+    font-size: var(--daytidy-font-size-xs);
+    line-height: var(--daytidy-line-height-18);
+    transition: var(--daytidy-transition-colors);
+
+    &:focus-within {
+      box-shadow: var(--daytidy-shadow-focus);
+    }
+  }
+
+  input[type="checkbox"], input[type="radio"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+    white-space: nowrap;
+    box-shadow: unset !important;
+    outline: none !important;
+  }
+
+  label:has(input:checked),
+  label.daytidy-is-selected {
+    border-color: var(--daytidy-primary-color);
+    background: var(--daytidy-primary-50);
+    color: var(--daytidy-primary-color);
+  }
+
+  label:has(input:not(:checked)):hover {
+    border-color: var(--daytidy-primary-color);
+  }
+}
+
+@mixin daytidy-checkbox-switcher($prefix: null) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  .#{$class-prefix}-checkbox-switcher {
+    @include daytidy-checkbox-switcher-rules($prefix);
+  }
+}
+
+@mixin daytidy-fields {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: var(--daytidy-control-padding-block);
+  padding-inline: var(--daytidy-control-padding-inline);
+  padding: var(--daytidy-control-padding-block) var(--daytidy-control-padding-inline);
+  border: 1px solid var(--daytidy-control-border-color);
+  border-radius: var(--daytidy-control-radius);
+  color: var(--daytidy-content-text-color);
+  background-color: var(--daytidy-control-background-color);
+  font-family: var(--daytidy-font-family-base);
+  font-size: var(--daytidy-font-size-sm);
+  font-weight: var(--daytidy-font-weight-normal);
+  line-height: var(--daytidy-line-height-20);
+  outline: none;
+  box-shadow: none;
+  transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-fast);
+
+  &:not(textarea) {
+    min-block-size: var(--daytidy-control-height);
+  }
+
+  &:not(textarea, select[multiple], input[type='number']) {
+    block-size: var(--daytidy-control-height);
+  }
+
+  &:is(textarea) {
+    min-block-size: var(--daytidy-control-textarea-height);
+    block-size: auto;
+    resize: vertical;
+  }
+
+  &::placeholder {
+    color: var(--daytidy-content-muted-color);
+  }
+
+  &:hover:not(:disabled):not(:focus-within) {
+    border-color: var(--daytidy-control-hover-border-color);
+  }
+
+  &:focus,
+  &:focus-within,
+  &:focus-visible {
+    border: 1px solid var(--daytidy-control-focus-border-color);
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    @include daytidy-disabled-control-theme;
+
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--daytidy-control-error-border-color);
+  }
+
+  &[readonly]:not(:disabled) {
+    color: var(--daytidy-content-muted-color);
+    background-color: var(--daytidy-surface-subtle-color);
+  }
+}
+
+@mixin daytidy-select-indicator {
+  appearance: none;
+  padding-inline-end: calc(var(--daytidy-control-padding-inline) + var(--daytidy-size-20));
+  cursor: pointer;
+
+  &,
+  &:disabled {
+    background-image:
+      linear-gradient(45deg, transparent 40%, var(--daytidy-content-muted-color) 40% 60%, transparent 60%),
+      linear-gradient(135deg, transparent 40%, var(--daytidy-content-muted-color) 40% 60%, transparent 60%);
+    background-repeat: no-repeat;
+    background-position: right calc(var(--daytidy-space-8) + var(--daytidy-space-3)) center, right var(--daytidy-space-8) center;
+    background-size: var(--daytidy-space-3) var(--daytidy-space-3);
+  }
+
+  &:dir(rtl) {
+    background-position: left var(--daytidy-space-8) center, left calc(var(--daytidy-space-8) + var(--daytidy-space-3)) center;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  // Body-mounted modal controls belong to their form through [form], but are
+  // outside its aria-busy subtree when Webilia disables them for a request.
+  &:disabled:is([aria-busy='true'] *, [aria-busy='true'], [form]) {
+    background-image: none !important;
+  }
+}
+
+@mixin daytidy-date-indicator {
+  position: relative;
+  padding-inline-start: calc(var(--daytidy-control-padding-inline) + var(--daytidy-size-20));
+
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--daytidy-space-3);
+    inset-inline-end: auto;
+    inline-size: var(--daytidy-space-8);
+    block-size: var(--daytidy-space-8);
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  &:disabled::-webkit-calendar-picker-indicator {
+    cursor: not-allowed;
+  }
+}
+
+@mixin daytidy-choice-theme {
+  appearance: auto;
+  flex-shrink: 0;
+  inline-size: var(--daytidy-choice-size);
+  block-size: var(--daytidy-choice-size);
+  margin: 0;
+  accent-color: var(--daytidy-choice-selected-color);
+
+  &::before {
+    content: none;
+  }
+}
+
+// Draws the DayTidy checkbox used by owned form controls on both surfaces.
+@mixin daytidy-core-checkbox-theme {
+  position: relative;
+  appearance: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: var(--daytidy-choice-size);
+  block-size: var(--daytidy-choice-size);
+  margin: 0;
+  border: var(--daytidy-choice-border-width) solid var(--daytidy-choice-border-color);
+  border-radius: var(--daytidy-radius-md);
+  background: var(--daytidy-choice-background-color);
+  vertical-align: middle;
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+
+  &::before {
+    content: none;
+  }
+
+  &:checked {
+    border-color: var(--daytidy-choice-selected-color);
+    background-color: var(--daytidy-choice-selected-color);
+    background-image: url('../img/icons/checkbox-check.svg');
+    background-origin: border-box;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  &:indeterminate {
+    border-color: var(--daytidy-choice-selected-color);
+    background-color: var(--daytidy-choice-selected-color);
+    background-image: linear-gradient(var(--daytidy-white-color), var(--daytidy-white-color));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 50% var(--daytidy-space-1);
+
+    &::before {
+      content: none;
+    }
+  }
+
+  &:focus,
+  &:focus-within {
+    border: 2px solid var(--daytidy-control-focus-border-color);
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@mixin daytidy-disabled-control-theme {
+  color: var(--daytidy-disabled-text-color);
+  background: var(--daytidy-control-disabled-background-color);
+  border-color: var(--daytidy-control-disabled-border-color);
+  opacity: var(--daytidy-button-disabled-opacity);
+}
+
+// Themes the WordPress color picker consistently on both DayTidy surfaces.
+@mixin daytidy-core-color-picker-control {
+  --daytidy-picker-selected-color: transparent;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--daytidy-space-2);
+  position: relative;
+
+  .wp-color-result.button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--daytidy-space-4);
+    min-height: var(--daytidy-button-height);
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+    color: var(--daytidy-neutral-900);
+    padding: 0 !important;
+
+    &::before {
+      content: '';
+      display: block;
+      min-height: var(--daytidy-button-height);
+      width: var(--daytidy-button-height);
+      flex: 0 0 var(--daytidy-button-height);
+      border: 0;
+      border-radius: var(--daytidy-control-radius);
+      background: var(--daytidy-picker-selected-color);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    &:focus {
+      border-color: transparent;
+      box-shadow: none;
+      outline: none;
+    }
+  }
+
+  .wp-color-result-text {
+    @include daytidy-button-theme;
+    @include daytidy-secondary-button-theme;
+  }
+
+  .wp-picker-input-wrap {
+    align-items: center;
+    gap: var(--daytidy-space-4);
+
+    > label {
+      padding: 0;
+      margin-left: var(--daytidy-space-2) !important;
+    }
+
+    &:not(.hidden) {
+      display: inline-flex;
+      padding: 0;
+    }
+
+    label {
+      display: inline-flex;
+      margin: 0;
+    }
+
+    input[type='text'].wp-color-picker {
+      width: 92px;
+      min-height: var(--daytidy-button-height);
+    }
+  }
+
+  :is(.wp-picker-clear, .wp-picker-default).button {
+    @include daytidy-button-theme;
+    @include daytidy-secondary-button-theme;
+
+    min-height: var(--daytidy-button-height);
+    margin: 0;
+    padding: var(--daytidy-space-2) var(--daytidy-space-4);
+    font-size: var(--daytidy-font-size-xs);
+    line-height: var(--daytidy-line-height-18);
+  }
+
+  .wp-picker-holder {
+    flex: 0 0 100%;
+    margin-top: var(--daytidy-space-2);
+
+    .iris-picker {
+      // Iris calculates its square and hue-strip coordinates in content-box.
+      // Keep that geometry intact and apply DayTidy's visual framing around it.
+      box-sizing: content-box;
+      max-width: none;
+      padding: 0;
+      border: 1px solid var(--daytidy-control-border-color);
+      border-radius: var(--daytidy-radius-10);
+      background: var(--daytidy-white-color);
+      box-shadow: var(--daytidy-shadow-sm);
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: content-box;
+      }
+    }
+  }
+}
+
+@mixin daytidy-core-color-picker-field {
+  > label {
+    @include daytidy-core-fields-label;
+  }
+
+  > .description {
+    @include daytidy-core-description;
+    color: var(--daytidy-neutral-400);
+    @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+  }
+}

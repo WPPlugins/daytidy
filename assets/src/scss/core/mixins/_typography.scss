@@ -1,0 +1,142 @@
+// Defines reusable typography, heading, and description mixins.
+
+@mixin daytidy-typography($font-size: null, $line-height: null, $font-weight: null) {
+  @if $font-size { font-size: $font-size; }
+  @if $font-weight { font-weight: $font-weight; }
+  @if $line-height { line-height: $line-height; }
+}
+
+@mixin daytidy-heading($size, $line-height, $weight) {
+  @include daytidy-typography($size, $line-height, $weight);
+}
+
+@mixin daytidy-description($size, $line-height, $weight) {
+  @include daytidy-typography($size, $line-height, $weight);
+}
+
+// The admin and future frontend text classes share one variant scale.
+@mixin daytidy-typography-variants($prefix) {
+  $class-prefix: 'daytidy';
+  @if $prefix {
+    $class-prefix: 'daytidy-#{$prefix}';
+  }
+
+  .#{$class-prefix}-title {
+    &, &--xl, &--lg, &--md, &--sm, &--xs {
+      margin: 0;
+      color: var(--daytidy-neutral-900);
+      text-align: start;
+    }
+
+    @include daytidy-heading(var(--daytidy-font-size-base), var(--daytidy-line-height-16), var(--daytidy-font-weight-bold));
+
+    &--xl {
+      @include daytidy-heading(var(--daytidy-font-size-28), var(--daytidy-line-height-32), var(--daytidy-font-weight-bold));
+    }
+
+    &--lg {
+      @include daytidy-heading(var(--daytidy-font-size-lg), var(--daytidy-line-height-26), var(--daytidy-font-weight-semibold));
+    }
+
+    &--md {
+      @include daytidy-heading(var(--daytidy-font-size-base), var(--daytidy-line-height-20), var(--daytidy-font-weight-semibold));
+    }
+
+    &--sm {
+      @include daytidy-heading(var(--daytidy-font-size-sm), var(--daytidy-line-height-14), var(--daytidy-font-weight-semibold));
+    }
+
+    &--xs {
+      @include daytidy-heading(var(--daytidy-font-size-xs), var(--daytidy-line-height-16), var(--daytidy-font-weight-medium));
+    }
+  }
+
+  .#{$class-prefix}-description {
+    @include daytidy-core-description;
+    &, &--xs, &--sm, &--sm-relaxed, &--md, &--field-label, &--md-relaxed, &--sm-tight {
+      color: var(--daytidy-neutral-500);
+      margin: 0;
+    }
+
+    &--xs {
+      @include daytidy-description(var(--daytidy-font-size-11), var(--daytidy-line-height-14));
+    }
+
+    &--sm {
+      @include daytidy-description(var(--daytidy-font-size-sm), var(--daytidy-line-height-20));
+    }
+
+    &--sm-relaxed {
+      @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18));
+    }
+
+    &--md {
+      @include daytidy-description(var(--daytidy-font-size-13), var(--daytidy-line-height-16));
+    }
+
+    &--field-label {
+      @include daytidy-typography(var(--daytidy-font-size-11), var(--daytidy-line-height-13));
+      color: var(--daytidy-neutral-500);
+      font-weight: var(--daytidy-font-weight-medium);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    &--md-relaxed {
+      @include daytidy-description(var(--daytidy-font-size-13), var(--daytidy-line-height-22));
+    }
+
+    &--sm-tight {
+      @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-12));
+    }
+  }
+}
+
+@mixin daytidy-owned-typography {
+  .daytidy-heading-1,
+  .daytidy-heading-2,
+  .daytidy-heading-3,
+  .daytidy-heading-4,
+  .daytidy-fe-heading-1,
+  .daytidy-fe-heading-2,
+  .daytidy-fe-heading-3,
+  .daytidy-fe-heading-4 {
+    padding: 0;
+    margin: 0;
+    color: var(--daytidy-content-heading-color);
+    font-family: var(--daytidy-font-family-base);
+  }
+
+  :is(.daytidy-heading-1, .daytidy-fe-heading-1) {
+    @include daytidy-heading(var(--daytidy-font-size-28), var(--daytidy-line-height-32), var(--daytidy-font-weight-semibold));
+  }
+
+  :is(.daytidy-heading-2, .daytidy-fe-heading-2) {
+    @include daytidy-heading(var(--daytidy-font-size-22), var(--daytidy-line-height-28), var(--daytidy-font-weight-bold));
+  }
+
+  :is(.daytidy-heading-3, .daytidy-fe-heading-3) {
+    @include daytidy-heading(var(--daytidy-font-size-lg), var(--daytidy-line-height-22), var(--daytidy-font-weight-semibold));
+  }
+
+  :is(.daytidy-heading-4, .daytidy-fe-heading-4) {
+    @include daytidy-heading(var(--daytidy-font-size-base), var(--daytidy-line-height-20), var(--daytidy-font-weight-semibold));
+  }
+
+  :is(.daytidy-body-sm, .daytidy-fe-body-sm) {
+    margin: 0;
+    color: var(--daytidy-content-text-color);
+    font-family: var(--daytidy-font-family-base);
+    font-weight: var(--daytidy-font-weight-normal);
+    @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18));
+  }
+
+  @include daytidy-typography-variants('fe');
+
+  .daytidy-text-neutral-400 { color: var(--daytidy-neutral-400); }
+  .daytidy-text-neutral-600 { color: var(--daytidy-neutral-600); }
+  .daytidy-text-neutral-800 { color: var(--daytidy-neutral-800); }
+  .daytidy-text-neutral-900 { color: var(--daytidy-neutral-900); }
+  .daytidy-text-content-muted { color: var(--daytidy-content-muted-color); }
+  .daytidy-text-feedback-neutral-700 { color: var(--daytidy-feedback-neutral-700); }
+}

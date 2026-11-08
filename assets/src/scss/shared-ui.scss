@@ -1,0 +1,13 @@
+// Builds the DayTidy theme for shared Webilia UI.
+
+// Shared utilities must be available before feature styles on every DayTidy surface.
+@import 'core/utilities/display';
+
+@import 'core/settings/shared-ui';
+
+$daytidy-admin-link-theme: true;
+@import 'core/components/shared-theme';
+
+.daytidy-vertical-tab-contents[aria-hidden='true'] {
+  display: none !important;
+}

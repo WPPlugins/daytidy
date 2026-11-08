@@ -1,0 +1,6 @@
+// Builds WordPress admin integration styles for DayTidy screens.
+
+$daytidy-admin-link-theme: true;
+@import 'core/mixins/index';
+@import 'backend/wordpress/mixins';
+@import 'backend/wordpress/index';

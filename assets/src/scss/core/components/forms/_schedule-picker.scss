@@ -1,0 +1,198 @@
+// Styles the shared scheduling picker.
+
+.wui.daytidy-ui {
+  &.daytidy-schedule-picker,
+  .daytidy-schedule-picker {
+    max-width: 38rem;
+    padding: var(--daytidy-space-8);
+    border: 1px solid var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-md);
+    background: var(--daytidy-white-color);
+
+    .daytidy-schedule-picker-summary {
+      gap: var(--daytidy-space-4);
+
+      p {
+        color: var(--daytidy-content-text-color);
+      }
+    }
+
+    .daytidy-schedule-picker-selected-session {
+      display: flex;
+      align-items: center;
+      gap: var(--daytidy-space-4);
+      width: 100%;
+      min-height: var(--daytidy-space-12);
+      padding: var(--daytidy-space-4);
+      border: 1px solid var(--daytidy-neutral-200);
+      border-radius: var(--daytidy-radius-lg);
+      background: var(--daytidy-neutral-50);
+      color: var(--daytidy-neutral-900);
+      text-align: start;
+    }
+
+    .daytidy-schedule-picker-selected-session-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 var(--daytidy-space-12);
+      inline-size: var(--daytidy-space-12);
+      block-size: var(--daytidy-space-12);
+      cursor: pointer;
+      transition: var(--daytidy-transition-colors);
+
+      &:is(:hover, :focus-visible) {
+        color: var(--daytidy-red-500);
+      }
+    }
+
+    button.daytidy-schedule-picker-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--daytidy-space-4);
+      padding: var(--daytidy-space-4) var(--daytidy-space-6);
+      border: 1px solid var(--daytidy-neutral-200);
+      border-radius: var(--daytidy-radius-10) !important;
+      background: var(--daytidy-white-color);
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+
+      &.daytidy-is-selected {
+        border-color: var(--daytidy-primary-color);
+        background: var(--daytidy-primary-50);
+        color: var(--daytidy-primary-color);
+      }
+    }
+
+    .daytidy-schedule-picker-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 1rem;
+      inline-size: 1rem;
+      block-size: 1rem;
+      border: 1px solid var(--daytidy-neutral-200);
+      border-radius: var(--daytidy-radius-sm);
+      background: var(--daytidy-white-color);
+
+      &::after {
+        content: '';
+        display: none;
+        inline-size: 4px;
+        block-size: 8px;
+        border: solid var(--daytidy-white-color);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    :is(.daytidy-schedule-picker-slot.daytidy-is-selected, .daytidy-schedule-picker-selected-session) .daytidy-schedule-picker-checkbox {
+      border-color: var(--daytidy-primary-color);
+      background: var(--daytidy-primary-color);
+
+      &::after {
+        display: block;
+      }
+    }
+  }
+
+  .daytidy-schedule-picker {
+    &-header {
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    &-title {
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    &-navigation-placeholder {
+      width: var(--daytidy-control-size-icon);
+      height: var(--daytidy-control-size-icon);
+      flex: 0 0 var(--daytidy-control-size-icon);
+    }
+
+    &-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--daytidy-space-3);
+      row-gap: var(--daytidy-space-4);
+    }
+
+    &-weekday {
+      color: var(--daytidy-muted-color);
+      font-size: .75rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    &-day-number {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
+    }
+
+    button.daytidy-schedule-picker-day,
+    &-day {
+      display: flex;
+      min-height: 2.75rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--daytidy-space-1);
+      padding: var(--daytidy-space-2);
+      border: 1px solid transparent;
+      border-radius: var(--daytidy-radius-10) !important;
+      background: transparent;
+      color: inherit;
+      cursor: default;
+
+      &[data-daytidy-schedule-picker-day] {
+        cursor: pointer;
+
+        &:hover {
+          border-color: var(--daytidy-primary-color);
+        }
+
+        &:not(.daytidy-is-selected) {
+          background: var(--daytidy-primary-50);
+          color: var(--daytidy-primary-color);
+        }
+      }
+
+      &.daytidy-is-selected {
+        background: var(--daytidy-primary-color);
+        color: var(--daytidy-white-color);
+      }
+
+      &-disabled {
+        color: var(--daytidy-disabled-text-color);
+      }
+
+      &-empty {
+        min-height: 2.75rem;
+      }
+    }
+
+    &-dots {
+      display: none;
+    }
+
+    &-slots {
+      display: grid;
+      gap: var(--daytidy-space-4);
+    }
+
+    &-slot-label,
+    &-selected-session-label {
+      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-normal));
+    }
+  }
+}
+
+@media (max-width: 359px) {
+  .wui.daytidy-ui.daytidy-schedule-picker .daytidy-schedule-picker-slots > .daytidy-cluster,
+  .wui.daytidy-ui .daytidy-schedule-picker .daytidy-schedule-picker-slots > .daytidy-cluster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

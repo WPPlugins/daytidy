@@ -54,7 +54,7 @@
                             @php($session_string = $metabox->toString($session, $post_id))
                             <span class="daytidy-list-row daytidy-recurrence-custom-session {{ \DayTidy\Html::get_daytidy_class('list-row') }}" data-session="{{ $session_string }}">
                                 <span class="daytidy-list-row-primary {{ \DayTidy\Html::get_daytidy_class('list-row-primary') }}">{{ $session_string }}</span>
-                                <input type="hidden" name="daytidy[sessions][]" value="{{ $session_string }}">
+                                <input type="hidden" name="daytidy[sessions][]" value="{!! esc_attr($session_string) !!}">
                                 <button type="button" class="wui-button--tertiary daytidy-button--tertiary wui-button daytidy-button wui-button--icon daytidy-button--icon daytidy-recurrence-custom-session-remove" aria-label="{{ esc_attr__('Remove', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--delete" aria-hidden="true"></span></span></button>
                             </span>
                         @endforeach

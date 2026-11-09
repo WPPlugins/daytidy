@@ -267,6 +267,13 @@
     }
   }
 
+  &.wui-deactivation button.wui-modal__close.wui-button {
+    &,
+    &:is(:hover, :active):not(:disabled) {
+      color: var(--daytidy-white-color);
+    }
+  }
+
   .wui-modal__footer {
     @include daytidy-divider(block-start);
   }

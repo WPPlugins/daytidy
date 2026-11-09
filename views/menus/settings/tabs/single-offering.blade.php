@@ -37,14 +37,14 @@
                                         $preset_order = is_array($preset['order'] ?? null) ? array_map('sanitize_key', $preset['order']) : [];
                                     @endphp
                                     <option
-                                        value="{{ esc_attr($key) }}"
-                                        data-daytidy-single-offering-preset-summary="{{ esc_attr($preset['description'] ?? '') }}"
-                                        data-daytidy-single-offering-preset-mode="{{ esc_attr($preset['mode'] ?? '') }}"
-                                        data-daytidy-single-offering-preset-target-type="{{ esc_attr($preset['target_type'] ?? '') }}"
-                                        data-daytidy-single-offering-preset-enabled="{{ esc_attr(implode(',', $preset_enabled)) }}"
-                                        data-daytidy-single-offering-preset-order="{{ esc_attr(implode(',', $preset_order)) }}"
+                                        value="{!! esc_attr($key) !!}"
+                                        data-daytidy-single-offering-preset-summary="{!! esc_attr($preset['description'] ?? '') !!}"
+                                        data-daytidy-single-offering-preset-mode="{!! esc_attr($preset['mode'] ?? '') !!}"
+                                        data-daytidy-single-offering-preset-target-type="{!! esc_attr($preset['target_type'] ?? '') !!}"
+                                        data-daytidy-single-offering-preset-enabled="{!! esc_attr(implode(',', $preset_enabled)) !!}"
+                                        data-daytidy-single-offering-preset-order="{!! esc_attr(implode(',', $preset_order)) !!}"
                                     >
-                                        {{ esc_html($preset['label'] ?? $key) }}
+                                        {!! esc_html($preset['label'] ?? $key) !!}
                                     </option>
                                 @endforeach
                             </select>
@@ -72,8 +72,8 @@
                             data-daytidy-single-offering-mode
                         >
                             @foreach ($mode_options as $key => $label)
-                                <option value="{{ esc_attr($key) }}" {{ selected($config['mode'] ?? '', $key, false) }}>
-                                    {{ esc_html($label) }}
+                                <option value="{!! esc_attr($key) !!}" {{ selected($config['mode'] ?? '', $key, false) }}>
+                                    {!! esc_html($label) !!}
                                 </option>
                             @endforeach
                         </select>
@@ -92,8 +92,8 @@
                             data-daytidy-single-offering-target-type
                         >
                             @foreach ($target_options as $key => $label)
-                                <option value="{{ esc_attr($key) }}" {{ selected($target_type, $key, false) }}>
-                                    {{ esc_html($label) }}
+                                <option value="{!! esc_attr($key) !!}" {{ selected($target_type, $key, false) }}>
+                                    {!! esc_html($label) !!}
                                 </option>
                             @endforeach
                         </select>
@@ -127,7 +127,7 @@
                             type="url"
                             id="daytidy-single-offering-target-url"
                             name="daytidy[modules][offering/single_page][target][url]"
-                            value="{{ esc_attr($target['url'] ?? '') }}"
+                            value="{!! esc_attr($target['url'] ?? '') !!}"
                             placeholder="https://example.com/book-now/"
                         >
                     </div>
@@ -146,8 +146,8 @@
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-single-offering-view-link" name="daytidy[modules][offering/single_page][view_link_behavior]">
                             @foreach ($view_link_options as $key => $label)
-                                <option value="{{ esc_attr($key) }}" {{ selected($config['view_link_behavior'] ?? '', $key, false) }}>
-                                    {{ esc_html($label) }}
+                                <option value="{!! esc_attr($key) !!}" {{ selected($config['view_link_behavior'] ?? '', $key, false) }}>
+                                    {!! esc_html($label) !!}
                                 </option>
                             @endforeach
                         </select>
@@ -170,8 +170,8 @@
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-single-offering-style" name="daytidy[modules][offering/single_page][style]" data-daytidy-single-offering-style>
                             @foreach ($styles as $key => $style)
-                                <option value="{{ esc_attr($key) }}" {{ selected($config['style'] ?? '', $key, false) }}>
-                                    {{ esc_html($style['label'] ?? $key) }}
+                                <option value="{!! esc_attr($key) !!}" {{ selected($config['style'] ?? '', $key, false) }}>
+                                    {!! esc_html($style['label'] ?? $key) !!}
                                 </option>
                             @endforeach
                         </select>
@@ -186,7 +186,7 @@
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                         <input type="hidden" name="daytidy[modules][offering/single_page][sticky_sidebar]" value="0">
                         <label class="daytidy-switch {{ \DayTidy\Html::get_daytidy_class('switch') }}">
-                            <input type="checkbox" name="daytidy[modules][offering/single_page][sticky_sidebar]" value="1" {{ checked(!empty($config['sticky_sidebar']), true, false) }} aria-label="{{ esc_attr__('Keep booking sidebar sticky', 'daytidy') }}">
+                            <input type="checkbox" name="daytidy[modules][offering/single_page][sticky_sidebar]" value="1" {{ checked(!empty($config['sticky_sidebar']), true, false) }} aria-label="{!! esc_attr__('Keep booking sidebar sticky', 'daytidy') !!}">
                             <span class="daytidy-slider {{ \DayTidy\Html::get_daytidy_class('slider') }}"></span>
                         </label>
                     </div>
@@ -232,13 +232,13 @@
                                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <input
                                             type="hidden"
-                                            name="daytidy[modules][offering/single_page][elements][{{ esc_attr($key) }}][show_title]"
+                                            name="daytidy[modules][offering/single_page][elements][{!! esc_attr($key) !!}][show_title]"
                                             value="0"
                                         >
                                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} daytidy-single-offering-title-visibility">
                                             <input class="daytidy-checkbox {{ \DayTidy\Html::get_daytidy_class('fields') }}"
                                                 type="checkbox"
-                                                name="daytidy[modules][offering/single_page][elements][{{ esc_attr($key) }}][show_title]"
+                                                name="daytidy[modules][offering/single_page][elements][{!! esc_attr($key) !!}][show_title]"
                                                 value="1"
                                                 {{ checked($show_title, true, false) }}
                                                 data-daytidy-single-offering-show-title
@@ -258,10 +258,10 @@
                                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input"
                                             type="text"
-                                            id="{{ esc_attr($modal_id) }}-title"
-                                            name="daytidy[modules][offering/single_page][elements][{{ esc_attr($key) }}][title]"
-                                            value="{{ esc_attr($settings['title'] ?? '') }}"
-                                            placeholder="{{ esc_attr($element_label) }}"
+                                            id="{!! esc_attr($modal_id) !!}-title"
+                                            name="daytidy[modules][offering/single_page][elements][{!! esc_attr($key) !!}][title]"
+                                            value="{!! esc_attr($settings['title'] ?? '') !!}"
+                                            placeholder="{!! esc_attr($element_label) !!}"
                                             {{ $show_title ? 'autofocus' : '' }}
                                         >
                                     </div>
@@ -277,12 +277,12 @@
                                 <input
                                     type="hidden"
                                     name="daytidy[modules][offering/single_page][order][]"
-                                    value="{{ esc_attr($key) }}"
+                                    value="{!! esc_attr($key) !!}"
                                 >
                                 <input
                                     type="hidden"
-                                    name="daytidy[modules][offering/single_page][elements][{{ esc_attr($key) }}][enabled]"
-                                    value="{{ $element_enabled ? '1' : '0' }}"
+                                    name="daytidy[modules][offering/single_page][elements][{!! esc_attr($key) !!}][enabled]"
+                                    value="{!! esc_attr($element_enabled ? '1' : '0') !!}"
                                     data-daytidy-single-offering-element-enabled
                                 >
                                 <span class="daytidy-list-row-primary {{ \DayTidy\Html::get_daytidy_class(['description--sm-relaxed', 'list-row-primary']) }} daytidy-text-neutral-900">{{ esc_html($element_label) }}</span>

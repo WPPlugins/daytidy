@@ -814,9 +814,10 @@ class Draft
     /**
      * @return array<int, array{option: OfferingOption, quantity: int, mode: string, selected: int, choices: array<int, string>, available_ids: int[]}>
      */
-    public function getResourceRequirements(): array
+    public function getResourceRequirements(?AvailabilityEngine $engine = null): array
     {
-        $this->assignAutomaticResources();
+        $engine = $engine ?? AvailabilityEngine::snapshot();
+        $this->assignAutomaticResources($engine);
 
         $requirements = [];
         foreach ($this->selectedOptions() as $option_id => $quantity)
@@ -824,7 +825,7 @@ class Draft
             $option = $this->resourceOption($option_id);
             if (!$option || !$option->requiresResource()) continue;
 
-            $available = $this->availableResourceIds($option, $this->requiredResourceCapacity($option, $quantity));
+            $available = $this->availableResourceIds($option, $this->requiredResourceCapacity($option, $quantity), $engine);
             $requirements[$option_id] = [
                 'option' => $option,
                 'quantity' => $quantity,
@@ -885,6 +886,7 @@ class Draft
 
         $option_label = strtolower(wp_strip_all_tags($this->offering->getTypeLabel('option')));
         $time_label = strtolower(wp_strip_all_tags($this->offering->getTypeLabel('time')));
+        $engine = AvailabilityEngine::snapshot();
 
         foreach ($this->getOptions() as $id => $count)
         {
@@ -896,6 +898,7 @@ class Draft
 
             if (!$option) continue;
             $option->setAvailabilityExcludedBookingId($this->availabilityExcludedBookingId());
+            $option->setAvailabilityEngine($engine);
 
             if ($count > 0 && count($sessions) && $option->isUnavailable($count))
             {
@@ -1203,9 +1206,9 @@ class Draft
     public function getResourceConflictErrors(): array
     {
         $errors = [];
-        $requirements = $this->getResourceRequirements();
+        $engine = AvailabilityEngine::snapshot();
+        $requirements = $this->getResourceRequirements($engine);
         $capacity_requirements = $this->resourceSessionCapacityRequirements($requirements);
-        $engine = new AvailabilityEngine();
 
         foreach ($requirements as $requirement)
         {
@@ -1432,12 +1435,12 @@ class Draft
     /**
      * @return int[]
      */
-    private function availableResourceIds(OfferingOption $option, int $required_capacity): array
+    private function availableResourceIds(OfferingOption $option, int $required_capacity, AvailabilityEngine $engine): array
     {
         $sessions = $this->sessionsForOption($option->id());
         if (!count($sessions)) return [];
 
-        return (new AvailabilityEngine())->availableResourceIdsForSessions(
+        return $engine->availableResourceIdsForSessions(
             $this->getOffering(),
             $option,
             $sessions,
@@ -1446,10 +1449,11 @@ class Draft
         );
     }
 
-    private function assignAutomaticResources(): void
+    private function assignAutomaticResources(?AvailabilityEngine $engine = null): void
     {
         if ($this->resource_assignments_locked) return;
         if (!isset($this->offering)) return;
+        $engine = $engine ?? AvailabilityEngine::snapshot();
 
         $selected_options = $this->selectedOptions();
         foreach ($this->resources as $option_id => $resource_id)
@@ -1465,7 +1469,7 @@ class Draft
             if (!$option || !$option->requiresResource()) unset($this->resources[$option_id]);
         }
 
-        $requirements = $this->resourceAssignmentRequirements($selected_options);
+        $requirements = $this->resourceAssignmentRequirements($selected_options, $engine);
         $fixed_assignments = [];
         $automatic_option_ids = [];
 
@@ -1497,7 +1501,8 @@ class Draft
         $assignments = $this->resolveAutomaticResourceAssignments(
             $fixed_assignments,
             $automatic_option_ids,
-            $requirements
+            $requirements,
+            $engine
         );
 
         foreach ($automatic_option_ids as $option_id)
@@ -1516,7 +1521,7 @@ class Draft
      * @param array<int, int> $selected_options
      * @return array<int, array{option: OfferingOption, quantity: int, required: int, mode: string, candidates: int[]}>
      */
-    private function resourceAssignmentRequirements(array $selected_options): array
+    private function resourceAssignmentRequirements(array $selected_options, AvailabilityEngine $engine): array
     {
         $requirements = [];
 
@@ -1531,7 +1536,7 @@ class Draft
                 'quantity' => $quantity,
                 'required' => $required,
                 'mode' => $option->resourceSelectionMode(),
-                'candidates' => $this->availableResourceIds($option, $required),
+                'candidates' => $this->availableResourceIds($option, $required, $engine),
             ];
         }
 
@@ -1547,12 +1552,13 @@ class Draft
     private function resolveAutomaticResourceAssignments(
         array $assignments,
         array $automatic_option_ids,
-        array $requirements
+        array $requirements,
+        AvailabilityEngine $engine
     ): array
     {
         if (!count($automatic_option_ids))
         {
-            return $this->resourceAssignmentFits($assignments, $requirements) ? $assignments : [];
+            return $this->resourceAssignmentFits($assignments, $requirements, $engine) ? $assignments : [];
         }
 
         $option_id = array_shift($automatic_option_ids);
@@ -1563,9 +1569,9 @@ class Draft
             $next = $assignments;
             $next[$option_id] = $resource_id;
 
-            if (!$this->resourceAssignmentFits($next, $requirements)) continue;
+            if (!$this->resourceAssignmentFits($next, $requirements, $engine)) continue;
 
-            $resolved = $this->resolveAutomaticResourceAssignments($next, $automatic_option_ids, $requirements);
+            $resolved = $this->resolveAutomaticResourceAssignments($next, $automatic_option_ids, $requirements, $engine);
             if (isset($resolved[$option_id])) return $resolved;
         }
 
@@ -1576,11 +1582,10 @@ class Draft
      * @param array<int, int> $assignments
      * @param array<int, array{option: OfferingOption, quantity: int, required: int, mode: string, candidates: int[]}> $requirements
      */
-    private function resourceAssignmentFits(array $assignments, array $requirements): bool
+    private function resourceAssignmentFits(array $assignments, array $requirements, AvailabilityEngine $engine): bool
     {
         $capacity = $this->resourceSessionCapacityRequirements($requirements, $assignments);
 
-        $engine = new AvailabilityEngine();
         foreach ($assignments as $option_id => $resource_id)
         {
             if (!isset($requirements[$option_id])) continue;

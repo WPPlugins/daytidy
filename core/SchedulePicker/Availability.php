@@ -21,15 +21,26 @@ class Availability
     private array $options;
 
     private bool $available_only;
+    private AvailabilityEngine $engine;
+    private DateTime $now;
+    /** @var array<string, Session|null> */
+    private array $first_sessions = [];
 
     /**
      * @param array<int, int> $options
      */
-    public function __construct(Offering $offering, array $options = [], bool $available_only = true)
+    public function __construct(
+        Offering $offering,
+        array $options = [],
+        bool $available_only = true,
+        ?AvailabilityEngine $engine = null
+    )
     {
         $this->offering = $offering;
         $this->options = $options;
         $this->available_only = $available_only;
+        $this->engine = $engine ?? AvailabilityEngine::snapshot();
+        $this->now = new DateTime('now', new DateTimeZone('UTC'));
     }
 
     /**
@@ -37,18 +48,22 @@ class Availability
      */
     public function month(DateTime $start, DateTime $end): array
     {
-        $sessions = $this->offering->getRangeSessions($start, $end, $this->available_only);
+        $sessions = $this->offering->getRangeSessions($start, $end, false);
         $now = time();
         $sessions = array_values(array_filter($sessions, static function(Session $session) use ($now): bool
         {
             return $session->getEnd()->getTimestamp() > $now;
         }));
 
-        return $this->filterOptions($sessions);
+        return $this->filterSessions($sessions);
     }
 
     public function first(?DateTime $starts_at_or_after = null): ?Session
     {
+        $key = $starts_at_or_after
+            ? (clone $starts_at_or_after)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeFormat::tech()) : '';
+        if (array_key_exists($key, $this->first_sessions)) return $this->first_sessions[$key];
+
         $cursor_start = null;
         $cursor_id = 0;
         $scanned = 0;
@@ -81,10 +96,9 @@ class Availability
             $scanned += count($records);
 
             $candidates = $this->sessionsFromRecords($records);
-            $candidates = $this->filterAvailability($candidates);
-            $candidates = $this->filterOptions($candidates);
+            $candidates = $this->filterSessions($candidates, 1);
 
-            if (count($candidates)) return $candidates[0];
+            if (count($candidates)) return $this->first_sessions[$key] = $candidates[0];
 
             $last = end($records);
             $cursor_start = (string) ($last->starts_at_utc ?? '');
@@ -93,13 +107,13 @@ class Availability
         }
         while (true);
 
-        return null;
+        return $this->first_sessions[$key] = null;
     }
 
     private function primeFirstCandidates(?DateTime $starts_at_or_after): void
     {
         $UTC = new DateTimeZone('UTC');
-        $now = new DateTime('now', $UTC);
+        $now = clone $this->now;
         $probe = $starts_at_or_after ? (clone $starts_at_or_after)->setTimezone($UTC) : $now;
         if ($probe < $now) $probe = $now;
 
@@ -132,7 +146,7 @@ class Availability
     ): array
     {
         $UTC = new DateTimeZone('UTC');
-        $now = new DateTime('now', $UTC);
+        $now = clone $this->now;
         $where = [
             '`offering_id` = %d',
             "((`starts_at_utc` <= %s AND `ends_at_utc` > %s) OR `starts_at_utc` > %s)",
@@ -197,40 +211,32 @@ class Availability
      * @param Session[] $sessions
      * @return Session[]
      */
-    private function filterAvailability(array $sessions): array
+    private function filterSessions(array $sessions, ?int $limit = null): array
     {
-        if (!$this->available_only) return $sessions;
-
-        $engine = new AvailabilityEngine();
-
-        return array_values(array_filter($sessions, function(Session $session) use ($engine): bool
-        {
-            return $engine->sessionHasAvailableOption($this->offering, $session);
-        }));
-    }
-
-    /**
-     * @param Session[] $sessions
-     * @return Session[]
-     */
-    private function filterOptions(array $sessions): array
-    {
-        if (!count($this->options)) return $sessions;
-
+        if (!$this->available_only && !count($this->options)) return $limit === null ? $sessions : array_slice($sessions, 0, $limit);
+        $this->engine->primeSessions($this->offering, $sessions);
         $UTC = new DateTimeZone('UTC');
-
-        return array_values(array_filter($sessions, function(Session $session) use ($UTC): bool
+        $available = [];
+        foreach ($sessions as $session)
         {
-            $datetime = $session->startDateTime(DateTimeFormat::tech(), $UTC);
-
-            foreach ($this->options as $option_id => $quantity)
+            if (count($this->options))
             {
-                $option = $this->offering->getOptions()->setSessions([$datetime])->get((int) $option_id);
-                if (!$option || $option->isUnavailable((int) $quantity)) return false;
+                $datetime = $session->startDateTime(DateTimeFormat::tech(), $UTC);
+                foreach ($this->options as $option_id => $quantity)
+                {
+                    $option = $this->offering->getOptions()->setSessions([$datetime])->get((int) $option_id);
+                    if (!$option) continue 2;
+                    $option->setAvailabilityEngine($this->engine);
+                    if ($option->isUnavailable((int) $quantity)) continue 2;
+                }
             }
+            else if (!$this->engine->sessionHasAvailableOption($this->offering, $session)) continue;
 
-            return true;
-        }));
+            $available[] = $session;
+            if ($limit !== null && count($available) >= $limit) break;
+        }
+
+        return $available;
     }
 
     public function hasSessionsAfter(DateTime $date): bool

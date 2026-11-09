@@ -5,12 +5,15 @@ use DayTidy\Booking\Draft as DraftBooking;
 use DayTidy\Config;
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\GeneralSettings;
+use DayTidy\Data\OptionCapacityBehaviors;
 use DayTidy\Entities\Offering;
 use DayTidy\OfferingOptions\OfferingOption;
 use DayTidy\Plugin\Profile;
 use DayTidy\Render\Price;
+use DayTidy\Resources\AvailabilityEngine;
 use DayTidy\Sessions\Session;
 use DayTidy\SchedulePicker\Renderer as SchedulePickerRenderer;
+use DayTidy\SchedulePicker\Availability as ScheduleAvailability;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -39,6 +42,9 @@ class Fields
      * @var array<int, array{available: bool, remaining: int, message: string}>|null
      */
     private ?array $option_availability = null;
+    private ?AvailabilityEngine $availability_engine = null;
+    /** @var array<string, ScheduleAvailability> */
+    private array $schedule_availability = [];
 
     /**
      * @param DraftBooking $booking
@@ -184,7 +190,7 @@ class Fields
         $booking_options = Config::module('booking');
         $selected = isset($options['selected']) && is_array($options['selected']) ? $options['selected'] : $this->booking->getAllSessions();
 
-        return (new SchedulePickerRenderer())->render(array_merge([
+        $options = array_merge([
             'offering' => $this->offering,
             'selected' => $selected,
             'multiple' => BookingMethods::allowsMultipleSessions($this->booking->getBookingMethod()),
@@ -193,7 +199,34 @@ class Fields
             'unavailable_dates' => $booking_options['schedule_picker_unavailable_dates'] ?? 'disabled',
             'action' => 'daytidy-schedule-picker-month',
             'compact_time_labels' => true,
-        ], $options));
+            'title_context' => 'fe',
+        ], $options);
+        $session_options = isset($options['session_options']) && is_array($options['session_options']) ? $options['session_options'] : [];
+        $available_only = !array_key_exists('available_only', $options) || (bool) $options['available_only'];
+
+        return (new SchedulePickerRenderer($this->scheduleAvailability($session_options, $available_only)))->render($options);
+    }
+
+    private function availabilityEngine(): AvailabilityEngine
+    {
+        if ($this->availability_engine === null) $this->availability_engine = AvailabilityEngine::snapshot();
+
+        return $this->availability_engine;
+    }
+
+    /** @param array<int, int> $options */
+    private function scheduleAvailability(array $options, bool $available_only = true): ScheduleAvailability
+    {
+        ksort($options);
+        $key = serialize([$options, $available_only]);
+        if (!isset($this->schedule_availability[$key]))
+        {
+            $this->schedule_availability[$key] = new ScheduleAvailability(
+                $this->offering, $options, $available_only, $this->availabilityEngine()
+            );
+        }
+
+        return $this->schedule_availability[$key];
     }
 
     /**
@@ -214,7 +247,7 @@ class Fields
 
         foreach ($selected_options as $option_id => $quantity)
         {
-            if (!count($this->availableSessionsForSelectedOptions([$option_id => $quantity], 1))) return false;
+            if (!$this->scheduleAvailability([$option_id => $quantity])->first()) return false;
         }
 
         return true;
@@ -229,15 +262,17 @@ class Fields
         $matching_sessions = [];
         $fetch_limit = max($limit, self::OPTION_SESSION_LOOKAHEAD);
         $scanned_sessions = 0;
+        $engine = $this->availabilityEngine();
 
         do
         {
             $sessions = $this->offering->getAvailableSessions($fetch_limit);
             $session_count = count($sessions);
+            $engine->primeSessions($this->offering, $sessions);
 
             foreach (array_slice($sessions, $scanned_sessions) as $session)
             {
-                if (!$this->sessionSupportsSelectedOptions($session, $selected_options)) continue;
+                if (!$this->sessionSupportsSelectedOptions($session, $selected_options, $engine)) continue;
 
                 $matching_sessions[] = $session;
                 if (count($matching_sessions) >= $limit) return $matching_sessions;
@@ -275,7 +310,11 @@ class Fields
     /**
      * @param array<int, int> $selected_options
      */
-    private function sessionSupportsSelectedOptions(Session $session, array $selected_options): bool
+    private function sessionSupportsSelectedOptions(
+        Session $session,
+        array $selected_options,
+        AvailabilityEngine $engine
+    ): bool
     {
         $datetime = $session->startDateTime(DateTimeFormat::tech(), new DateTimeZone('UTC'));
 
@@ -286,7 +325,9 @@ class Fields
                 ->setSessions([$datetime])
                 ->get($option_id);
 
-            if (!$option || $option->isUnavailable($quantity)) return false;
+            if (!$option) return false;
+            $option->setAvailabilityEngine($engine);
+            if ($option->isUnavailable($quantity)) return false;
         }
 
         return true;
@@ -318,6 +359,8 @@ class Fields
     ): array
     {
         $availability = [];
+        $engine = $this->availabilityEngine();
+        $engine->primeSessions($this->offering, $sessions);
         foreach ($sessions as $session)
         {
             $datetime = $session->startDateTime(DateTimeFormat::tech(), $UTC);
@@ -329,7 +372,9 @@ class Fields
                     ->setSessions([$datetime])
                     ->get($option_id);
 
-                if (!$option || $option->isUnavailable($quantity)) continue;
+                if (!$option) continue;
+                $option->setAvailabilityEngine($engine);
+                if ($option->isUnavailable($quantity)) continue;
 
                 $availability[$datetime][$option_id] = [
                     'title' => $option->title(),
@@ -427,12 +472,36 @@ class Fields
         $this->option_availability = [];
         if ($this->booking->getBookingMethod() !== BookingMethods::OPTION_SESSION) return $this->option_availability;
 
-        $sessions = $this->offering->getAvailableSessions(self::OPTION_SESSION_LOOKAHEAD);
+        // Probe a small batch first. Once the maximum possible capacity is found,
+        // later sessions cannot change the service selector's availability.
+        $sessions = $this->offering->getAvailableSessions(20);
+        $full_sessions = null;
         $UTC = new DateTimeZone('UTC');
+        $engine = $this->availabilityEngine();
+        $engine->primeSessions($this->offering, $sessions);
 
         foreach ($this->offering->getOptions()->all() as $option)
         {
-            $this->option_availability[$option->id()] = $this->optionSessionAvailability($option, $sessions, $UTC);
+            $maximum = $option->capacity();
+            if ($option->requiresResource() && $option->usesResourceCapacity())
+            {
+                $resource_maximum = $engine->capacityUpperBound($this->offering, $option);
+                $maximum = $option->capacityBehavior() === OptionCapacityBehaviors::RESOURCE_CAPACITY
+                    ? $resource_maximum
+                    : min($maximum, $resource_maximum);
+            }
+
+            $availability = $this->optionSessionAvailability($option, $sessions, $UTC, $engine, $maximum);
+            if (!$availability['available'] || $maximum <= 0 || $availability['remaining'] < $maximum)
+            {
+                // Preserve the full lookahead for sold-out, closed-window, and
+                // variable-capacity cases that the small probe cannot settle.
+                if ($full_sessions === null) $full_sessions = $this->offering->getAvailableSessions(self::OPTION_SESSION_LOOKAHEAD);
+                $engine->primeSessions($this->offering, $full_sessions);
+                $availability = $this->optionSessionAvailability($option, $full_sessions, $UTC, $engine, $maximum);
+            }
+
+            $this->option_availability[$option->id()] = $availability;
         }
 
         return $this->option_availability;
@@ -442,7 +511,13 @@ class Fields
      * @param Session[] $sessions
      * @return array{available: bool, remaining: int, message: string}
      */
-    private function optionSessionAvailability(OfferingOption $option, array $sessions, DateTimeZone $UTC): array
+    private function optionSessionAvailability(
+        OfferingOption $option,
+        array $sessions,
+        DateTimeZone $UTC,
+        AvailabilityEngine $engine,
+        int $maximum = 0
+    ): array
     {
         $remaining = 0;
         $minimum = max(1, $option->minToBuy());
@@ -457,9 +532,12 @@ class Fields
                 ->setSessions([$datetime])
                 ->get($option->id());
 
-            if (!$session_option || !$session_option->isAvailable($minimum)) continue;
+            if (!$session_option) continue;
+            $session_option->setAvailabilityEngine($engine);
+            if (!$session_option->isAvailable($minimum)) continue;
 
             $remaining = max($remaining, $session_option->remaining());
+            if ($maximum > 0 && $remaining >= $maximum) break;
         }
 
         $available = $remaining > 0 || (!$exhausted_lookahead && $option_available);

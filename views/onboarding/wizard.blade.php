@@ -34,16 +34,16 @@
                     <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }}"
                         type="radio"
                         name="daytidy[use_case]"
-                        value="{{ esc_attr($type) }}"
+                        value="{!! esc_attr($type) !!}"
                         data-daytidy-onboarding-use-case
-                        data-title="{{ esc_attr($preset['label'] ?? $type) }}"
-                        data-option="{{ esc_attr($labels['option'] ?? esc_html__('Standard', 'daytidy')) }}"
-                        data-option-label="{{ esc_attr(in_array($type, [\DayTidy\Data\OfferingTypes::EVENT, \DayTidy\Data\OfferingTypes::TOUR], true) ? __('First ticket option', 'daytidy') : __('First option', 'daytidy')) }}"
-                        data-resource="{{ esc_attr($resources['label'] ?? esc_html__('Provider', 'daytidy')) }}"
+                        data-title="{!! esc_attr($preset['label'] ?? $type) !!}"
+                        data-option="{!! esc_attr($labels['option'] ?? esc_html__('Standard', 'daytidy')) !!}"
+                        data-option-label="{!! esc_attr(in_array($type, [\DayTidy\Data\OfferingTypes::EVENT, \DayTidy\Data\OfferingTypes::TOUR], true) ? __('First ticket option', 'daytidy') : __('First option', 'daytidy')) !!}"
+                        data-resource="{!! esc_attr($resources['label'] ?? esc_html__('Provider', 'daytidy')) !!}"
                         data-resource-enabled="{{ !empty($resources['enabled']) ? '1' : '0' }}"
                         data-resource-managed="{{ !empty($preset['resource_managed']) ? '1' : '0' }}"
-                        data-duration-minutes="{{ esc_attr((string) ($preset['duration_minutes'] ?? 60)) }}"
-                        data-default-start-days="{{ esc_attr((string) ($preset['default_start_days'] ?? 7)) }}"
+                        data-duration-minutes="{!! esc_attr((string) ($preset['duration_minutes'] ?? 60)) !!}"
+                        data-default-start-days="{!! esc_attr((string) ($preset['default_start_days'] ?? 7)) !!}"
                         {{ $loop->first ? 'checked' : '' }}
                     >
                     <span class="daytidy-onboarding-use-case-body daytidy-choice-card-body {{ \DayTidy\Html::get_daytidy_class('choice-card-body') }}">
@@ -65,13 +65,13 @@
             <div class="daytidy-field-row daytidy-onboarding-field-wide {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-offering-title">{{ esc_html__('Offering title', 'daytidy') }}</label>
                 <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
-                    <input type="text" id="daytidy-onboarding-offering-title" name="daytidy[offering_title]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{{ esc_attr__('My Event', 'daytidy') }}" required data-daytidy-onboarding-title>
+                    <input type="text" id="daytidy-onboarding-offering-title" name="daytidy[offering_title]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{!! esc_attr__('My Event', 'daytidy') !!}" required data-daytidy-onboarding-title>
                 </div>
             </div>
             <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-option-title" data-daytidy-onboarding-option-label>{{ esc_html__('First ticket option', 'daytidy') }}</label>
                 <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
-                    <input type="text" id="daytidy-onboarding-option-title" name="daytidy[option_title]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{{ esc_attr__('Ticket', 'daytidy') }}" required data-daytidy-onboarding-option>
+                    <input type="text" id="daytidy-onboarding-option-title" name="daytidy[option_title]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{!! esc_attr__('Ticket', 'daytidy') !!}" required data-daytidy-onboarding-option>
                 </div>
             </div>
             <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -86,7 +86,7 @@
                     <div class="daytidy-onboarding-weekdays">
                         @foreach (['MO' => __('Mon', 'daytidy'), 'TU' => __('Tue', 'daytidy'), 'WE' => __('Wed', 'daytidy'), 'TH' => __('Thu', 'daytidy'), 'FR' => __('Fri', 'daytidy'), 'SA' => __('Sat', 'daytidy'), 'SU' => __('Sun', 'daytidy')] as $weekday => $label)
                             <label class="{{ \DayTidy\Html::get_daytidy_class(['fields-label', 'day-pill']) }} daytidy-day-pill">
-                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }}" type="checkbox" name="daytidy[weekdays][]" value="{{ esc_attr($weekday) }}" {{ in_array($weekday, ['MO', 'TU', 'WE', 'TH', 'FR'], true) ? 'checked' : '' }}>
+                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }}" type="checkbox" name="daytidy[weekdays][]" value="{!! esc_attr($weekday) !!}" {{ in_array($weekday, ['MO', 'TU', 'WE', 'TH', 'FR'], true) ? 'checked' : '' }}>
                                 <span class="daytidy-onboarding-option-label">{{ esc_html($label) }}</span>
                             </label>
                         @endforeach
@@ -97,8 +97,8 @@
                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-payment">{{ esc_html__('Payment', 'daytidy') }}</label>
                 <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <select id="daytidy-onboarding-payment" name="daytidy[payment_mode]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" data-daytidy-onboarding-payment>
-                        <option value="none">{{ esc_html__('No payment', 'daytidy') }}</option>
-                        <option value="offline">{{ esc_html__('Offline/manual payment', 'daytidy') }}</option>
+                        <option value="none">{!! esc_html__('No payment', 'daytidy') !!}</option>
+                        <option value="offline">{!! esc_html__('Offline/manual payment', 'daytidy') !!}</option>
                     </select>
                     <div class="daytidy-onboarding-price {{ \DayTidy\Html::get_daytidy_class('fields-gap') }} daytidy-is-hidden" data-daytidy-onboarding-price-row>
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-price">{{ esc_html__('Option price', 'daytidy') }}</label>
@@ -153,9 +153,9 @@
                 <div class="daytidy-onboarding-page-picker {{ \DayTidy\Html::get_daytidy_class('fields-gap') }} daytidy-is-hidden" data-daytidy-onboarding-page-row>
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-page-id">{{ esc_html__('Existing page', 'daytidy') }}</label>
                     <select class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-onboarding-page-id" name="daytidy[page_id]" data-daytidy-onboarding-page-select>
-                        <option value="0">{{ esc_html__('Select a page', 'daytidy') }}</option>
+                        <option value="0">{!! esc_html__('Select a page', 'daytidy') !!}</option>
                         @foreach ($pages as $page)
-                            <option value="{{ esc_attr($page->ID) }}">{{ esc_html($page->post_title ?: sprintf(__('Page #%d', 'daytidy'), $page->ID)) }}</option>
+                            <option value="{!! esc_attr($page->ID) !!}">{!! esc_html($page->post_title ?: sprintf(__('Page #%d', 'daytidy'), $page->ID)) !!}</option>
                         @endforeach
                     </select>
                 </div>
@@ -182,7 +182,7 @@
                 <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-onboarding-resource-name">{{ esc_html__('Resource name', 'daytidy') }}</label>
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
-                        <input type="text" id="daytidy-onboarding-resource-name" name="daytidy[resource_name]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{{ esc_attr__('Example: Main provider', 'daytidy') }}" data-daytidy-onboarding-resource>
+                        <input type="text" id="daytidy-onboarding-resource-name" name="daytidy[resource_name]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" placeholder="{!! esc_attr__('Example: Main provider', 'daytidy') !!}" data-daytidy-onboarding-resource>
                         <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Use this for a staff member, room, table, equipment item, or any limited bookable capacity.', 'daytidy') }}</p>
                     </div>
                 </div>

@@ -5,7 +5,7 @@
     <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm') }} daytidy-text-neutral-600">{{ esc_html__('Track WordPress or the active mail transport send attempts. Final inbox delivery, bounce-spam placement, opens, and clicks are not tracked by DayTidy.', 'daytidy') }}</p>
 
     <form method="get" class="daytidy-notification-table-form">
-        <input type="hidden" name="page" value="{{ esc_attr(\DayTidy\Menu\Menus\Notifications::PAGE) }}">
+        <input type="hidden" name="page" value="{!! esc_attr(\DayTidy\Menu\Menus\Notifications::PAGE) !!}">
         <div class="daytidy-notification-table-scroll">
             {!! $table->display() !!}
             @include('menus.notifications.table-results-summary', ['table' => $table])

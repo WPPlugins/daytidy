@@ -48,7 +48,7 @@
                 <div class="daytidy-field-control">
                     <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-type" name="{{ $name }}[type]" data-daytidy-view-type tabindex="-1">
                         @foreach ($types as $type => $label)
-                            <option value="{{ esc_attr($type) }}" {{ $active_type === $type ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                            <option value="{!! esc_attr($type) !!}" {{ $active_type === $type ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                         @endforeach
                     </select>
                 </div>
@@ -122,7 +122,7 @@
                             <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-date-range-{{ $range_side }}-mode" name="{{ $name }}[date_range][{{ $range_side }}][mode]" data-daytidy-date-range-mode>
                                     @foreach ($date_range_modes as $mode => $label)
-                                        <option value="{{ esc_attr($mode) }}" {{ $range_mode === $mode ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                        <option value="{!! esc_attr($mode) !!}" {{ $range_mode === $mode ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                                     @endforeach
                                 </select>
                                 <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }}">{{ $range_meta['description'] }}</p>
@@ -132,17 +132,17 @@
                         <div class="daytidy-form-stack">
                             <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}{{ $fixed_hidden ? ' daytidy-is-hidden' : '' }}" data-daytidy-date-range-fixed {{ $fixed_hidden ? 'hidden' : '' }}>
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-range-{{ $range_side }}-date">{{ esc_html__('Specific Date', 'daytidy') }}</label>
-                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="date" id="daytidy-view-date-range-{{ $range_side }}-date" name="{{ $name }}[date_range][{{ $range_side }}][date]" value="{{ esc_attr($range_value['date'] ?? '') }}">
+                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="date" id="daytidy-view-date-range-{{ $range_side }}-date" name="{{ $name }}[date_range][{{ $range_side }}][date]" value="{!! esc_attr($range_value['date'] ?? '') !!}">
                             </div>
                             <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}{{ $relative_hidden ? ' daytidy-is-hidden' : '' }}" data-daytidy-date-range-relative {{ $relative_hidden ? 'hidden' : '' }}>
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-range-{{ $range_side }}-amount">{{ esc_html__('Relative Amount', 'daytidy') }}</label>
-                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="10000" id="daytidy-view-date-range-{{ $range_side }}-amount" name="{{ $name }}[date_range][{{ $range_side }}][amount]" value="{{ esc_attr($range_value['amount'] ?? 0) }}">
+                                <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="10000" id="daytidy-view-date-range-{{ $range_side }}-amount" name="{{ $name }}[date_range][{{ $range_side }}][amount]" value="{!! esc_attr($range_value['amount'] ?? 0) !!}">
                             </div>
                             <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}{{ $relative_hidden ? ' daytidy-is-hidden' : '' }}" data-daytidy-date-range-relative {{ $relative_hidden ? 'hidden' : '' }}>
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-range-{{ $range_side }}-direction">{{ esc_html__('Relative Direction', 'daytidy') }}</label>
                                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-date-range-{{ $range_side }}-direction" name="{{ $name }}[date_range][{{ $range_side }}][direction]">
                                     @foreach ($date_range_directions as $direction => $label)
-                                        <option value="{{ esc_attr($direction) }}" {{ ($range_value['direction'] ?? 'future') === $direction ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                        <option value="{!! esc_attr($direction) !!}" {{ ($range_value['direction'] ?? 'future') === $direction ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -150,7 +150,7 @@
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-range-{{ $range_side }}-unit">{{ esc_html__('Relative Unit', 'daytidy') }}</label>
                                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-date-range-{{ $range_side }}-unit" name="{{ $name }}[date_range][{{ $range_side }}][unit]">
                                     @foreach ($date_range_units as $unit => $label)
-                                        <option value="{{ esc_attr($unit) }}" {{ ($range_value['unit'] ?? 'days') === $unit ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                        <option value="{!! esc_attr($unit) !!}" {{ ($range_value['unit'] ?? 'days') === $unit ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -164,7 +164,7 @@
                 <div class="daytidy-cluster daytidy-cluster-md">
                     @foreach ($statuses as $status => $label)
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[statuses][]" value="{{ esc_attr($status) }}" {{ in_array($status, $config['statuses'] ?? [], true) ? 'checked' : '' }}>
+                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[statuses][]" value="{!! esc_attr($status) !!}" {{ in_array($status, $config['statuses'] ?? [], true) ? 'checked' : '' }}>
                             <span class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }} daytidy-text-neutral-900">{{ esc_html($label) }}</span>
                         </label>
                     @endforeach
@@ -177,7 +177,7 @@
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-session-mode" name="{{ $name }}[sessions][mode]" title="{{ esc_html__('Session Mode', 'daytidy') }}" data-daytidy-view-session-mode>
                             @foreach ($session_modes as $mode => $label)
-                                <option value="{{ esc_attr($mode) }}" {{ ($sessions['mode'] ?? 'all') === $mode ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                <option value="{!! esc_attr($mode) !!}" {{ ($sessions['mode'] ?? 'all') === $mode ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         </select>
                         <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }} {{ ($sessions['mode'] ?? 'all') !== 'one' ? ' daytidy-is-hidden' : '' }}" data-daytidy-view-session-help {{ ($sessions['mode'] ?? 'all') !== 'one' ? 'hidden' : '' }}>{{ esc_html__('One session per offering uses the selected date range, timing, and filters first, then shows the first matching session for each offering.', 'daytidy') }}</p>
@@ -191,24 +191,24 @@
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-format-mode">{{ esc_html__('Date format mode', 'daytidy') }}</label>
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-date-format-mode" name="{{ $name }}[date_format][mode]" data-daytidy-date-format-mode title="{{ esc_html__('Mode', 'daytidy') }}">
-                            <option value="inherit" {{ ($date_format['mode'] ?? 'inherit') === 'inherit' ? 'selected' : '' }}>{{ esc_html__('Use global settings', 'daytidy') }}</option>
-                            <option value="custom" {{ ($date_format['mode'] ?? '') === 'custom' ? 'selected' : '' }}>{{ esc_html__('Custom for this view', 'daytidy') }}</option>
+                            <option value="inherit" {{ ($date_format['mode'] ?? 'inherit') === 'inherit' ? 'selected' : '' }}>{!! esc_html__('Use global settings', 'daytidy') !!}</option>
+                            <option value="custom" {{ ($date_format['mode'] ?? '') === 'custom' ? 'selected' : '' }}>{!! esc_html__('Custom for this view', 'daytidy') !!}</option>
                         </select>
                     </div>
                 </div>
                 <div class="daytidy-view-date-format-custom{{ ($date_format['mode'] ?? 'inherit') !== 'custom' ? ' daytidy-is-hidden' : '' }}" data-daytidy-date-format-custom {{ ($date_format['mode'] ?? 'inherit') !== 'custom' ? 'hidden' : '' }}>
                     <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-date-format-date">{{ esc_html__('Date Format', 'daytidy') }}</label>
-                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-date" name="{{ $name }}[date_format][date]" value="{{ esc_attr($date_format['date'] ?? '') }}" placeholder="{{ esc_attr__('F j, Y', 'daytidy') }}">
+                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-date" name="{{ $name }}[date_format][date]" value="{!! esc_attr($date_format['date'] ?? '') !!}" placeholder="{!! esc_attr__('F j, Y', 'daytidy') !!}">
                     </div>
                     <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-date-format-time">{{ esc_html__('Time Format', 'daytidy') }}</label>
-                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-time" name="{{ $name }}[date_format][time]" value="{{ esc_attr($date_format['time'] ?? '') }}" placeholder="{{ esc_attr__('g:i a', 'daytidy') }}">
+                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-time" name="{{ $name }}[date_format][time]" value="{!! esc_attr($date_format['time'] ?? '') !!}" placeholder="{!! esc_attr__('g:i a', 'daytidy') !!}">
                     </div>
                     @foreach (['hour', 'day', 'month', 'year', 'other'] as $range_key)
                         <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-date-format-range-{{ $range_key }}">{{ esc_html(ucwords($range_key)) }} {{ esc_html__('Range Format', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-range-{{ $range_key }}" name="{{ $name }}[date_format][range][{{ $range_key }}]" value="{{ esc_attr($date_format['range'][$range_key] ?? '') }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-date-format-range-{{ $range_key }}" name="{{ $name }}[date_format][range][{{ $range_key }}]" value="{!! esc_attr($date_format['range'][$range_key] ?? '') !!}">
                         </div>
                     @endforeach
                 </div>
@@ -227,7 +227,7 @@
                     <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-style" name="{{ $name }}[style]" data-daytidy-view-style>
                         @foreach ($styles as $type => $type_styles)
                             @foreach ($type_styles as $style => $label)
-                                <option value="{{ esc_attr($style) }}" data-daytidy-view-style-type="{{ esc_attr($type) }}" {{ $active_type === $type && $active_style === $style ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                <option value="{!! esc_attr($style) !!}" data-daytidy-view-style-type="{!! esc_attr($type) !!}" {{ $active_type === $type && $active_style === $style ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         @endforeach
                     </select>
@@ -260,13 +260,13 @@
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-list-image-position">{{ esc_html__('Image Position', 'daytidy') }}</label>
                             <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-list-image-position" name="{{ $name }}[display][list][image_position]">
                                 @foreach (['left' => esc_html__('Left', 'daytidy'), 'right' => esc_html__('Right', 'daytidy'), 'top' => esc_html__('Top', 'daytidy')] as $value => $label)
-                                    <option value="{{ esc_attr($value) }}" {{ ($display['list']['image_position'] ?? '') === $value ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                    <option value="{!! esc_attr($value) !!}" {{ ($display['list']['image_position'] ?? '') === $value ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-list-excerpt-length">{{ esc_html__('Excerpt Length (words)', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="120" id="daytidy-view-list-excerpt-length" aria-describedby="daytidy-view-list-excerpt-length-help" name="{{ $name }}[display][list][excerpt_length]" value="{{ esc_attr($display['list']['excerpt_length'] ?? 24) }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="120" id="daytidy-view-list-excerpt-length" aria-describedby="daytidy-view-list-excerpt-length-help" name="{{ $name }}[display][list][excerpt_length]" value="{!! esc_attr($display['list']['excerpt_length'] ?? 24) !!}">
                             <p id="daytidy-view-list-excerpt-length-help" class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }}">{{ esc_html__('Set to 0 to hide the excerpt.', 'daytidy') }}</p>
                         </div>
                     </div>
@@ -276,15 +276,15 @@
                     <div class="daytidy-row">
                         <div class="daytidy-col-4 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-grid-columns">{{ esc_html__('Columns', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="1" max="6" id="daytidy-view-grid-columns" name="{{ $name }}[display][grid][columns]" value="{{ esc_attr($display['grid']['columns'] ?? 3) }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="1" max="6" id="daytidy-view-grid-columns" name="{{ $name }}[display][grid][columns]" value="{!! esc_attr($display['grid']['columns'] ?? 3) !!}">
                         </div>
                         <div class="daytidy-col-4 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-grid-image-ratio">{{ esc_html__('Image Ratio', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-grid-image-ratio" name="{{ $name }}[display][grid][image_ratio]" value="{{ esc_attr($display['grid']['image_ratio'] ?? '16/9') }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-grid-image-ratio" name="{{ $name }}[display][grid][image_ratio]" value="{!! esc_attr($display['grid']['image_ratio'] ?? '16/9') !!}">
                         </div>
                         <div class="daytidy-col-4 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-grid-excerpt-length">{{ esc_html__('Excerpt Length (words)', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="120" id="daytidy-view-grid-excerpt-length" aria-describedby="daytidy-view-grid-excerpt-length-help" name="{{ $name }}[display][grid][excerpt_length]" value="{{ esc_attr($display['grid']['excerpt_length'] ?? 18) }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="0" max="120" id="daytidy-view-grid-excerpt-length" aria-describedby="daytidy-view-grid-excerpt-length-help" name="{{ $name }}[display][grid][excerpt_length]" value="{!! esc_attr($display['grid']['excerpt_length'] ?? 18) !!}">
                             <p id="daytidy-view-grid-excerpt-length-help" class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }}">{{ esc_html__('Set to 0 to hide the excerpt.', 'daytidy') }}</p>
                         </div>
                     </div>
@@ -296,17 +296,17 @@
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-default-view">{{ esc_html__('Default View', 'daytidy') }}</label>
                             <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-calendar-default-view" name="{{ $name }}[display][full_calendar][default_view]">
                                 @foreach ($calendar_views as $view => $label)
-                                    <option value="{{ esc_attr($view) }}" {{ ($display['full_calendar']['default_view'] ?? '') === $view ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                    <option value="{!! esc_attr($view) !!}" {{ ($display['full_calendar']['default_view'] ?? '') === $view ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-height">{{ esc_html__('Height', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-height" name="{{ $name }}[display][full_calendar][height]" value="{{ esc_attr($display['full_calendar']['height'] ?? '') }}" placeholder="auto">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-height" name="{{ $name }}[display][full_calendar][height]" value="{!! esc_attr($display['full_calendar']['height'] ?? '') !!}" placeholder="auto">
                         </div>
                         <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-aspect-ratio">{{ esc_html__('Aspect Ratio', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-aspect-ratio" name="{{ $name }}[display][full_calendar][aspect_ratio]" value="{{ esc_attr($display['full_calendar']['aspect_ratio'] ?? '1.35') }}">
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-aspect-ratio" name="{{ $name }}[display][full_calendar][aspect_ratio]" value="{!! esc_attr($display['full_calendar']['aspect_ratio'] ?? '1.35') !!}">
                         </div>
                     </div>
 
@@ -320,13 +320,13 @@
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-pagination-method">{{ esc_html__('Pagination Method', 'daytidy') }}</label>
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-pagination-method" name="{{ $name }}[pagination][method]">
                             @foreach ($pagination_methods as $method => $label)
-                                <option value="{{ esc_attr($method) }}" {{ ($pagination['method'] ?? '') === $method ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                <option value="{!! esc_attr($method) !!}" {{ ($pagination['method'] ?? '') === $method ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-per-page">{{ esc_html__('Offerings Per Page', 'daytidy') }}</label>
-                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="1" max="100" id="daytidy-view-per-page" name="{{ $name }}[pagination][per_page]" value="{{ esc_attr($pagination['per_page'] ?? 12) }}">
+                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" min="1" max="100" id="daytidy-view-per-page" name="{{ $name }}[pagination][per_page]" value="{!! esc_attr($pagination['per_page'] ?? 12) !!}">
                     </div>
                 </div>
             </div>
@@ -338,7 +338,7 @@
                     <div class="daytidy-field-control">
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-link-target" name="{{ $name }}[link][target]">
                             @foreach ($link_methods as $method => $label)
-                                <option value="{{ esc_attr($method) }}" {{ ($link['target'] ?? '') === $method ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+                                <option value="{!! esc_attr($method) !!}" {{ ($link['target'] ?? '') === $method ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         </select>
                     </div>
@@ -351,7 +351,7 @@
                     <div class="daytidy-cluster daytidy-cluster-md">
                         @foreach ($calendar_views as $view => $label)
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                                <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[display][full_calendar][enabled_views][]" value="{{ esc_attr($view) }}" {{ in_array($view, $display['full_calendar']['enabled_views'] ?? [], true) ? 'checked' : '' }}>
+                                <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[display][full_calendar][enabled_views][]" value="{!! esc_attr($view) !!}" {{ in_array($view, $display['full_calendar']['enabled_views'] ?? [], true) ? 'checked' : '' }}>
                                 <span class="daytidy-view-builder-option-label">{{ esc_html($label) }}</span>
                             </label>
                         @endforeach
@@ -442,7 +442,7 @@
                         <div class="daytidy-form-stack daytidy-stack-xs">
                             @foreach ($repeat_types as $repeat => $label)
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[filters][repeat_types][include][]" value="{{ esc_attr($repeat) }}" {{ in_array($repeat, $filters['repeat_types']['include'] ?? [], true) ? 'checked' : '' }}>
+                                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[filters][repeat_types][include][]" value="{!! esc_attr($repeat) !!}" {{ in_array($repeat, $filters['repeat_types']['include'] ?? [], true) ? 'checked' : '' }}>
                                     <span class="daytidy-view-builder-option-label">{{ esc_html($label) }}</span>
                                 </label>
                             @endforeach
@@ -453,7 +453,7 @@
                         <div class="daytidy-form-stack daytidy-stack-xs">
                             @foreach ($repeat_types as $repeat => $label)
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[filters][repeat_types][exclude][]" value="{{ esc_attr($repeat) }}" {{ in_array($repeat, $filters['repeat_types']['exclude'] ?? [], true) ? 'checked' : '' }}>
+                                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[filters][repeat_types][exclude][]" value="{!! esc_attr($repeat) !!}" {{ in_array($repeat, $filters['repeat_types']['exclude'] ?? [], true) ? 'checked' : '' }}>
                                     <span class="daytidy-view-builder-option-label">{{ esc_html($label) }}</span>
                                 </label>
                             @endforeach
@@ -475,18 +475,18 @@
                         @endphp
                         <div class="daytidy-view-filter-card daytidy-view-custom-field" data-daytidy-custom-field-type="{{ esc_attr($field_type) }}">
                             <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html($field_label) }} <span class="daytidy-muted">({{ esc_html($field_type) }})</span></h4>
-                            <input type="hidden" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][type]" value="{{ esc_attr($field_type) }}">
+                            <input type="hidden" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][type]" value="{!! esc_attr($field_type) !!}">
 
                             @if ($field_type === 'number')
                                 <input type="hidden" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][operator]" value="between">
                                 <div class="daytidy-row">
                                     <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-field-{{ $field_id }}-min">{{ esc_html__('Minimum', 'daytidy') }}</label>
-                                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" id="daytidy-view-field-{{ $field_id }}-min" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][min]" value="{{ esc_attr($field_filter['min'] ?? '') }}">
+                                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" id="daytidy-view-field-{{ $field_id }}-min" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][min]" value="{!! esc_attr($field_filter['min'] ?? '') !!}">
                                     </div>
                                     <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-field-{{ $field_id }}-max">{{ esc_html__('Maximum', 'daytidy') }}</label>
-                                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" id="daytidy-view-field-{{ $field_id }}-max" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][max]" value="{{ esc_attr($field_filter['max'] ?? '') }}">
+                                        <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="number" id="daytidy-view-field-{{ $field_id }}-max" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][max]" value="{!! esc_attr($field_filter['max'] ?? '') !!}">
                                     </div>
                                 </div>
                             @elseif (in_array($field_type, ['select', 'radio', 'checkbox'], true))
@@ -494,8 +494,8 @@
                                     <div class="daytidy-col-12 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-field-{{ $field_id }}-operator">{{ esc_html__('Mode', 'daytidy') }}</label>
                                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-field-{{ $field_id }}-operator" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][operator]">
-                                            <option value="in" {{ ($field_filter['operator'] ?? 'in') === 'in' ? 'selected' : '' }}>{{ esc_html__('Include', 'daytidy') }}</option>
-                                            <option value="not_in" {{ ($field_filter['operator'] ?? '') === 'not_in' ? 'selected' : '' }}>{{ esc_html__('Exclude', 'daytidy') }}</option>
+                                            <option value="in" {{ ($field_filter['operator'] ?? 'in') === 'in' ? 'selected' : '' }}>{!! esc_html__('Include', 'daytidy') !!}</option>
+                                            <option value="not_in" {{ ($field_filter['operator'] ?? '') === 'not_in' ? 'selected' : '' }}>{!! esc_html__('Exclude', 'daytidy') !!}</option>
                                         </select>
                                     </div>
                                     <div class="daytidy-col-8">
@@ -505,7 +505,7 @@
                                                 @foreach ($field_options as $option_value => $option_label)
                                                     <div class="daytidy-col-12">
                                                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row" for="daytidy-view-field-{{ $field_id }}-value-{{ $loop->index }}">
-                                                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" id="daytidy-view-field-{{ $field_id }}-value-{{ $loop->index }}" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][values][]" value="{{ esc_attr($option_value) }}" {{ in_array((string) $option_value, $field_selected_values, true) ? 'checked' : '' }}>
+                                                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" id="daytidy-view-field-{{ $field_id }}-value-{{ $loop->index }}" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][values][]" value="{!! esc_attr($option_value) !!}" {{ in_array((string) $option_value, $field_selected_values, true) ? 'checked' : '' }}>
                                                             <span class="daytidy-view-builder-option-label">{{ esc_html($option_label) }}</span>
                                                         </label>
                                                     </div>
@@ -518,15 +518,15 @@
                                 <input type="hidden" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][operator]" value="eq">
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-field-{{ $field_id }}-value">{{ esc_html__('Value', 'daytidy') }}</label>
                                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-field-{{ $field_id }}-value" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][value]">
-                                    <option value="">{{ esc_html__('Any', 'daytidy') }}</option>
-                                    <option value="1" {{ ($field_filter['value'] ?? '') === '1' ? 'selected' : '' }}>{{ esc_html__('Accepted', 'daytidy') }}</option>
-                                    <option value="0" {{ ($field_filter['value'] ?? '') === '0' ? 'selected' : '' }}>{{ esc_html__('Not accepted', 'daytidy') }}</option>
+                                    <option value="">{!! esc_html__('Any', 'daytidy') !!}</option>
+                                    <option value="1" {{ ($field_filter['value'] ?? '') === '1' ? 'selected' : '' }}>{!! esc_html__('Accepted', 'daytidy') !!}</option>
+                                    <option value="0" {{ ($field_filter['value'] ?? '') === '0' ? 'selected' : '' }}>{!! esc_html__('Not accepted', 'daytidy') !!}</option>
                                 </select>
                             @else
                                 <input type="hidden" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][operator]" value="contains">
                                 <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-field-{{ $field_id }}-value">{{ esc_html__('Contains', 'daytidy') }}</label>
-                                    <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-field-{{ $field_id }}-value" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][value]" value="{{ esc_attr($field_filter['value'] ?? '') }}">
+                                    <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-field-{{ $field_id }}-value" name="{{ $name }}[filters][custom_fields][{{ $field_id }}][value]" value="{!! esc_attr($field_filter['value'] ?? '') !!}">
                                     <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }}">{{ esc_html__('Enter plain text to search inside this custom field. Partial matches are supported, and leaving it empty disables this filter.', 'daytidy') }}</p>
                                 </div>
                             @endif

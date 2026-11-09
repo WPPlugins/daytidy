@@ -66,18 +66,18 @@
             <input
                     type="hidden"
                     name="daytidy[options][{{ $option_id }}][id]"
-                    value="{{ $option_id }}"
+                    value="{!! esc_attr($option_id) !!}"
             >
             <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input"
                    type="text"
                    id="daytidy_offering_options_{{ $option_id }}_title"
                    name="daytidy[options][{{ $option_id }}][title]"
-                   title="{{ esc_attr(sprintf(__('%s Title', 'daytidy'), $option_label)) }}"
+                   title="{!! esc_attr(sprintf(__('%s Title', 'daytidy'), $option_label)) !!}"
                    data-daytidy-offering-label-attr="title"
                    data-daytidy-offering-label-attr-key="option"
-                   data-daytidy-offering-label-attr-template="{{ esc_attr__('{label} Title', 'daytidy') }}"
-                   placeholder="{{ esc_attr__('Standard, Premium, Free, ...', 'daytidy') }}"
-                   value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'title', '') }}"
+                   data-daytidy-offering-label-attr-template="{!! esc_attr__('{label} Title', 'daytidy') !!}"
+                   placeholder="{!! esc_attr__('Standard, Premium, Free, ...', 'daytidy') !!}"
+                   value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'title', '')) !!}"
             >
         </div>
         <div class="daytidy-col-2 daytidy-option-delete">
@@ -96,11 +96,11 @@
                 type="number"
                 id="daytidy_offering_options_{{ $option_id }}_price"
                 name="daytidy[options][{{ $option_id }}][price]"
-                title="{{ esc_attr__('Option Price', 'daytidy') }}"
+                title="{!! esc_attr__('Option Price', 'daytidy') !!}"
                 placeholder="199.97"
                 min="0"
                 step=".01"
-                value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'price', '') }}"
+                value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'price', '')) !!}"
             >
         </div>
         <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -114,14 +114,14 @@
                 type="number"
                 id="daytidy_offering_options_{{ $option_id }}_count"
                 name="daytidy[options][{{ $option_id }}][count]"
-                title="{{ esc_attr(sprintf(__('Available %s', 'daytidy'), $option_plural_label)) }}"
+                title="{!! esc_attr(sprintf(__('Available %s', 'daytidy'), $option_plural_label)) !!}"
                 data-daytidy-offering-label-attr="title"
                 data-daytidy-offering-label-attr-key="option_plural"
-                data-daytidy-offering-label-attr-template="{{ esc_attr__('Available {label}', 'daytidy') }}"
+                data-daytidy-offering-label-attr-template="{!! esc_attr__('Available {label}', 'daytidy') !!}"
                 placeholder="20"
                 min="0"
                 step="1"
-                value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'count', '') }}"
+                value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'count', '')) !!}"
             >
         </div>
     </div>
@@ -156,8 +156,8 @@
                 <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea"
                     name="daytidy[options][{{ $option_id }}][public_description]"
                     id="daytidy_offering_options_{{ $option_id }}_public_description"
-                    placeholder="{{ esc_html__('It may display to users before purchase ...', 'daytidy') }}"
-                >{{ \Webilia\WP\Helpers\Arr::ternary($option, 'public_description', '') }}</textarea>
+                    placeholder="{!! esc_attr__('It may display to users before purchase ...', 'daytidy') !!}"
+                >{!! esc_textarea(\Webilia\WP\Helpers\Arr::ternary($option, 'public_description', '')) !!}</textarea>
             </div>
             <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                 <label
@@ -167,8 +167,8 @@
                 <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea"
                     name="daytidy[options][{{ $option_id }}][private_description]"
                     id="daytidy_offering_options_{{ $option_id }}_private_description"
-                    placeholder="{{ esc_html__('Shown after purchase in emails and invoice ...', 'daytidy') }}"
-                >{{ \Webilia\WP\Helpers\Arr::ternary($option, 'private_description', '') }}</textarea>
+                    placeholder="{!! esc_attr__('Shown after purchase in emails and invoice ...', 'daytidy') !!}"
+                >{!! esc_textarea(\Webilia\WP\Helpers\Arr::ternary($option, 'private_description', '')) !!}</textarea>
             </div>
         </div>
         <div class="daytidy-row">
@@ -181,11 +181,11 @@
                     type="number"
                     id="daytidy_offering_options_{{ $option_id }}_min_buy"
                     name="daytidy[options][{{ $option_id }}][min_buy]"
-                    title="{{ esc_attr__('Minimum per booking', 'daytidy') }}"
-                    placeholder="{{ esc_attr__('Minimum per booking', 'daytidy') }}"
+                    title="{!! esc_attr__('Minimum per booking', 'daytidy') !!}"
+                    placeholder="{!! esc_attr__('Minimum per booking', 'daytidy') !!}"
                     min="0"
                     step="1"
-                    value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'min_buy', 0) }}"
+                    value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'min_buy', 0)) !!}"
                 >
             </div>
             <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -197,11 +197,11 @@
                     type="number"
                     id="daytidy_offering_options_{{ $option_id }}_max_buy"
                     name="daytidy[options][{{ $option_id }}][max_buy]"
-                    title="{{ esc_attr__('Maximum per booking', 'daytidy') }}"
-                    placeholder="{{ esc_attr__('Maximum per booking', 'daytidy') }}"
+                    title="{!! esc_attr__('Maximum per booking', 'daytidy') !!}"
+                    placeholder="{!! esc_attr__('Maximum per booking', 'daytidy') !!}"
                     min="0"
                     step="1"
-                    value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'max_buy', '') }}"
+                    value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'max_buy', '')) !!}"
                 >
             </div>
             <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -213,11 +213,11 @@
                     type="number"
                     id="daytidy_offering_options_{{ $option_id }}_seats"
                     name="daytidy[options][{{ $option_id }}][seats]"
-                    title="{{ esc_attr__('Number of seats included in the option', 'daytidy') }}"
-                    placeholder="{{ esc_attr__('1 for individual, 2 for couple, 4 for family, etc.', 'daytidy') }}"
+                    title="{!! esc_attr__('Number of seats included in the option', 'daytidy') !!}"
+                    placeholder="{!! esc_attr__('1 for individual, 2 for couple, 4 for family, etc.', 'daytidy') !!}"
                     min="1"
                     step="1"
-                    value="{{ \Webilia\WP\Helpers\Arr::ternary($option, 'seats', 1) }}"
+                    value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($option, 'seats', 1)) !!}"
                 >
             </div>
         </div>
@@ -245,11 +245,11 @@
                                     type="number"
                                     id="daytidy_offering_options_{{ $option_id }}_duration_days"
                                     name="daytidy[options][{{ $option_id }}][scheduling][duration][days]"
-                                    title="{{ esc_attr__('Days', 'daytidy') }}"
-                                    placeholder="{{ esc_attr__('Days', 'daytidy') }}"
+                                    title="{!! esc_attr__('Days', 'daytidy') !!}"
+                                    placeholder="{!! esc_attr__('Days', 'daytidy') !!}"
                                     min="0"
                                     step="1"
-                                    value="{{ $duration_days ?: '' }}"
+                                    value="{!! esc_attr($duration_days ?: '') !!}"
                                     class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-option-duration-days"
                                 >
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_duration_hours">{{ esc_html__('Duration hours', 'daytidy') }}</label>
@@ -257,11 +257,11 @@
                                     type="number"
                                     id="daytidy_offering_options_{{ $option_id }}_duration_hours"
                                     name="daytidy[options][{{ $option_id }}][scheduling][duration][hours]"
-                                    title="{{ esc_attr__('Hours', 'daytidy') }}"
-                                    placeholder="{{ esc_attr__('Hours', 'daytidy') }}"
+                                    title="{!! esc_attr__('Hours', 'daytidy') !!}"
+                                    placeholder="{!! esc_attr__('Hours', 'daytidy') !!}"
                                     min="0"
                                     step="1"
-                                    value="{{ $duration_hours ?: '' }}"
+                                    value="{!! esc_attr($duration_hours ?: '') !!}"
                                     class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-option-duration-hours"
                                 >
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_duration_minutes">{{ esc_html__('Duration minutes', 'daytidy') }}</label>
@@ -269,11 +269,11 @@
                                     type="number"
                                     id="daytidy_offering_options_{{ $option_id }}_duration_minutes"
                                     name="daytidy[options][{{ $option_id }}][scheduling][duration][minutes]"
-                                    title="{{ esc_attr__('Minutes', 'daytidy') }}"
-                                    placeholder="{{ esc_attr__('Minutes', 'daytidy') }}"
+                                    title="{!! esc_attr__('Minutes', 'daytidy') !!}"
+                                    placeholder="{!! esc_attr__('Minutes', 'daytidy') !!}"
                                     min="0"
                                     step="1"
-                                    value="{{ $duration_minutes ?: '' }}"
+                                    value="{!! esc_attr($duration_minutes ?: '') !!}"
                                     class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-option-duration-minutes"
                                 >
                             </div>
@@ -290,11 +290,11 @@
                                 type="number"
                                 id="daytidy_offering_options_{{ $option_id }}_buffer_before_minutes"
                                 name="daytidy[options][{{ $option_id }}][scheduling][buffer_before_minutes]"
-                                title="{{ esc_attr__('Buffer before in minutes', 'daytidy') }}"
-                                placeholder="{{ esc_attr__('Minutes', 'daytidy') }}"
+                                title="{!! esc_attr__('Buffer before in minutes', 'daytidy') !!}"
+                                placeholder="{!! esc_attr__('Minutes', 'daytidy') !!}"
                                 min="0"
                                 step="1"
-                                value="{{ $buffer_before_minutes ?: '' }}"
+                                value="{!! esc_attr($buffer_before_minutes ?: '') !!}"
                                 class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-option-buffer-before"
                             >
                             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Reserved before the selected time.', 'daytidy') }}</p>
@@ -308,11 +308,11 @@
                                 type="number"
                                 id="daytidy_offering_options_{{ $option_id }}_buffer_after_minutes"
                                 name="daytidy[options][{{ $option_id }}][scheduling][buffer_after_minutes]"
-                                title="{{ esc_attr__('Buffer after in minutes', 'daytidy') }}"
-                                placeholder="{{ esc_attr__('Minutes', 'daytidy') }}"
+                                title="{!! esc_attr__('Buffer after in minutes', 'daytidy') !!}"
+                                placeholder="{!! esc_attr__('Minutes', 'daytidy') !!}"
                                 min="0"
                                 step="1"
-                                value="{{ $buffer_after_minutes ?: '' }}"
+                                value="{!! esc_attr($buffer_after_minutes ?: '') !!}"
                                 class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-option-buffer-after"
                             >
                             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Reserved after the selected time.', 'daytidy') }}</p>
@@ -337,7 +337,7 @@
                                 autofocus
                             >
                                 @foreach ($resource_selection_modes as $mode => $label)
-                                    <option value="{{ esc_attr($mode) }}" {{ selected($resource_selection_mode, $mode, false) }}>{{ $label }}</option>
+                                    <option value="{!! esc_attr($mode) !!}" {{ selected($resource_selection_mode, $mode, false) }}>{!! esc_html($label) !!}</option>
                                 @endforeach
                             </select>
                             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Choose whether DayTidy should ignore resources, auto-assign one, or let customers choose.', 'daytidy') }}</p>
@@ -351,7 +351,7 @@
                                             type="checkbox"
                                             id="daytidy_offering_options_{{ $option_dom_id }}_eligible_resource_{{ $resource['id'] }}"
                                             name="daytidy[options][{{ $option_id }}][scheduling][eligible_resource_ids][]"
-                                            value="{{ esc_attr($resource['id']) }}"
+                                            value="{!! esc_attr($resource['id']) !!}"
                                             {{ checked(in_array((int) $resource['id'], $eligible_resource_ids, true), true, false) }}
                                         >
                                         <span class="daytidy-option-resource-label">{{ esc_html($resource['label']) }}</span>
@@ -375,7 +375,7 @@
                                 class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-option-capacity-behavior"
                             >
                                 @foreach ($option_capacity_behaviors as $behavior => $label)
-                                    <option value="{{ esc_attr($behavior) }}" {{ selected($capacity_behavior, $behavior, false) }}>{{ $label }}</option>
+                                    <option value="{!! esc_attr($behavior) !!}" {{ selected($capacity_behavior, $behavior, false) }}>{!! esc_html($label) !!}</option>
                                 @endforeach
                             </select>
                             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Use option count for ticket-like limits, resource capacity for staff/room/table limits, or require both when both limits must be respected.', 'daytidy') }}</p>
@@ -433,11 +433,11 @@
                         type="number"
                         id="daytidy_offering_options_{{ $option_id }}_sell_window_start_time"
                         name="daytidy[options][{{ $option_id }}][sell_window][start][time]"
-                        title="{{ esc_attr__('Leave blank for unlimited selling window', 'daytidy') }}"
+                        title="{!! esc_attr__('Leave blank for unlimited selling window', 'daytidy') !!}"
                         min="0"
                         step="1"
                         placeholder="10"
-                        value="{{ isset($option['sell_window'], $option['sell_window']['start']) ? \Webilia\WP\Helpers\Arr::ternary($option['sell_window']['start'], 'time', '') : '' }}"
+                        value="{!! esc_attr(isset($option['sell_window'], $option['sell_window']['start']) ? \Webilia\WP\Helpers\Arr::ternary($option['sell_window']['start'], 'time', '') : '') !!}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-flex-1"
                     >
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_sell_window_start_type">{{ esc_html__('Start sales period type', 'daytidy') }}</label>
@@ -447,9 +447,9 @@
                         title="{{ esc_attr__('Period Type', 'daytidy') }}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-flex-1"
                     >
-                        <option value="days" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'days') ? 'selected' : '' }}>{{ esc_html__('Day(s)', 'daytidy') }}</option>
-                        <option value="hours" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'hours') ? 'selected' : '' }}>{{ esc_html__('Hour(s)', 'daytidy') }}</option>
-                        <option value="minutes" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'minutes') ? 'selected' : '' }}>{{ esc_html__('Minute(s)', 'daytidy') }}</option>
+                        <option value="days" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'days') ? 'selected' : '' }}>{!! esc_html__('Day(s)', 'daytidy') !!}</option>
+                        <option value="hours" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'hours') ? 'selected' : '' }}>{!! esc_html__('Hour(s)', 'daytidy') !!}</option>
+                        <option value="minutes" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['type']) and $option['sell_window']['start']['type'] === 'minutes') ? 'selected' : '' }}>{!! esc_html__('Minute(s)', 'daytidy') !!}</option>
                     </select>
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_sell_window_start_pointer">{{ esc_html__('Start sales relative to offering', 'daytidy') }}</label>
                     <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless
@@ -458,8 +458,8 @@
                         title="{{ esc_attr__('Before or After', 'daytidy') }}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-flex-2"
                     >
-                        <option value="before_start" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['pointer']) and $option['sell_window']['start']['pointer'] === 'before_start') ? 'selected' : '' }}>{{ esc_html__('Before offering start', 'daytidy') }}</option>
-                        <option value="after_start" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['pointer']) and $option['sell_window']['start']['pointer'] === 'after_start') ? 'selected' : '' }}>{{ esc_html__('After offering start', 'daytidy') }}</option>
+                        <option value="before_start" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['pointer']) and $option['sell_window']['start']['pointer'] === 'before_start') ? 'selected' : '' }}>{!! esc_html__('Before offering start', 'daytidy') !!}</option>
+                        <option value="after_start" {{ (isset($option['sell_window'], $option['sell_window']['start'], $option['sell_window']['start']['pointer']) and $option['sell_window']['start']['pointer'] === 'after_start') ? 'selected' : '' }}>{!! esc_html__('After offering start', 'daytidy') !!}</option>
                     </select>
                 </div>
             </div>
@@ -473,11 +473,11 @@
                         type="number"
                         id="daytidy_offering_options_{{ $option_id }}_sell_window_end_time"
                         name="daytidy[options][{{ $option_id }}][sell_window][end][time]"
-                        title="{{ esc_attr__('Leave blank for unlimited selling window', 'daytidy') }}"
+                        title="{!! esc_attr__('Leave blank for unlimited selling window', 'daytidy') !!}"
                         min="0"
                         step="1"
                         placeholder="2"
-                        value="{{ isset($option['sell_window'], $option['sell_window']['end']) ? \Webilia\WP\Helpers\Arr::ternary($option['sell_window']['end'], 'time', '') : '' }}"
+                        value="{!! esc_attr(isset($option['sell_window'], $option['sell_window']['end']) ? \Webilia\WP\Helpers\Arr::ternary($option['sell_window']['end'], 'time', '') : '') !!}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-flex-1"
                     >
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_sell_window_end_type">{{ esc_html__('Stop sales period type', 'daytidy') }}</label>
@@ -487,9 +487,9 @@
                         title="{{ esc_attr__('Period Type', 'daytidy') }}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-flex-1"
                     >
-                        <option value="days" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'days') ? 'selected' : '' }}>{{ esc_html__('Day(s)', 'daytidy') }}</option>
-                        <option value="hours" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'hours') ? 'selected' : '' }}>{{ esc_html__('Hour(s)', 'daytidy') }}</option>
-                        <option value="minutes" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'minutes') ? 'selected' : '' }}>{{ esc_html__('Minute(s)', 'daytidy') }}</option>
+                        <option value="days" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'days') ? 'selected' : '' }}>{!! esc_html__('Day(s)', 'daytidy') !!}</option>
+                        <option value="hours" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'hours') ? 'selected' : '' }}>{!! esc_html__('Hour(s)', 'daytidy') !!}</option>
+                        <option value="minutes" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['type']) and $option['sell_window']['end']['type'] === 'minutes') ? 'selected' : '' }}>{!! esc_html__('Minute(s)', 'daytidy') !!}</option>
                     </select>
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy_offering_options_{{ $option_id }}_sell_window_end_pointer">{{ esc_html__('Stop sales relative to offering', 'daytidy') }}</label>
                     <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless
@@ -498,8 +498,8 @@
                         title="{{ esc_attr__('Before or After', 'daytidy') }}"
                         class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-flex-2"
                     >
-                        <option value="before_start" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['pointer']) and $option['sell_window']['end']['pointer'] === 'before_start') ? 'selected' : '' }}>{{ esc_html__('Before offering start', 'daytidy') }}</option>
-                        <option value="after_start" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['pointer']) and $option['sell_window']['end']['pointer'] === 'after_start') ? 'selected' : '' }}>{{ esc_html__('After offering start', 'daytidy') }}</option>
+                        <option value="before_start" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['pointer']) and $option['sell_window']['end']['pointer'] === 'before_start') ? 'selected' : '' }}>{!! esc_html__('Before offering start', 'daytidy') !!}</option>
+                        <option value="after_start" {{ (isset($option['sell_window'], $option['sell_window']['end'], $option['sell_window']['end']['pointer']) and $option['sell_window']['end']['pointer'] === 'after_start') ? 'selected' : '' }}>{!! esc_html__('After offering start', 'daytidy') !!}</option>
                     </select>
                 </div>
             </div>

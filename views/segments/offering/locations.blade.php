@@ -21,20 +21,20 @@
             @if (!\DayTidy\SingleOffering\Context::current() && ($image_id = $location->imageId()))
                 {!! $location->image($image_id, 'thumbnail') !!}
             @endif
-            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{{ $location->name() }}</h4>
-            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{{ $location->description() }}</p>
+            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{!! esc_html($location->name()) !!}</h4>
+            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{!! esc_html($location->description()) !!}</p>
             <ul class="daytidy-ul">
                 @if ($address = $location->address())
                 <li class="daytidy-seg-list-item daytidy-location-address">
-                    <span class="daytidy-seg-list-item-label daytidy-location-label">{{ esc_html__('Address', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-location-value">{{ $address }}</span>
+                    <span class="daytidy-seg-list-item-label daytidy-location-label">{!! esc_html__('Address', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-location-value">{!! esc_html($address) !!}</span>
                 </li>
                 @endif
                 @if ($url = $location->url())
                 <li class="daytidy-seg-list-item daytidy-location-url">
-                    <span class="daytidy-seg-list-item-label daytidy-location-label">{{ esc_html__('Website', 'daytidy') }}: </span>
+                    <span class="daytidy-seg-list-item-label daytidy-location-label">{!! esc_html__('Website', 'daytidy') !!}: </span>
                     <span class="daytidy-seg-list-item-value daytidy-location-value">
-                        <a class="daytidy-single-offering-detail-link" href="{{ esc_url_raw($url) }}" target="_blank">{{ $url }}</a>
+                        <a class="daytidy-single-offering-detail-link" href="{!! esc_url($url) !!}" target="_blank">{!! esc_html($url) !!}</a>
                     </span>
                 </li>
                 @endif

@@ -6,7 +6,7 @@
         <input type="search"
            id="daytidy-notification-placeholder-search"
            class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat daytidy-notification-placeholder-search"
-           placeholder="{{ esc_attr__('Search placeholders', 'daytidy') }}">
+           placeholder="{!! esc_attr__('Search placeholders', 'daytidy') !!}">
     </div>
 
     <div class="daytidy-notification-placeholders daytidy-scrollable-content daytidy-scrollable-content-vertical {{ \DayTidy\Html::get_daytidy_class(['scrollable-content', 'scrollable-content-vertical'], 'admin') }}">

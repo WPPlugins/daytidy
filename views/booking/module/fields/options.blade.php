@@ -36,12 +36,12 @@
             <div class="daytidy-field-control daytidy-booking-option-quantity">
                 <input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}"
                     title="{{ $option->title() }}"
-                    aria-label="{{ esc_attr($option->title()) }}"
+                    aria-label="{!! esc_attr($option->title()) !!}"
                     type="number"
                     min="{{ $option_min_allowed }}"
                     max="{{ $option_max_allowed }}"
                     step="1"
-                    value="{{ $selected_quantity }}"
+                    value="{!! esc_attr($selected_quantity) !!}"
                     name="daytidy[options][{{ $option->id() }}]"
                 >
             </div>

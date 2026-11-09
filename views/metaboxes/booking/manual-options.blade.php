@@ -18,11 +18,11 @@
                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-manual-option-{{ esc_attr($option->id()) }}">{{ esc_html($option->title()) }}</label>
                 <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input"
                     type="number"
-                    id="daytidy-manual-option-{{ esc_attr($option->id()) }}"
-                    name="daytidy_manual[options][{{ esc_attr($option->id()) }}]"
+                    id="daytidy-manual-option-{!! esc_attr($option->id()) !!}"
+                    name="daytidy_manual[options][{!! esc_attr($option->id()) !!}]"
                     min="0"
                     step="1"
-                    value="{{ esc_attr($quantity) }}"
+                    value="{!! esc_attr($quantity) !!}"
                 >
             </div>
         @endforeach

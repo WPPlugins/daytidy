@@ -131,10 +131,10 @@
                     <div class="daytidy-customer-portal-message" data-daytidy-customer-portal-message aria-live="polite"></div>
                     <button type="button" class="wui-button wui-button--neutral daytidy-customer-portal-sidebar-button" data-daytidy-customer-portal-send-code data-nonce="{{ esc_attr($nonce_send) }}">{{ esc_html__('Send verification code', 'daytidy') }}</button>
                     <form class="daytidy-form-stack daytidy-customer-portal-code-form" data-daytidy-customer-portal-code-form>
-                        <input type="hidden" name="_wpnonce" value="{{ esc_attr($nonce_verify) }}">
+                        <input type="hidden" name="_wpnonce" value="{!! esc_attr($nonce_verify) !!}">
                         <div class="daytidy-field-row">
                             <div class="daytidy-field-label"><label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="daytidy-customer-portal-code">{{ esc_html__('Verification code', 'daytidy') }}</label></div>
-                            <div class="daytidy-field-control"><input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" type="text" id="daytidy-customer-portal-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ esc_attr__('Enter the code from your email', 'daytidy') }}"></div>
+                            <div class="daytidy-field-control"><input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" type="text" id="daytidy-customer-portal-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="{!! esc_attr__('Enter the code from your email', 'daytidy') !!}"></div>
                         </div>
                         <button type="submit" class="wui-button daytidy-customer-portal-sidebar-button">{{ esc_html__('Verify code', 'daytidy') }}</button>
                     </form>

@@ -28,7 +28,7 @@
                 id="daytidy_cancellation_reason"
                 rows="3"
                 {{ $show_cancellation_reason ? '' : 'disabled' }}
-            >{{ esc_textarea((string) $booking->meta_get(\DayTidy\Booking\Cancellation::META_REASON, '')) }}</textarea>
+            >{!! esc_textarea((string) $booking->meta_get(\DayTidy\Booking\Cancellation::META_REASON, '')) !!}</textarea>
         </div>
         <div class="daytidy-booking-status-field">
             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy_payment_status">{{ esc_html__('Payment Status', 'daytidy') }}</label>
@@ -62,7 +62,7 @@
                             id="daytidy_refund_amount"
                             min="0"
                             step="0.01"
-                            value="{{ esc_attr($refund_amount) }}"
+                            value="{!! esc_attr($refund_amount) !!}"
                         >
                     </div>
                     <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed', 'admin') }} daytidy-text-content-muted">

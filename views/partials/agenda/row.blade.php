@@ -13,9 +13,9 @@
                        type="text"
                        name="daytidy[agenda][{{ $day_id }}][rows][{{ $row_id }}][title]"
                        id="daytidy-agenda-{{ $day_id }}-rows-{{ $row_id }}-title"
-                       title="{{ esc_attr__('Title', 'daytidy') }}"
-                       placeholder="{{ esc_attr__('Title', 'daytidy') }}"
-                       value="{{ \Webilia\WP\Helpers\Arr::ternary($row, 'title', '') }}"
+                       title="{!! esc_attr__('Title', 'daytidy') !!}"
+                       placeholder="{!! esc_attr__('Title', 'daytidy') !!}"
+                       value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($row, 'title', '')) !!}"
                 >
             </div>
             <div class="daytidy-col-4">
@@ -32,9 +32,9 @@
                 type="text"
                 name="daytidy[agenda][{{ $day_id }}][rows][{{ $row_id }}][start]"
                 id="daytidy-agenda-{{ $day_id }}-rows-{{ $row_id }}-start"
-                title="{{ esc_attr__('Start Hour', 'daytidy') }}"
-                placeholder="{{ esc_attr__('08:00, 8am', 'daytidy') }}"
-                value="{{ \Webilia\WP\Helpers\Arr::ternary($row, 'start', '') }}"
+                title="{!! esc_attr__('Start Hour', 'daytidy') !!}"
+                placeholder="{!! esc_attr__('08:00, 8am', 'daytidy') !!}"
+                value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($row, 'start', '')) !!}"
             >
         </div>
         <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -43,9 +43,9 @@
                 type="text"
                 name="daytidy[agenda][{{ $day_id }}][rows][{{ $row_id }}][end]"
                 id="daytidy-agenda-{{ $day_id }}-rows-{{ $row_id }}-end"
-                title="{{ esc_attr__('End Hour', 'daytidy') }}"
-                placeholder="{{ esc_attr__('08:30, 8:30am', 'daytidy') }}"
-                value="{{ \Webilia\WP\Helpers\Arr::ternary($row, 'end', '') }}"
+                title="{!! esc_attr__('End Hour', 'daytidy') !!}"
+                placeholder="{!! esc_attr__('08:30, 8:30am', 'daytidy') !!}"
+                value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($row, 'end', '')) !!}"
             >
         </div>
     </div>
@@ -56,9 +56,9 @@
                 type="text"
                 name="daytidy[agenda][{{ $day_id }}][rows][{{ $row_id }}][description]"
                 id="daytidy-agenda-{{ $day_id }}-rows-{{ $row_id }}-description"
-                title="{{ esc_attr__('Description', 'daytidy') }}"
-                placeholder="{{ esc_attr__('Enter your description here...', 'daytidy') }}"
-            >{{ \Webilia\WP\Helpers\Arr::ternary($row, 'description', '') }}</textarea>
+                title="{!! esc_attr__('Description', 'daytidy') !!}"
+                placeholder="{!! esc_attr__('Enter your description here...', 'daytidy') !!}"
+            >{!! esc_textarea(\Webilia\WP\Helpers\Arr::ternary($row, 'description', '')) !!}</textarea>
         </div>
     </div>
 </div>

@@ -21,14 +21,14 @@
             @if (!\DayTidy\SingleOffering\Context::current() && ($image_id = $sponsor->imageId()))
                 {!! $sponsor->image($image_id, 'thumbnail') !!}
             @endif
-            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{{ $sponsor->name() }}</h4>
-            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{{ $sponsor->description() }}</p>
+            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{!! esc_html($sponsor->name()) !!}</h4>
+            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{!! esc_html($sponsor->description()) !!}</p>
             <ul class="daytidy-ul">
                 @if ($url = $sponsor->url())
                 <li class="daytidy-seg-list-item daytidy-sponsor-url">
-                    <span class="daytidy-seg-list-item-label daytidy-sponsor-label">{{ esc_html__('Website', 'daytidy') }}: </span>
+                    <span class="daytidy-seg-list-item-label daytidy-sponsor-label">{!! esc_html__('Website', 'daytidy') !!}: </span>
                     <span class="daytidy-seg-list-item-value daytidy-sponsor-value">
-                        <a class="daytidy-single-offering-detail-link" href="{{ esc_url_raw($url) }}" target="_blank">{{ $url }}</a>
+                        <a class="daytidy-single-offering-detail-link" href="{!! esc_url($url) !!}" target="_blank">{!! esc_html($url) !!}</a>
                     </span>
                 </li>
                 @endif

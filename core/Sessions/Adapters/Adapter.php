@@ -225,7 +225,7 @@ abstract class Adapter implements SessionsAdapter
 
         $sessions = $this->ongoingOrUpcoming($now, $this->availabilityFetchCount($count));
 
-        return array_slice($this->availableSessions($sessions), 0, $count);
+        return $this->availableSessions($sessions, $count);
     }
 
     public function availableUniqueDates(int $count = 20): array
@@ -315,17 +315,25 @@ abstract class Adapter implements SessionsAdapter
      * @param Session[] $sessions
      * @return Session[]
      */
-    private function availableSessions(array $sessions): array
+    private function availableSessions(array $sessions, ?int $limit = null): array
     {
-        if (!($this->offering instanceof Offering)) return $sessions;
+        if (!($this->offering instanceof Offering)) return $limit === null ? $sessions : array_slice($sessions, 0, $limit);
+        if ($limit !== null && $limit <= 0) return [];
 
         $offering = $this->offering;
-        $engine = new AvailabilityEngine();
+        $engine = AvailabilityEngine::snapshot();
+        $engine->primeSessions($offering, $sessions);
 
-        return array_values(array_filter($sessions, function(Session $session) use ($engine, $offering): bool
+        $available = [];
+        foreach ($sessions as $session)
         {
-            return $engine->sessionHasAvailableOption($offering, $session);
-        }));
+            if (!$engine->sessionHasAvailableOption($offering, $session)) continue;
+
+            $available[] = $session;
+            if ($limit !== null && count($available) >= $limit) break;
+        }
+
+        return $available;
     }
 
     /**

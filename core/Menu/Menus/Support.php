@@ -15,7 +15,7 @@ class Support extends Base
             'parent' => 'daytidy',
             'type' => Base::SUB,
             'capability' => Capabilities::ACCESS_ADMIN,
-            'slug' => 'https://webilia.com',
+            'slug' => 'https://daytidy.com/support/',
             'callback' => [],
             'position' => 31,
         ]);

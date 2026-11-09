@@ -18,14 +18,14 @@
                     @endphp
                     <form method="get" action="{!! esc_url($dashboard->url) !!}" class="daytidy-fe-dashboard-resource-picker">
                         @foreach (array_filter($page_query, 'is_scalar') as $name => $value)
-                            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                            <input type="hidden" name="{{ $name }}" value="{!! esc_attr($value) !!}">
                         @endforeach
                         <input type="hidden" name="mode" value="resources">
                         <label class="daytidy-fe-fields-label" for="daytidy-dashboard-resource-offering">{{ esc_html__('Offering', 'daytidy') }}</label>
                         <div class="daytidy-cluster">
                             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless class="wui-select daytidy-select daytidy-fe-fields" id="daytidy-dashboard-resource-offering" name="offering_id">
                                 @foreach ($offerings as $id => $title)
-                                    <option value="{{ esc_attr($id) }}" {{ selected((int) $offering_id, (int) $id, false) }}>{{ $title }}</option>
+                                    <option value="{!! esc_attr($id) !!}" {{ selected((int) $offering_id, (int) $id, false) }}>{!! esc_html($title) !!}</option>
                                 @endforeach
                             </select>
                             <button type="submit" class="wui-button wui-button--secondary">{{ esc_html__('Load', 'daytidy') }}</button>
@@ -33,7 +33,7 @@
                     </form>
                     <form method="post" action="{{ esc_url(admin_url('admin-post.php')) }}" class="daytidy-fe-dashboard-resources-form" id="daytidy-dashboard-resources-form">
                         <input type="hidden" name="action" value="daytidy_dashboard_resources_save">
-                        <input type="hidden" name="offering_id" value="{{ esc_attr($offering_id) }}">
+                        <input type="hidden" name="offering_id" value="{!! esc_attr($offering_id) !!}">
                         {!! wp_nonce_field(\DayTidyPro\Modules\Resources\Groups\Handlers\DashboardResources::ACTION, '_wpnonce', true, false) !!}
                         {!! $resource_editor !!}
                         @if ($resource_editor)

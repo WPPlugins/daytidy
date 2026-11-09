@@ -55,15 +55,18 @@ $daytidy-admin-link-theme: false !default;
 
 @mixin daytidy-text-link-theme {
   @if $daytidy-admin-link-theme {
-    color: var(--daytidy-content-link-color);
-
-    &:visited {
+    // Preserve WordPress's destructive-action colors in native row actions.
+    &:not(:where(.submitdelete, .delete a, .trash a)) {
       color: var(--daytidy-content-link-color);
-    }
 
-    &:hover,
-    &:focus {
-      color: var(--daytidy-primary-hover-color);
+      &:visited {
+        color: var(--daytidy-content-link-color);
+      }
+
+      &:hover,
+      &:focus {
+        color: var(--daytidy-primary-hover-color);
+      }
     }
   }
 }

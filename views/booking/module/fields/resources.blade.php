@@ -17,7 +17,7 @@
         @endphp
 
         @if ($mode !== \DayTidy\Data\ResourceSelectionModes::CUSTOMER && $selected)
-            <input type="hidden" name="daytidy[resources][{{ $option_id }}]" value="{{ esc_attr($selected) }}">
+            <input type="hidden" name="daytidy[resources][{{ $option_id }}]" value="{!! esc_attr($selected) !!}">
         @endif
     @endforeach
 
@@ -43,9 +43,9 @@
                             name="daytidy[resources][{{ $option_id }}]"
                             required
                         >
-                            <option value="">{{ esc_html__('Select a resource', 'daytidy') }}</option>
+                            <option value="">{!! esc_html__('Select a resource', 'daytidy') !!}</option>
                             @foreach ($choices as $resource_id => $label)
-                                <option value="{{ esc_attr($resource_id) }}" {{ selected($selected, (int) $resource_id, false) }}>{{ esc_html($label) }}</option>
+                                <option value="{!! esc_attr($resource_id) !!}" {{ selected($selected, (int) $resource_id, false) }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         </select>
                     </div>

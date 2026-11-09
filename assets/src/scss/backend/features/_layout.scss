@@ -22,6 +22,9 @@
 }
 
 .daytidy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--daytidy-space-8);
   max-width: none;
 
   // Keep the established admin-screen typography inside DayTidy's own scope
@@ -74,10 +77,6 @@ body.post-type-daytidy-offering.edit-php {
 }
 
 .daytidy-admin-notice-area {
-  + .daytidy-admin-notice-area {
-    padding-block-start: var(--daytidy-space-4);
-  }
-
   .notice,
   .wui-notice {
     margin: 0;

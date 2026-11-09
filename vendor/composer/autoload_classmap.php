@@ -512,6 +512,7 @@ return array(
     'DayTidy\\Sessions\\Adapters\\Custom' => $baseDir . '/core/Sessions/Adapters/Custom.php',
     'DayTidy\\Sessions\\Adapters\\Recurring' => $baseDir . '/core/Sessions/Adapters/Recurring.php',
     'DayTidy\\Sessions\\Session' => $baseDir . '/core/Sessions/Session.php',
+    'DayTidy\\Sessions\\SessionLabel' => $baseDir . '/core/Sessions/SessionLabel.php',
     'DayTidy\\Shortcode' => $baseDir . '/core/Shortcode.php',
     'DayTidy\\SingleOffering\\Config' => $baseDir . '/core/SingleOffering/Config.php',
     'DayTidy\\SingleOffering\\Context' => $baseDir . '/core/SingleOffering/Context.php',

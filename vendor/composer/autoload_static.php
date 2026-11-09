@@ -688,6 +688,7 @@ class ComposerStaticInit29fae37707caf21fd165625734a835e5
         'DayTidy\\Sessions\\Adapters\\Custom' => __DIR__ . '/../..' . '/core/Sessions/Adapters/Custom.php',
         'DayTidy\\Sessions\\Adapters\\Recurring' => __DIR__ . '/../..' . '/core/Sessions/Adapters/Recurring.php',
         'DayTidy\\Sessions\\Session' => __DIR__ . '/../..' . '/core/Sessions/Session.php',
+        'DayTidy\\Sessions\\SessionLabel' => __DIR__ . '/../..' . '/core/Sessions/SessionLabel.php',
         'DayTidy\\Shortcode' => __DIR__ . '/../..' . '/core/Shortcode.php',
         'DayTidy\\SingleOffering\\Config' => __DIR__ . '/../..' . '/core/SingleOffering/Config.php',
         'DayTidy\\SingleOffering\\Context' => __DIR__ . '/../..' . '/core/SingleOffering/Context.php',

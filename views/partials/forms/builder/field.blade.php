@@ -21,8 +21,8 @@
             </span>
         </div>
         <div class="daytidy-col-3 daytidy-text-end daytidy-need-hover daytidy-form-builder-field-actions">
-            <input type="hidden" name="{{ $name }}[{{ $field_id }}][type]" value="{{ $field['type'] ?? ':t:' }}">
-            <input type="hidden" name="{{ $name }}[{{ $field_id }}][system]" value="{{ $field['system'] ?? '' }}">
+            <input type="hidden" name="{{ $name }}[{{ $field_id }}][type]" value="{!! esc_attr($field['type'] ?? ':t:') !!}">
+            <input type="hidden" name="{{ $name }}[{{ $field_id }}][system]" value="{!! esc_attr($field['system'] ?? '') !!}">
             <button type="button" data-id="{{ $field_id }}" class="wui-button--icon wui-button--tertiary wui-button daytidy-pool-gear daytidy-form-builder-toggle-options" aria-label="{{ esc_attr__('Toggle field options', 'daytidy') }}" aria-controls="{{ $id }}-fields-{{ $field_id }}-options" aria-expanded="false"><span class="{{ \DayTidy\Html::get_daytidy_class('accordion-indicator') }}" aria-hidden="true"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--down-arrow-s"></span></span></span></button>
             <button type="button" data-id="{{ $field_id }}" class="wui-button--icon wui-button--tertiary wui-button daytidy-pool-trash daytidy-form-builder-field-trash" aria-label="{{ esc_attr__('Remove field', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--delete" aria-hidden="true"></span></span></button>
         </div>
@@ -32,7 +32,7 @@
             <div class="daytidy-row daytidy-form-builder-setting-row">
                 <div class="daytidy-col-12 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <label for="{{ $id }}-fields-{{ $field_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Name', 'daytidy') }}</label>
-                    <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" id="{{ $id }}-fields-{{ $field_id }}-label" type="text" name="{{ $name }}[{{ $field_id }}][label]" value="{{ $field['label'] ?? '' }}">
+                    <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" id="{{ $id }}-fields-{{ $field_id }}-label" type="text" name="{{ $name }}[{{ $field_id }}][label]" value="{!! esc_attr($field['label'] ?? '') !!}">
                 </div>
             </div>
             <div class="daytidy-row daytidy-form-builder-setting-row daytidy-f-ex-all daytidy-f-in-agreement">
@@ -69,7 +69,7 @@
             <div class="daytidy-row daytidy-form-builder-setting-row">
                 <div class="daytidy-col-12 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <label for="{{ $id }}-fields-{{ $field_id }}-hint" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Hint', 'daytidy') }}</label>
-                    <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea" id="{{ $id }}-fields-{{ $field_id }}-hint" type="text" name="{{ $name }}[{{ $field_id }}][hint]">{{ esc_textarea($field['hint'] ?? '') }}</textarea>
+                    <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea" id="{{ $id }}-fields-{{ $field_id }}-hint" type="text" name="{{ $name }}[{{ $field_id }}][hint]">{!! esc_textarea($field['hint'] ?? '') !!}</textarea>
                     <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }} {{ esc_attr($description_class ?? '') }}">{{ esc_html__('This field can serve as a guide to instruct users on how to complete it.', 'daytidy') }}</p>
                 </div>
             </div>
@@ -79,11 +79,11 @@
                         <label for="{{ $id }}-fields-{{ $field_id }}-condition-field" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Conditional Display', 'daytidy') }}</label>
                         <div class="daytidy-form-builder-condition-controls">
                             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="{{ $id }}-fields-{{ $field_id }}-condition-field" name="{{ $name }}[{{ $field_id }}][condition][field]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-form-builder-condition-field" data-empty-label="{{ esc_attr__('Always display', 'daytidy') }}">
-                                <option value="">{{ esc_html__('Always display', 'daytidy') }}</option>
+                                <option value="">{!! esc_html__('Always display', 'daytidy') !!}</option>
                             </select>
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="{{ $id }}-fields-{{ $field_id }}-condition-value">{{ esc_html__('Conditional value', 'daytidy') }}</label>
                             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="{{ $id }}-fields-{{ $field_id }}-condition-value" name="{{ $name }}[{{ $field_id }}][condition][value]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select daytidy-form-builder-condition-value daytidy-is-hidden" data-empty-label="{{ esc_attr__('Select value', 'daytidy') }}">
-                                <option value="">{{ esc_html__('Select value', 'daytidy') }}</option>
+                                <option value="">{!! esc_html__('Select value', 'daytidy') !!}</option>
                             </select>
                         </div>
                         {!! \Webilia\UI\Notice::render([

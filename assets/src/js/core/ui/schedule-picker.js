@@ -184,7 +184,8 @@ const renderSlots = ($root, date) =>
     const heading = $root.attr('data-daytidy-schedule-picker-compact-time-labels') === '1'
         ? days[date].time_heading || days[date].label
         : days[date].label
-    $slots.append(jQuery('<h4>', {'class': window.daytidy.fe_classes.title}).text(heading || date))
+    const titleClass = $root.attr('data-daytidy-schedule-picker-title-class') || window.daytidy.fe_classes.title
+    $slots.append(jQuery('<h4>', {'class': `daytidy-schedule-picker-slots-title ${titleClass}`}).text(heading || date))
     const $list = jQuery('<div>', {'class': 'daytidy-cluster'})
     sessions.forEach((session) =>
     {

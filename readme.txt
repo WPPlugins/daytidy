@@ -4,7 +4,7 @@ Tags: booking, appointment booking, event booking, reservations, scheduling
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.4.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Only WooCommerce Cart requires WooCommerce. Pro authorization does not configure
 * [Documentation](https://docs.webilia.com/daytidy/)
 * [Getting started](https://docs.webilia.com/daytidy/getting-started/installation-and-activation/)
 * [DayTidy Pro](https://daytidy.com/daytidy-pro/)
-* [Support](https://webilia.com/support/)
+* [Support](https://daytidy.com/support/)
 
 == Installation ==
 
@@ -159,6 +159,15 @@ To rebuild the browser assets, use Node.js 22 and npm. From the plugin directory
 PHP runtime dependencies and their licenses are bundled in vendor/ and identified by composer.json. WordPress users do not need to run Composer or npm to use DayTidy.
 
 == Changelog ==
+
+= 1.0.1 =
+* Improvement: Faster offering pages, service calendars, and booking steps for offerings with many recurring sessions or multiple services.
+* Improvement: Cleaner dashboard presentation and consistent spacing between admin notices and page content.
+* Fix: Display ampersands and other special characters correctly in form fields and offering details.
+* Fix: Align calendar weekday headings with their dates and keep time-slot headings consistently bold.
+* Fix: Use each service's configured duration in time-slot labels, selected-session summaries, and checkout summaries, including selections across calendar months.
+* Fix: Preserve WordPress's red styling for delete actions and keep deactivation dialog close icons visible.
+* Fix: Direct documentation and support links to the correct DayTidy pages.
 
 = 1.0.0 =
 * Publish offerings with one-time and recurring schedules.

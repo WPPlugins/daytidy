@@ -11,9 +11,9 @@
         @endif
 
         <form method="get" class="daytidy-resources-list-form daytidy-resources-list-panel">
-            <input type="hidden" name="page" value="{{ esc_attr(\DayTidy\Menu\Menus\Resources::PAGE) }}">
+            <input type="hidden" name="page" value="{!! esc_attr(\DayTidy\Menu\Menus\Resources::PAGE) !!}">
             @if ($status !== 'all')
-                <input type="hidden" name="resource_status" value="{{ esc_attr($status) }}">
+                <input type="hidden" name="resource_status" value="{!! esc_attr($status) !!}">
             @endif
             <div class="daytidy-list-table-status-search">
                 @php($table->views())

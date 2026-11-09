@@ -15,7 +15,7 @@ class Documentation extends Base
             'parent' => 'daytidy',
             'type' => Base::SUB,
             'capability' => Capabilities::ACCESS_ADMIN,
-            'slug' => 'https://webilia.com',
+            'slug' => 'https://docs.webilia.com/daytidy/',
             'callback' => [],
             'position' => 30,
         ]);

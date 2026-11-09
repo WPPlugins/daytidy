@@ -7,7 +7,7 @@
     data-create-action="daytidy-manual-booking-create"
     data-nonce="{{ esc_attr($nonce) }}"
 >
-    <input type="hidden" name="daytidy_manual[id]" value="{{ esc_attr($draft_id) }}">
+    <input type="hidden" name="daytidy_manual[id]" value="{!! esc_attr($draft_id) !!}">
 
     <div class="daytidy-form-stack">
         <div class="daytidy-field-row">

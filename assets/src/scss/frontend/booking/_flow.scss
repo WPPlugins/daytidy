@@ -250,10 +250,6 @@
 
   .daytidy-schedule-picker-slots {
     order: 3;
-
-    h4 {
-      @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-20), var(--daytidy-font-weight-medium));
-    }
   }
 
   .daytidy-schedule-picker-inputs {

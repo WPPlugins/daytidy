@@ -39,9 +39,9 @@
 
         <form action="{!! esc_url(admin_url('admin-post.php')) !!}" method="post" id="post" class="daytidy-resource-edit-form">
         <input type="hidden" name="action" value="daytidy_resource_save">
-        <input type="hidden" name="id" value="{{ esc_attr($resource_id) }}">
+        <input type="hidden" name="id" value="{!! esc_attr($resource_id) !!}">
         @if (!$show_scopes)
-            <input type="hidden" name="daytidy_resource[scope]" value="{{ esc_attr(\DayTidy\Data\ResourceScopes::GLOBAL) }}">
+            <input type="hidden" name="daytidy_resource[scope]" value="{!! esc_attr(\DayTidy\Data\ResourceScopes::GLOBAL) !!}">
         @endif
         {!! wp_nonce_field(\DayTidy\Menu\Menus\Resources::NONCE_ACTION, '_wpnonce', true, false) !!}
 
@@ -51,7 +51,7 @@
                     <div id="titlediv">
                         <div id="titlewrap" class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="title">{{ esc_html__('Resource name', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="text" id="title" name="daytidy_resource[name]" value="{{ esc_attr($resource_name) }}" placeholder="{{ esc_attr__('Add resource name', 'daytidy') }}" required>
+                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="text" id="title" name="daytidy_resource[name]" value="{!! esc_attr($resource_name) !!}" placeholder="{!! esc_attr__('Add resource name', 'daytidy') !!}" required>
                         </div>
                     </div>
                 </div>
@@ -112,20 +112,20 @@
                                         <label for="daytidy-resource-type" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Type', 'daytidy') }}</label>
                                         <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="daytidy-resource-type" name="daytidy_resource[type]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select widefat">
                                             @foreach ($types as $type => $label)
-                                                <option value="{{ esc_attr($type) }}" {{ selected($resource_type, $type, false) }}>{{ $label }}</option>
+                                                <option value="{!! esc_attr($type) !!}" {{ selected($resource_type, $type, false) }}>{!! esc_html($label) !!}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="daytidy-col-4 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <label for="daytidy-resource-capacity" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Capacity', 'daytidy') }}</label>
-                                        <input type="number" id="daytidy-resource-capacity" name="daytidy_resource[capacity]" value="{{ esc_attr($resource_capacity) }}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat">
+                                        <input type="number" id="daytidy-resource-capacity" name="daytidy_resource[capacity]" value="{!! esc_attr($resource_capacity) !!}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat">
                                     </div>
                                     <div class="daytidy-col-4 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <label for="daytidy-resource-timezone" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Timezone', 'daytidy') }}</label>
                                         <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="daytidy-resource-timezone" name="daytidy_resource[timezone]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select widefat">
-                                            <option value="">{{ sprintf(esc_html__('Site default (%s)', 'daytidy'), esc_html($site_timezone)) }}</option>
+                                            <option value="">{!! esc_html(sprintf(__('Site default (%s)', 'daytidy'), $site_timezone)) !!}</option>
                                             @foreach ($timezones as $timezone)
-                                                <option value="{{ esc_attr($timezone) }}" {{ selected($resource_timezone, $timezone, false) }}>{{ $timezone }}</option>
+                                                <option value="{!! esc_attr($timezone) !!}" {{ selected($resource_timezone, $timezone, false) }}>{!! esc_html($timezone) !!}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -134,7 +134,7 @@
                                             <label for="daytidy-resource-scope" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Scope', 'daytidy') }}</label>
                                             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="daytidy-resource-scope" name="daytidy_resource[scope]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select widefat" aria-describedby="daytidy-resource-scope-help">
                                                 @foreach ($scopes as $scope => $label)
-                                                    <option value="{{ esc_attr($scope) }}" {{ selected($resource_scope, $scope, false) }}>{{ $label }}</option>
+                                                    <option value="{!! esc_attr($scope) !!}" {{ selected($resource_scope, $scope, false) }}>{!! esc_html($label) !!}</option>
                                                 @endforeach
                                             </select>
                                             <p id="daytidy-resource-scope-help" class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Choose Global when this resource can be used by multiple offerings. Choose Offering when it belongs to one offering only.', 'daytidy') }}</p>
@@ -142,9 +142,9 @@
                                         <div class="daytidy-col-4 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                             <label for="daytidy-resource-offering-id" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Offering', 'daytidy') }}</label>
                                             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="daytidy-resource-offering-id" name="daytidy_resource[offering_id]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select widefat" aria-describedby="daytidy-resource-offering-help">
-                                                <option value="">{{ esc_html__('Any offering', 'daytidy') }}</option>
+                                                <option value="">{!! esc_html__('Any offering', 'daytidy') !!}</option>
                                                 @foreach ($offerings as $offering_id => $offering_title)
-                                                    <option value="{{ esc_attr($offering_id) }}" {{ selected((int) $resource_offering_id, (int) $offering_id, false) }}>{{ $offering_title }}</option>
+                                                    <option value="{!! esc_attr($offering_id) !!}" {{ selected((int) $resource_offering_id, (int) $offering_id, false) }}>{!! esc_html($offering_title) !!}</option>
                                                 @endforeach
                                             </select>
                                             <p id="daytidy-resource-offering-help" class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Select the offering that owns this resource.', 'daytidy') }}</p>
@@ -165,7 +165,7 @@
                                     @endif
                                     <div class="daytidy-col-12 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <label for="daytidy-resource-description" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Description', 'daytidy') }}</label>
-                                        <textarea id="daytidy-resource-description" name="daytidy_resource[description]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea widefat" rows="1" placeholder="{{ esc_attr__('Resource description', 'daytidy') }}">{{ esc_textarea($resource_description) }}</textarea>
+                                        <textarea id="daytidy-resource-description" name="daytidy_resource[description]" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea widefat" rows="1" placeholder="{!! esc_attr__('Resource description', 'daytidy') !!}">{!! esc_textarea($resource_description) !!}</textarea>
                                         <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }} daytidy-resource-section-help">{{ esc_html__('Set the basic details for this resource. Capacity is how many bookings it can handle at the same time.', 'daytidy') }}</p>
                                     </div>
                                     <div class="daytidy-col-6 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
@@ -237,31 +237,31 @@
                                         <tr>
                                             <td>
                                                 <strong class="{{ \DayTidy\Html::get_daytidy_class('title--sm') }} daytidy-leading-snug daytidy-resource-fixed-day">{{ $weekdays[$row['weekday']] ?? $row['weekday'] }}</strong>
-                                                <input type="hidden" name="daytidy_resource_availability[{{ $index }}][weekday]" value="{{ esc_attr($row['weekday']) }}">
+                                                <input type="hidden" name="daytidy_resource_availability[{{ $index }}][weekday]" value="{!! esc_attr($row['weekday']) !!}">
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-availability-{{ $index }}-start">{{ esc_html__('Start', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-availability-{{ $index }}-start" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="time" name="daytidy_resource_availability[{{ $index }}][starts_at]" value="{{ esc_attr($row['starts_at']) }}">
+                                                    <input id="daytidy-resource-availability-{{ $index }}-start" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="time" name="daytidy_resource_availability[{{ $index }}][starts_at]" value="{!! esc_attr($row['starts_at']) !!}">
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-availability-{{ $index }}-end">{{ esc_html__('End', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-availability-{{ $index }}-end" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="time" name="daytidy_resource_availability[{{ $index }}][ends_at]" value="{{ esc_attr($row['ends_at']) }}">
+                                                    <input id="daytidy-resource-availability-{{ $index }}-end" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="time" name="daytidy_resource_availability[{{ $index }}][ends_at]" value="{!! esc_attr($row['ends_at']) !!}">
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-availability-{{ $index }}-capacity">{{ esc_html__('Capacity', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-availability-{{ $index }}-capacity" type="number" name="daytidy_resource_availability[{{ $index }}][capacity]" value="{{ esc_attr($row['capacity'] ?? '') }}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input">
+                                                    <input id="daytidy-resource-availability-{{ $index }}-capacity" type="number" name="daytidy_resource_availability[{{ $index }}][capacity]" value="{!! esc_attr($row['capacity'] ?? '') !!}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input">
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <input type="hidden" name="daytidy_resource_availability[{{ $index }}][active]" value="0">
                                                                                                         <label class="{{ \DayTidy\Html::get_daytidy_class('switch') }}">
-                                                                                                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} daytidy-checkbox" name="daytidy_resource_availability[{{ $index }}][active]" value="1" {{ checked((bool) ($row['active'] ?? true), true, false) }} aria-label="{{ esc_attr__('Availability row active', 'daytidy') }}">
+                                                                                                            <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} daytidy-checkbox" name="daytidy_resource_availability[{{ $index }}][active]" value="1" {{ checked((bool) ($row['active'] ?? true), true, false) }} aria-label="{!! esc_attr__('Availability row active', 'daytidy') !!}">
                                                                                                             <span class="{{ \DayTidy\Html::get_daytidy_class('slider') }}" aria-hidden="true"></span>
                                                                                                         </label>
                                                 </div>
@@ -305,13 +305,13 @@
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-exception-{{ $index }}-start">{{ esc_html__('Starts', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-exception-{{ $index }}-start" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="datetime-local" name="daytidy_resource_exceptions[{{ $index }}][starts_at]" value="{{ esc_attr($row['starts_at']) }}">
+                                                    <input id="daytidy-resource-exception-{{ $index }}-start" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="datetime-local" name="daytidy_resource_exceptions[{{ $index }}][starts_at]" value="{!! esc_attr($row['starts_at']) !!}">
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-exception-{{ $index }}-end">{{ esc_html__('Ends', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-exception-{{ $index }}-end" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="datetime-local" name="daytidy_resource_exceptions[{{ $index }}][ends_at]" value="{{ esc_attr($row['ends_at']) }}">
+                                                    <input id="daytidy-resource-exception-{{ $index }}-end" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="datetime-local" name="daytidy_resource_exceptions[{{ $index }}][ends_at]" value="{!! esc_attr($row['ends_at']) !!}">
                                                 </div>
                                             </td>
                                             <td>
@@ -319,7 +319,7 @@
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-exception-{{ $index }}-type">{{ esc_html__('Type', 'daytidy') }}</label>
                                                     <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless id="daytidy-resource-exception-{{ $index }}-type" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" name="daytidy_resource_exceptions[{{ $index }}][type]">
                                                                                                             @foreach ($exception_types as $type => $label)
-                                                                                                                <option value="{{ esc_attr($type) }}" {{ selected($row['type'], $type, false) }}>{{ $label }}</option>
+                                                                                                                <option value="{!! esc_attr($type) !!}" {{ selected($row['type'], $type, false) }}>{!! esc_html($label) !!}</option>
                                                                                                             @endforeach
                                                                                                         </select>
                                                 </div>
@@ -327,13 +327,13 @@
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-exception-{{ $index }}-reason">{{ esc_html__('Reason', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-exception-{{ $index }}-reason" type="text" name="daytidy_resource_exceptions[{{ $index }}][reason]" value="{{ esc_attr($row['reason'] ?? '') }}" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat">
+                                                    <input id="daytidy-resource-exception-{{ $index }}-reason" type="text" name="daytidy_resource_exceptions[{{ $index }}][reason]" value="{!! esc_attr($row['reason'] ?? '') !!}" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat">
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-resource-exception-{{ $index }}-capacity">{{ esc_html__('Capacity', 'daytidy') }}</label>
-                                                    <input id="daytidy-resource-exception-{{ $index }}-capacity" type="number" name="daytidy_resource_exceptions[{{ $index }}][capacity]" value="{{ esc_attr($row['capacity'] ?? '') }}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input">
+                                                    <input id="daytidy-resource-exception-{{ $index }}-capacity" type="number" name="daytidy_resource_exceptions[{{ $index }}][capacity]" value="{!! esc_attr($row['capacity'] ?? '') !!}" min="1" step="1" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input">
                                                 </div>
                                             </td>
                                             <td>

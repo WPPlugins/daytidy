@@ -12,9 +12,9 @@
                 type="text"
                 id="daytidy-agenda-{{ $day_id }}-title"
                 name="daytidy[agenda][{{ $day_id }}][title]"
-                title="{{ esc_attr__('Day Title', 'daytidy') }}"
-                placeholder="{{ esc_attr__('Day Title', 'daytidy') }}"
-                value="{{ \Webilia\WP\Helpers\Arr::ternary($day, 'title', '') }}"
+                title="{!! esc_attr__('Day Title', 'daytidy') !!}"
+                placeholder="{!! esc_attr__('Day Title', 'daytidy') !!}"
+                value="{!! esc_attr(\Webilia\WP\Helpers\Arr::ternary($day, 'title', '')) !!}"
             >
         </div>
         <div class="daytidy-col-2 daytidy-text-end daytidy-agenda-day-actions">

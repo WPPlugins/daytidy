@@ -120,15 +120,15 @@
             <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('Customer', 'daytidy') }}</h3>
             <div class="daytidy-row daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                 <div class="daytidy-field-label"><label for="daytidy-manual-first-name" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('First Name', 'daytidy') }} {!! \DayTidy\Form::requiredStar() !!}</label></div>
-                <div class="daytidy-field-control"><input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-first-name" name="daytidy_manual[contact][first_name]" value="{{ esc_attr($contact['first_name']) }}" required></div>
+                <div class="daytidy-field-control"><input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-first-name" name="daytidy_manual[contact][first_name]" value="{!! esc_attr($contact['first_name']) !!}" required></div>
             </div>
             <div class="daytidy-row daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                 <div class="daytidy-field-label"><label for="daytidy-manual-last-name" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Last Name', 'daytidy') }} {!! \DayTidy\Form::requiredStar() !!}</label></div>
-                <div class="daytidy-field-control"><input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-last-name" name="daytidy_manual[contact][last_name]" value="{{ esc_attr($contact['last_name']) }}" required></div>
+                <div class="daytidy-field-control"><input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-last-name" name="daytidy_manual[contact][last_name]" value="{!! esc_attr($contact['last_name']) !!}" required></div>
             </div>
             <div class="daytidy-row daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                 <div class="daytidy-field-label"><label for="daytidy-manual-email" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Email', 'daytidy') }} {!! \DayTidy\Form::requiredStar() !!}</label></div>
-                <div class="daytidy-field-control"><input type="email" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-email" name="daytidy_manual[contact][email]" value="{{ esc_attr($contact['email']) }}" required></div>
+                <div class="daytidy-field-control"><input type="email" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat" id="daytidy-manual-email" name="daytidy_manual[contact][email]" value="{!! esc_attr($contact['email']) !!}" required></div>
             </div>
 
             @if (count($booking_fields))
@@ -151,7 +151,7 @@
                     @if ($option)
                         <div class="wui-card wui-stack daytidy-manual-booking-participant">
                             <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--sm', 'admin') }}">{{ sprintf(esc_html__('Attendee #%s - %s', 'daytidy'), $loop->iteration, $option->title()) }}</h4>
-                            <input type="hidden" name="daytidy_manual[participants][{{ $participant_id }}][option_id]" value="{{ esc_attr($participant['option_id']) }}">
+                            <input type="hidden" name="daytidy_manual[participants][{{ $participant_id }}][option_id]" value="{!! esc_attr($participant['option_id']) !!}">
                             {!! (new \DayTidy\Forms\Builder())->build([
                                 'name' => 'daytidy_manual[participants][' . $participant_id . ']',
                                 'id' => 'daytidy-manual-participant-' . $participant_id,
@@ -170,7 +170,7 @@
             <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('Payment and Status', 'daytidy') }}</h3>
 
             @if ($is_free_booking)
-                <input type="hidden" name="daytidy_manual[gateway]" value="{{ esc_attr(\DayTidy\Data\Gateways::FREE) }}">
+                <input type="hidden" name="daytidy_manual[gateway]" value="{!! esc_attr(\DayTidy\Data\Gateways::FREE) !!}">
                 <div class="daytidy-row daytidy-field-row">
                     <div class="daytidy-field-label">{{ esc_html__('Gateway', 'daytidy') }}</div>
                     <div class="daytidy-field-control">
@@ -237,7 +237,7 @@
                 </label>
                 <div class="{{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                     <label for="daytidy-manual-override-reason" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Override Reason', 'daytidy') }}</label>
-                    <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-textarea daytidy-textarea widefat" id="daytidy-manual-override-reason" name="daytidy_manual[override_reason]" rows="3">{{ esc_textarea($manual['override_reason'] ?? '') }}</textarea>
+                    <textarea class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-textarea daytidy-textarea widefat" id="daytidy-manual-override-reason" name="daytidy_manual[override_reason]" rows="3">{!! esc_textarea($manual['override_reason'] ?? '') !!}</textarea>
                 </div>
             </section>
         @endif

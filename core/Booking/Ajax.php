@@ -60,7 +60,7 @@ class Ajax extends AjaxHandler implements AjaxHandlerInterface
 
             if ($requested_step !== 'payment')
             {
-                return AjaxResult::success('', ['output' => $generator->getSteps()->start()]);
+                return AjaxResult::success('', ['output' => $generator->getSteps()->step($step)]);
             }
 
             $payment_result = apply_filters(
@@ -92,7 +92,7 @@ class Ajax extends AjaxHandler implements AjaxHandlerInterface
         }
 
         // Response
-        return AjaxResult::success('', ['output' => $generator->getSteps()->start()]);
+        return AjaxResult::success('', ['output' => $generator->getSteps()->step($step)]);
     }
 
     /**

@@ -7,7 +7,7 @@
     data-save-action="{{ esc_attr($save_action) }}"
     data-nonce="{{ esc_attr($nonce) }}"
 >
-    <input type="hidden" name="daytidy_reschedule[booking_id]" value="{{ esc_attr($booking_id) }}">
+    <input type="hidden" name="daytidy_reschedule[booking_id]" value="{!! esc_attr($booking_id) !!}">
 
     <div class="daytidy-booking-reschedule-message" data-daytidy-booking-reschedule-message role="status" aria-live="polite"></div>
 

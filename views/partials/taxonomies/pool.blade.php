@@ -129,8 +129,8 @@
                                     {{ get_term($term['id'])->name }}
                                 </div>
                                 <div class="daytidy-col-3 daytidy-text-end daytidy-need-hover">
-                                    <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][{{ $term['id'] }}][id]" value="{{ $term['id'] }}">
-                                    <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][{{ $term['id'] }}][primary]" value="{{ $term['primary'] }}">
+                                    <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][{{ $term['id'] }}][id]" value="{!! esc_attr($term['id']) !!}">
+                                    <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][{{ $term['id'] }}][primary]" value="{!! esc_attr($term['primary']) !!}">
                                     <button type="button" data-id="{{ $term['id'] }}" class="wui-button--icon wui-button--tertiary wui-button daytidy-pool-primary daytidy-taxonomy-pool-primary" title="{{ esc_attr__('Make it primary', 'daytidy') }}" aria-label="{{ esc_attr__('Make it primary', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--checkmark-circle" aria-hidden="true"></span></span></button>
                                     <button type="button" data-id="{{ $term['id'] }}" class="wui-button--tertiary wui-button wui-button--icon daytidy-pool-trash daytidy-taxonomy-pool-trash" title="{{ esc_attr__('Remove', 'daytidy') }}" aria-label="{{ esc_attr__('Remove', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--delete" aria-hidden="true"></span></span></button>
                                 </div>

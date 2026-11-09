@@ -2,8 +2,8 @@
 
 <div class="daytidy-booking-field-hidden">
     <input type="hidden" name="action" value="daytidy-booking">
-    <input type="hidden" name="daytidy[step]" value="{{ $step }}">
-    <input type="hidden" name="daytidy[json]" value="{{ $booking }}">
+    <input type="hidden" name="daytidy[step]" value="{!! esc_attr($step) !!}">
+    <input type="hidden" name="daytidy[json]" value="{!! esc_attr($booking) !!}">
     {!! wp_nonce_field('daytidy-booking') !!}
 
     <div class="daytidy-booking-next-prev-buttons daytidy-actions-bar {{ \DayTidy\Html::get_daytidy_class('actions-bar', 'fe') }}">

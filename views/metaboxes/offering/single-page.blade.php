@@ -20,7 +20,7 @@
         <div class="daytidy-col-9 daytidy-col-field daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-single-page-mode" name="daytidy[single_page_mode]" data-daytidy-single-offering-mode>
                 @foreach ($mode_options as $key => $label)
-                    <option value="{{ esc_attr($key) }}" {{ selected($mode, $key, false) }}>{{ esc_html($label) }}</option>
+                    <option value="{!! esc_attr($key) !!}" {{ selected($mode, $key, false) }}>{!! esc_html($label) !!}</option>
                 @endforeach
             </select>
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Choose whether this offering uses the DayTidy-generated page, a custom page, or no public single page.', 'daytidy') }}</p>
@@ -34,7 +34,7 @@
         <div class="daytidy-col-9 daytidy-col-field daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-single-page-style" name="daytidy[single_page_style]" data-daytidy-single-offering-style data-default-style="{{ esc_attr($global_style) }}">
                 @foreach ($style_options as $key => $label)
-                    <option value="{{ esc_attr($key) }}" {{ selected($style, $key, false) }}>{{ esc_html($label) }}</option>
+                    <option value="{!! esc_attr($key) !!}" {{ selected($style, $key, false) }}>{!! esc_html($label) !!}</option>
                 @endforeach
             </select>
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Generated DayTidy pages use this style. Custom and disabled pages ignore it.', 'daytidy') }}</p>
@@ -47,9 +47,9 @@
         </div>
         <div class="daytidy-col-9 daytidy-col-field daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
             <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select" id="daytidy-single-page-sticky-sidebar" name="daytidy[single_page_sticky_sidebar]">
-                <option value="" {{ selected($sticky_sidebar, '', false) }}>{{ esc_html__('Inherit Global', 'daytidy') }}</option>
-                <option value="1" {{ selected($sticky_sidebar, '1', false) }}>{{ esc_html__('Sticky', 'daytidy') }}</option>
-                <option value="0" {{ selected($sticky_sidebar, '0', false) }}>{{ esc_html__('Not Sticky', 'daytidy') }}</option>
+                <option value="" {{ selected($sticky_sidebar, '', false) }}>{!! esc_html__('Inherit Global', 'daytidy') !!}</option>
+                <option value="1" {{ selected($sticky_sidebar, '1', false) }}>{!! esc_html__('Sticky', 'daytidy') !!}</option>
+                <option value="0" {{ selected($sticky_sidebar, '0', false) }}>{!! esc_html__('Not Sticky', 'daytidy') !!}</option>
             </select>
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Controls the booking sidebar when this offering uses Style 2.', 'daytidy') }}</p>
         </div>
@@ -66,7 +66,7 @@
                 data-daytidy-single-offering-target-type
             >
                 @foreach ($target_options as $key => $label)
-                    <option value="{{ esc_attr($key) }}" {{ selected($target['type'] ?? '', $key, false) }}>{{ esc_html($label) }}</option>
+                    <option value="{!! esc_attr($key) !!}" {{ selected($target['type'] ?? '', $key, false) }}>{!! esc_html($label) !!}</option>
                 @endforeach
             </select>
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Used when this offering points to a custom page, or when disabled pages should redirect instead of returning 404. Choose No redirect target when missing targets should return 404/noindex.', 'daytidy') }}</p>
@@ -99,7 +99,7 @@
                 type="url"
                 id="daytidy-single-page-target-url"
                 name="daytidy[single_page_target][url]"
-                value="{{ esc_attr($target['url'] ?? '') }}"
+                value="{!! esc_attr($target['url'] ?? '') !!}"
                 placeholder="https://example.com/book-now/"
             >
         </div>

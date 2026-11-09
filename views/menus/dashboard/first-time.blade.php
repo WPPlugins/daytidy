@@ -5,7 +5,6 @@ defined('ABSPATH') || exit;
 ?>
 
 <div class="daytidy-dashboard-intro">
-    <span class="daytidy-dashboard-eyebrow">{{ esc_html__('Welcome to DayTidy', 'daytidy') }}</span>
     <h1 class="{{ \DayTidy\Html::get_daytidy_class('title--xl') }}">{{ esc_html__('Dashboard', 'daytidy') }}</h1>
     <p class="{{ \DayTidy\Html::get_daytidy_class('description--md') }}">{{ esc_html__('A clear starting point for managing your bookings.', 'daytidy') }}</p>
 </div>
@@ -61,5 +60,5 @@ defined('ABSPATH') || exit;
         <strong class="{{ \DayTidy\Html::get_daytidy_class('title--sm') }} daytidy-font-bold">{{ esc_html__('Help is close by', 'daytidy') }}</strong>
         <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-tight') }}">{{ esc_html__('Explore documentation and get support when you need it.', 'daytidy') }}</p>
     </div>
-    <a class="wui-button wui-button--secondary daytidy-button daytidy-button--secondary" href="{{ esc_url(admin_url('admin.php?page=' . \DayTidy\Menu\Menus\HelpSupport::PAGE)) }}">{{ esc_html__('Read Documentation', 'daytidy') }}</a>
+    <a class="wui-button wui-button--secondary daytidy-button daytidy-button--secondary" href="{{ esc_url('https://docs.webilia.com/daytidy/') }}" target="_blank" rel="noopener noreferrer">{{ esc_html__('Read Documentation', 'daytidy') }}</a>
 </aside>

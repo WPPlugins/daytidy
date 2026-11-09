@@ -90,9 +90,9 @@
                         <div class="daytidy-field-control">
                             <input
                                 type="hidden"
-                                name="daytidy_reschedule[resource_overrides][{{ esc_attr($option_id) }}]"
-                                value="{{ !empty($resource_overrides[$option_id]) ? '1' : '0' }}"
-                                data-daytidy-booking-reschedule-resource-override="{{ esc_attr($option_id) }}"
+                                name="daytidy_reschedule[resource_overrides][{!! esc_attr($option_id) !!}]"
+                                value="{!! esc_attr(!empty($resource_overrides[$option_id]) ? '1' : '0') !!}"
+                                data-daytidy-booking-reschedule-resource-override="{!! esc_attr($option_id) !!}"
                             >
                             {!! \DayTidy\Forms\Fields\Dropdown::html([
                                 'name' => 'daytidy_reschedule[resources][' . $option_id . ']',
@@ -125,7 +125,7 @@
                         id="daytidy-reschedule-reason"
                         name="daytidy_reschedule[reason]"
                         rows="3"
-                    >{{ esc_textarea((string) ($data['reason'] ?? '')) }}</textarea>
+                    >{!! esc_textarea((string) ($data['reason'] ?? '')) !!}</textarea>
                 </div>
             </div>
             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice">

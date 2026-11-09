@@ -9,7 +9,7 @@
                 <label for="daytidy-notification-trigger" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Trigger', 'daytidy') }}</label>
                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[trigger]" id="daytidy-notification-trigger">
                     @foreach (\DayTidy\Modules\Notifications\Registry::triggerOptions() as $key => $label)
-                        <option value="{{ esc_attr($key) }}" {{ selected($trigger, $key, false) }}>{{ esc_html($label) }}</option>
+                        <option value="{!! esc_attr($key) !!}" {{ selected($trigger, $key, false) }}>{!! esc_html($label) !!}</option>
                     @endforeach
                 </select>
             </div>
@@ -17,7 +17,7 @@
                 <label for="daytidy-notification-type" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Type', 'daytidy') }}</label>
                 <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[type]" id="daytidy-notification-type">
                     @foreach (\DayTidy\Modules\Notifications\Registry::types() as $key => $details)
-                        <option value="{{ esc_attr($key) }}" {{ selected($type, $key, false) }}>{{ esc_html($details['label']) }}</option>
+                        <option value="{!! esc_attr($key) !!}" {{ selected($type, $key, false) }}>{!! esc_html($details['label']) !!}</option>
                     @endforeach
                 </select>
             </div>
@@ -41,12 +41,12 @@
                                name="daytidy[reminder_schedule][value]"
                                min="1"
                                step="1"
-                               value="{{ esc_attr((string) $reminder_schedule['value']) }}">
+                               value="{!! esc_attr((string) $reminder_schedule['value']) !!}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-notification-reminder-unit">{{ esc_html__('Reminder unit', 'daytidy') }}</label>
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-notification-reminder-unit" name="daytidy[reminder_schedule][unit]">
-                            <option value="minutes" {{ selected($reminder_schedule['unit'], 'minutes', false) }}>{{ esc_html__('Minutes before first session', 'daytidy') }}</option>
-                            <option value="hours" {{ selected($reminder_schedule['unit'], 'hours', false) }}>{{ esc_html__('Hours before first session', 'daytidy') }}</option>
-                            <option value="days" {{ selected($reminder_schedule['unit'], 'days', false) }}>{{ esc_html__('Days before first session', 'daytidy') }}</option>
+                            <option value="minutes" {{ selected($reminder_schedule['unit'], 'minutes', false) }}>{!! esc_html__('Minutes before first session', 'daytidy') !!}</option>
+                            <option value="hours" {{ selected($reminder_schedule['unit'], 'hours', false) }}>{!! esc_html__('Hours before first session', 'daytidy') !!}</option>
+                            <option value="days" {{ selected($reminder_schedule['unit'], 'days', false) }}>{!! esc_html__('Days before first session', 'daytidy') !!}</option>
                         </select>
                     </div>
                 </div>
@@ -92,8 +92,8 @@
                                 <span class="{{ \DayTidy\Html::get_daytidy_class('switch', 'admin') }}">
                                     <input type="checkbox"
                                            class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox"
-                                           id="daytidy-notification-active-{{ esc_attr(sanitize_key($context)) }}"
-                                           name="daytidy[templates][{{ esc_attr($context) }}][active]"
+                                           id="daytidy-notification-active-{!! esc_attr(sanitize_key($context)) !!}"
+                                           name="daytidy[templates][{!! esc_attr($context) !!}][active]"
                                            value="1"
                                            {{ !empty($template['active']) ? 'checked' : '' }}>
                                     <span class="{{ \DayTidy\Html::get_daytidy_class('slider', 'admin') }}" aria-hidden="true"></span>
@@ -120,10 +120,10 @@
                                 {{ esc_html__('Subject', 'daytidy') }}
                             </label>
                             <input type="text"
-                                   id="daytidy-notification-{{ esc_attr($context) }}-subject"
-                                   name="daytidy[templates][{{ esc_attr($context) }}][subject]"
+                                   id="daytidy-notification-{!! esc_attr($context) !!}-subject"
+                                   name="daytidy[templates][{!! esc_attr($context) !!}][subject]"
                                    class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input widefat"
-                                   value="{{ esc_attr($template['subject']) }}">
+                                   value="{!! esc_attr($template['subject']) !!}">
                         </div>
 
                         <div class="daytidy-notification-field {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
@@ -145,8 +145,8 @@
                                     <label for="daytidy-notification-{{ esc_attr($context) }}-{{ esc_attr($collection) }}" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">
                                         {{ esc_html($label) }}
                                     </label>
-                                    <textarea id="daytidy-notification-{{ esc_attr($context) }}-{{ esc_attr($collection) }}"
-                                              name="daytidy[templates][{{ esc_attr($context) }}][collections][{{ esc_attr($collection) }}]"
+                                    <textarea id="daytidy-notification-{!! esc_attr($context) !!}-{!! esc_attr($collection) !!}"
+                                              name="daytidy[templates][{!! esc_attr($context) !!}][collections][{!! esc_attr($collection) !!}]"
                                               class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-textarea daytidy-textarea widefat"
                                               rows="1">{!! esc_textarea($metabox->collectionTemplateValue($template, $collection)) !!}</textarea>
                                 </div>
@@ -167,9 +167,9 @@
 
                         <div class="daytidy-notification-field {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-notification-checkbox">
-                                <input type="hidden" name="daytidy[templates][{{ esc_attr($context) }}][attach_ical]" value="0">
+                                <input type="hidden" name="daytidy[templates][{!! esc_attr($context) !!}][attach_ical]" value="0">
                                 <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox"
-                                       name="daytidy[templates][{{ esc_attr($context) }}][attach_ical]"
+                                       name="daytidy[templates][{!! esc_attr($context) !!}][attach_ical]"
                                        value="1"
                                        {{ !empty($template['attach_ical']) ? 'checked' : '' }}>
                                 <span class="daytidy-notification-ical-label">{{ esc_html__('Attach iCal', 'daytidy') }}</span>
@@ -190,14 +190,14 @@
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-notification-test-booking">{{ esc_html__('Booking', 'daytidy') }}</label>
                                 <select id="daytidy-notification-test-booking" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select daytidy-notification-test-booking">
                                     @foreach ($bookings as $booking_id => $booking_title)
-                                        <option value="{{ esc_attr($booking_id) }}">{{ esc_html($booking_title) }}</option>
+                                        <option value="{!! esc_attr($booking_id) !!}">{!! esc_html($booking_title) !!}</option>
                                     @endforeach
                                 </select>
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-notification-test-email">{{ esc_html__('Test email address', 'daytidy') }}</label>
                                 <input type="email"
                                        id="daytidy-notification-test-email"
                                        class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input daytidy-notification-test-email"
-                                       placeholder="{{ esc_attr__('name@example.com', 'daytidy') }}">
+                                       placeholder="{!! esc_attr__('name@example.com', 'daytidy') !!}">
                                 <button type="button" class="wui-button daytidy-button daytidy-notification-test-button">
                                     {{ esc_html__('Send Test', 'daytidy') }}
                                 </button>

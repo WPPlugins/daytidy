@@ -10,7 +10,7 @@
                 <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}"
                     type="checkbox"
                     name="daytidy[sessions][]"
-                    value="{{ $session_datetime }}"
+                    value="{!! esc_attr($session_datetime) !!}"
                     {{ $request && isset($request->sessions) && in_array($session->startDateTime(\Webilia\WP\Formats\DateTime::tech(), new DateTimeZone('UTC')), $request->sessions) ? 'checked' : '' }}
                 >
                 <span class="daytidy-booking-session-date">{{ $session->periodDateTime() }}</span>

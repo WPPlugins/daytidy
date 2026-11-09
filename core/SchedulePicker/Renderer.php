@@ -5,6 +5,8 @@ use DayTidy\Config;
 use DayTidy\Entities\Offering;
 use DayTidy\Html;
 use DayTidy\Plugin\Profile;
+use DayTidy\Sessions\SessionLabel;
+use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -17,6 +19,13 @@ use Webilia\WP\Traits\View;
 class Renderer
 {
     use View;
+
+    private ?Availability $availability;
+
+    public function __construct(?Availability $availability = null)
+    {
+        $this->availability = $availability;
+    }
 
     /**
      * @param mixed[] $options
@@ -40,7 +49,7 @@ class Renderer
 
         $available_only = !array_key_exists('available_only', $options) || (bool) $options['available_only'];
         $session_options = isset($options['session_options']) && is_array($options['session_options']) ? $options['session_options'] : [];
-        $availability = new Availability($offering, $session_options, $available_only);
+        $availability = $this->availability ?? new Availability($offering, $session_options, $available_only);
         $month = $this->month($requested_month, $timezone);
         if ($requested_month === '' && $selected_date_value === '')
         {
@@ -53,27 +62,34 @@ class Renderer
             new DateTime($month_end->format('Y-m-d H:i:s'), $timezone)
         );
         $selected = $this->matchDateTimeSelection($selected, $sessions, $options, $timezone);
-        $days = $this->days($sessions, $timezone, $selected);
-        $selected_summary = [];
-        foreach ($selected as $value)
+        $duration = 0;
+        if (count($session_options) === 1)
         {
-            try
-            {
-                $selected_start = (new DateTimeImmutable($value, new DateTimeZone('UTC')))->setTimezone($timezone);
-                $selected_summary[$value] = wp_date('j F Y · g:i a', $selected_start->getTimestamp(), $timezone);
-            }
-            catch (Exception $e)
-            {
-                $selected_summary[$value] = $value;
-            }
+            $option = $offering->getOptions()->get((int) array_key_first($session_options));
+            if ($option) $duration = $option->durationMinutes();
         }
-
+        $days = $this->days($sessions, $timezone, $selected, $duration);
+        $selected_summary = [];
         foreach ($days as $day)
         {
             foreach ($day['sessions'] as $session)
             {
                 if (!$session['selected']) continue;
                 $selected_summary[$session['value']] = $day['label'] . ' · ' . $session['time_label'];
+            }
+        }
+
+        foreach ($selected as $value)
+        {
+            if (isset($selected_summary[$value])) continue;
+
+            try
+            {
+                $selected_summary[$value] = SessionLabel::render($value, $offering, $duration);
+            }
+            catch (Exception $e)
+            {
+                $selected_summary[$value] = $value;
             }
         }
 
@@ -86,7 +102,7 @@ class Renderer
             'month' => $month,
             'month_label' => wp_date('F Y', $month->getTimestamp(), $timezone),
             'weeks' => $this->weeks($month, $days, $selected_date, (string) ($options['unavailable_dates'] ?? 'disabled')),
-            'weekdays' => $this->weekdays(),
+            'weekdays' => $this->weekdays($month),
             'days' => $days,
             'selected_summary' => $selected_summary,
             'selected_date' => $selected_date,
@@ -102,6 +118,7 @@ class Renderer
             'session_options' => $session_options,
             'compact_time_labels' => !empty($options['compact_time_labels']),
             'icon_class' => Html::get_daytidy_class('icon', $options['icon_context'] ?? null),
+            'title_class' => Html::get_daytidy_class('title', $options['title_context'] ?? null),
             'next_month' => $month_end->format('Y-m'),
             'previous_enabled' => $month->format('Y-m') !== (new DateTimeImmutable('first day of this month', $timezone))->format('Y-m'),
             'next_enabled' => $availability->hasSessionsAfter(new DateTime($month_end->format('Y-m-d H:i:s'), $timezone)),
@@ -189,13 +206,22 @@ class Renderer
      * @param string[] $selected
      * @return array<string, mixed[]>
      */
-    private function days(array $sessions, DateTimeZone $timezone, array $selected): array
+    private function days(array $sessions, DateTimeZone $timezone, array $selected, int $duration = 0): array
     {
         $days = [];
         $UTC = new DateTimeZone('UTC');
 
         foreach ($sessions as $session)
         {
+            if ($duration > 0)
+            {
+                // Use elapsed service time without buffers, preserving the source session.
+                $start = (clone $session->getStart())->setTimezone($UTC);
+                $session = (clone $session)
+                    ->setStart($start)
+                    ->setEnd((clone $start)->add(new DateInterval('PT' . $duration . 'M')));
+            }
+
             $date = $session->startDate(DateFormat::tech(), $timezone);
             $value = $session->startDateTime(DateTimeFormat::tech(), $UTC);
             if (!isset($days[$date]))
@@ -214,7 +240,7 @@ class Renderer
             $days[$date]['count']++;
             $days[$date]['sessions'][] = [
                 'value' => $value,
-                'label' => $session->periodDateTime(),
+                'label' => $session->periodDateTime($timezone),
                 'time_label' => $session->startTime(null, $timezone) . '–' . $session->endTime(null, $timezone),
                 'date' => $date,
                 'time' => $session->startTime(TimeFormat::tech(), $timezone),
@@ -231,10 +257,7 @@ class Renderer
      */
     private function weeks(DateTimeImmutable $month, array $days, string $selected_date, string $unavailable_dates): array
     {
-        $start_of_week = (int) get_option('start_of_week', 0);
-        $first_weekday = (int) $month->format('w');
-        $offset = ($first_weekday - $start_of_week + 7) % 7;
-        $start = $month->modify('-' . $offset . ' days');
+        $start = $this->calendarStart($month);
         $weeks = [];
 
         for ($week = 0; $week < 6; $week++)
@@ -264,15 +287,23 @@ class Renderer
         return $weeks;
     }
 
-    /** @return string[] */
-    private function weekdays(): array
+    private function calendarStart(DateTimeImmutable $month): DateTimeImmutable
     {
         $start_of_week = (int) get_option('start_of_week', 0);
+        $offset = ((int) $month->format('w') - $start_of_week + 7) % 7;
+
+        return $month->modify('-' . $offset . ' days');
+    }
+
+    /** @return string[] */
+    private function weekdays(DateTimeImmutable $month): array
+    {
         $days = [];
-        $date = new DateTimeImmutable('sunday this week');
+        $start = $this->calendarStart($month);
         for ($offset = 0; $offset < 7; $offset++)
         {
-            $days[] = wp_date('D', $date->modify('+' . (($start_of_week + $offset) % 7) . ' days')->getTimestamp());
+            $date = $start->modify('+' . $offset . ' days');
+            $days[] = wp_date('D', $date->getTimestamp(), $date->getTimezone());
         }
 
         return $days;

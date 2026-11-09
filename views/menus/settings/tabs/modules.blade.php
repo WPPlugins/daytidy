@@ -25,7 +25,7 @@
             </div>
             <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }} screen-reader-text" for="daytidy-module-search">{{ esc_html__('Search modules', 'daytidy') }}</label>
-                <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" autofocus type="search" title="{{ esc_attr__('Search modules', 'daytidy') }}" id="daytidy-module-search" placeholder="{{ esc_attr__('Search modules by name', 'daytidy') }}">
+                <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" autofocus type="search" title="{!! esc_attr__('Search modules', 'daytidy') !!}" id="daytidy-module-search" placeholder="{!! esc_attr__('Search modules by name', 'daytidy') !!}">
             </div>
         </div>
 

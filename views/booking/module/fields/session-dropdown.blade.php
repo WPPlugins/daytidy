@@ -10,10 +10,10 @@
             @php($availability_text[] = sprintf(esc_html__('%1$s: %2$d left', 'daytidy'), $item['title'], absint($item['remaining'])))
         @endforeach
         <option
-            value="{{ $session_datetime }}"
+            value="{!! esc_attr($session_datetime) !!}"
             {{ $request && isset($request->sessions) && in_array($session->startDateTime(\Webilia\WP\Formats\DateTime::tech(), new DateTimeZone('UTC')), $request->sessions) ? 'selected' : '' }}
         >
-            {{ $session->periodDateTime() }}@if (count($availability_text)) - {{ implode(' | ', $availability_text) }}@endif
+            {!! esc_html($session->periodDateTime()) !!}@if (count($availability_text)) - {!! esc_html(implode(' | ', $availability_text)) !!}@endif
         </option>
         @endforeach
     </select>

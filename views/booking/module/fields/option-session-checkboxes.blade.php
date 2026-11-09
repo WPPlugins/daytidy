@@ -10,7 +10,7 @@
             <li>
                 <fieldset class="daytidy-booking-option-session-group daytidy-form-stack">
                     <legend class="daytidy-heading-4 {{ \DayTidy\Html::get_daytidy_class('heading-4', 'fe') }}">{{ $option->title() }}</legend>
-                    <input type="hidden" name="daytidy[option_sessions][{{ esc_attr($option->id()) }}][]" value="">
+                    <input type="hidden" name="daytidy[option_sessions][{!! esc_attr($option->id()) !!}][]" value="">
                     <ul class="daytidy-ul daytidy-list daytidy-booking-session-list {{ \DayTidy\Html::get_daytidy_class('list', 'fe') }}">
                     @forelse ($sessions as $session)
                         @php($session_datetime = $session->startDateTime(\Webilia\WP\Formats\DateTime::tech(), $UTC))
@@ -19,8 +19,8 @@
                         <label class="wui-choice daytidy-booking-session-label">
                             <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}"
                                 type="checkbox"
-                                name="daytidy[option_sessions][{{ esc_attr($option->id()) }}][]"
-                                value="{{ $session_datetime }}"
+                                name="daytidy[option_sessions][{!! esc_attr($option->id()) !!}][]"
+                                value="{!! esc_attr($session_datetime) !!}"
                                 {{ in_array($session_datetime, $selected_sessions, true) ? 'checked' : '' }}
                             >
                             <span class="daytidy-booking-session-date">{{ $session->periodDateTime() }}</span>

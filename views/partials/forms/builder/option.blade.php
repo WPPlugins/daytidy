@@ -5,7 +5,7 @@
         <div class="daytidy-col-6">
             <div class="daytidy-row">
                 <div class="daytidy-col-12">
-                    <input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-form-builder-option-value" name="{{ $name }}[{{ $field_id }}][options][{{ $option_id }}]" value="{{ $option ?? '' }}" title="{{ esc_attr__('Option Value', 'daytidy') }}">
+                    <input type="text" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-form-builder-option-value" name="{{ $name }}[{{ $field_id }}][options][{{ $option_id }}]" value="{!! esc_attr($option ?? '') !!}" title="{!! esc_attr__('Option Value', 'daytidy') !!}">
                 </div>
             </div>
         </div>

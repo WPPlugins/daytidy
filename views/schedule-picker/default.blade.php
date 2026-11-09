@@ -10,6 +10,7 @@
     data-daytidy-schedule-picker-multiple="{{ $multiple ? '1' : '0' }}"
     data-daytidy-schedule-picker-compact-time-labels="{{ $compact_time_labels ? '1' : '0' }}"
     data-daytidy-icon-class="{{ esc_attr($icon_class) }}"
+    data-daytidy-schedule-picker-title-class="{!! esc_attr($title_class) !!}"
     data-daytidy-schedule-picker-input-name="{{ esc_attr($input_name) }}"
     data-daytidy-schedule-picker-date-name="{{ esc_attr($date_name) }}"
     data-daytidy-schedule-picker-time-name="{{ esc_attr($time_name) }}"
@@ -73,7 +74,7 @@
 
     <div class="daytidy-schedule-picker-slots" data-daytidy-schedule-picker-slots aria-live="polite">
         @if ($selected_date && isset($days[$selected_date]))
-            <h4 class="daytidy-schedule-picker-slots-title">{{ esc_html($compact_time_labels ? $days[$selected_date]['time_heading'] : $days[$selected_date]['label']) }}</h4>
+            <h4 class="daytidy-schedule-picker-slots-title {!! esc_attr($title_class) !!}">{{ esc_html($compact_time_labels ? $days[$selected_date]['time_heading'] : $days[$selected_date]['label']) }}</h4>
             <div class="daytidy-cluster">
                 @foreach ($days[$selected_date]['sessions'] as $session)
                     <button
@@ -100,19 +101,19 @@
                     @if ($session['selected']) @php($selected_slot = $session) @break(2) @endif
                 @endforeach
             @endforeach
-            <input type="hidden" name="{{ esc_attr($date_name) }}" value="{{ esc_attr($selected_slot['date'] ?? '') }}">
-            <input type="hidden" name="{{ esc_attr($time_name) }}" value="{{ esc_attr($selected_slot['time'] ?? '') }}">
+            <input type="hidden" name="{!! esc_attr($date_name) !!}" value="{!! esc_attr($selected_slot['date'] ?? '') !!}">
+            <input type="hidden" name="{!! esc_attr($time_name) !!}" value="{!! esc_attr($selected_slot['time'] ?? '') !!}">
         @elseif ($input_name)
             @if (count($selected))
                 @foreach ($selected as $value)
-                    <input type="hidden" name="{{ esc_attr($input_name) }}" value="{{ esc_attr($value) }}">
+                    <input type="hidden" name="{!! esc_attr($input_name) !!}" value="{!! esc_attr($value) !!}">
                 @endforeach
             @else
-                <input type="hidden" name="{{ esc_attr($input_name) }}" value="">
+                <input type="hidden" name="{!! esc_attr($input_name) !!}" value="">
             @endif
         @endif
         @if ($month_name)
-            <input type="hidden" name="{{ esc_attr($month_name) }}" value="{{ esc_attr($month->format('Y-m')) }}">
+            <input type="hidden" name="{!! esc_attr($month_name) !!}" value="{!! esc_attr($month->format('Y-m')) !!}">
         @endif
     </div>
     @if ($multiple)

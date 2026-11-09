@@ -33,7 +33,7 @@
         data-daytidy-offering-type-labels="{!! esc_attr(wp_json_encode($labels)) !!}"
     >
         @foreach ($options as $value => $label)
-            <option value="{{ esc_attr($value) }}" {{ $type === $value ? 'selected' : '' }}>{{ esc_html($label) }}</option>
+            <option value="{!! esc_attr($value) !!}" {{ $type === $value ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
         @endforeach
     </select>
     @if ($is_backend_selector)

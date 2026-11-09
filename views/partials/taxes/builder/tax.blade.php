@@ -21,7 +21,7 @@
             </span>
         </div>
         <div class="daytidy-col-3 daytidy-text-end daytidy-need-hover daytidy-taxes-builder-item-actions">
-            <input type="hidden" name="{{ $name }}[{{ $tax_id }}][type]" value="{{ \DayTidy\Data\Fees::PERCENTAGE }}">
+            <input type="hidden" name="{{ $name }}[{{ $tax_id }}][type]" value="{!! esc_attr(\DayTidy\Data\Fees::PERCENTAGE) !!}">
             <button type="button" data-id="{{ $tax_id }}" class="wui-button--icon wui-button--tertiary wui-button daytidy-pool-gear daytidy-taxes-builder-toggle-options" aria-label="{{ esc_attr__('Edit tax options', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--settings" aria-hidden="true"></span></span></button>
             <button type="button" data-id="{{ $tax_id }}" class="wui-button--icon wui-button--tertiary wui-button daytidy-pool-trash" aria-label="{{ esc_attr__('Remove tax', 'daytidy') }}"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--delete" aria-hidden="true"></span></span></button>
         </div>
@@ -31,7 +31,7 @@
             <div class="daytidy-row">
                 <div class="daytidy-col-12 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <label for="{{ $id }}-taxes-{{ $tax_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Tax Name', 'daytidy') }}</label>
-                    <input id="{{ $id }}-taxes-{{ $tax_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-taxes-builder-label" type="text" name="{{ $name }}[{{ $tax_id }}][label]" value="{{ $tax['label'] ?? '' }}">
+                    <input id="{{ $id }}-taxes-{{ $tax_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-taxes-builder-label" type="text" name="{{ $name }}[{{ $tax_id }}][label]" value="{!! esc_attr($tax['label'] ?? '') !!}">
                 </div>
             </div>
             <div class="daytidy-row">

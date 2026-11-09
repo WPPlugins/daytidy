@@ -64,12 +64,12 @@
                     <input
                         type="hidden"
                         name="daytidy[resource_groups][resources][{{ $resource_index }}][id]"
-                        value="{{ esc_attr($resource_id) }}"
+                        value="{!! esc_attr($resource_id) !!}"
                     >
                     <input
                         type="hidden"
                         name="daytidy[resource_groups][resources][{{ $resource_index }}][owner_user_id]"
-                        value="{{ esc_attr($resource_owner_user_id) }}"
+                        value="{!! esc_attr($resource_owner_user_id) !!}"
                     >
 
                     <div class="daytidy-resource-validation" role="alert" aria-live="assertive"></div>
@@ -92,7 +92,7 @@
                                             type="text"
                                             id="daytidy-offering-resource-{{ $resource_index }}-name"
                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][name]"
-                                            value="{{ esc_attr($resource_name) }}"
+                                            value="{!! esc_attr($resource_name) !!}"
                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat"
                                             aria-required="true"
                                         >
@@ -108,8 +108,8 @@
                                             aria-required="true"
                                         >
                                             @foreach ($types as $type => $label)
-                                                <option value="{{ esc_attr($type) }}" {{ selected($resource_type, $type, false) }}>
-                                                    {{ $label }}
+                                                <option value="{!! esc_attr($type) !!}" {{ selected($resource_type, $type, false) }}>
+                                                    {!! esc_html($label) !!}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -122,7 +122,7 @@
                                             type="number"
                                             id="daytidy-offering-resource-{{ $resource_index }}-capacity"
                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][capacity]"
-                                            value="{{ esc_attr($resource_capacity ?: 1) }}"
+                                            value="{!! esc_attr($resource_capacity ?: 1) !!}"
                                             min="1"
                                             step="1"
                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat"
@@ -138,7 +138,7 @@
                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][description]"
                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-textarea daytidy-textarea widefat"
                                             rows="3"
-                                        >{{ esc_textarea($resource_row['description'] ?? '') }}</textarea>
+                                        >{!! esc_textarea($resource_row['description'] ?? '') !!}</textarea>
                                     </div>
                                     <div class="daytidy-col-4 daytidy-resource-field {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                                         <label for="daytidy-offering-resource-{{ $resource_index }}-wp-user-id" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">
@@ -173,11 +173,11 @@
                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-select daytidy-select widefat"
                                         >
                                             <option value="">
-                                                {{ sprintf(esc_html__('Site default (%s)', 'daytidy'), esc_html($site_timezone)) }}
+                                                {!! esc_html(sprintf(esc_html__('Site default (%s)', 'daytidy'), esc_html($site_timezone))) !!}
                                             </option>
                                             @foreach ($timezones as $timezone)
-                                                <option value="{{ esc_attr($timezone) }}" {{ selected($resource_timezone, $timezone, false) }}>
-                                                    {{ $timezone }}
+                                                <option value="{!! esc_attr($timezone) !!}" {{ selected($resource_timezone, $timezone, false) }}>
+                                                    {!! esc_html($timezone) !!}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -187,7 +187,7 @@
                                             <span class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Active', 'daytidy') }}</span>
                                             <input type="hidden" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="0">
                                             <label class="daytidy-switch {{ \DayTidy\Html::get_daytidy_class('switch') }}">
-                                                <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="1" {{ checked($resource_active, true, false) }} aria-label="{{ esc_attr__('Active resource', 'daytidy') }}">
+                                                <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="1" {{ checked($resource_active, true, false) }} aria-label="{!! esc_attr__('Active resource', 'daytidy') !!}">
                                                 <span class="daytidy-slider {{ \DayTidy\Html::get_daytidy_class('slider') }}"></span>
                                             </label>
                                         </div>
@@ -229,7 +229,7 @@
                                                     <input
                                                         type="hidden"
                                                         name="daytidy[resource_groups][resources][{{ $resource_index }}][availability][{{ $availability_index }}][weekday]"
-                                                        value="{{ esc_attr($row['weekday']) }}"
+                                                        value="{!! esc_attr($row['weekday']) !!}"
                                                     >
                                                 </td>
                                                 <td>
@@ -239,7 +239,7 @@
                                                             type="time"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-availability-{{ $availability_index }}-start"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][availability][{{ $availability_index }}][starts_at]"
-                                                            value="{{ esc_attr($row['starts_at']) }}"
+                                                            value="{!! esc_attr($row['starts_at']) !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -250,7 +250,7 @@
                                                             type="time"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-availability-{{ $availability_index }}-end"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][availability][{{ $availability_index }}][ends_at]"
-                                                            value="{{ esc_attr($row['ends_at']) }}"
+                                                            value="{!! esc_attr($row['ends_at']) !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -261,7 +261,7 @@
                                                             type="number"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-availability-{{ $availability_index }}-capacity"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][availability][{{ $availability_index }}][capacity]"
-                                                            value="{{ esc_attr($row['capacity'] ?? '') }}"
+                                                            value="{!! esc_attr($row['capacity'] ?? '') !!}"
                                                             min="1"
                                                             step="1"
                                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input"
@@ -282,7 +282,7 @@
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][availability][{{ $availability_index }}][active]"
                                                             value="1"
                                                             {{ checked((bool) ($row['active'] ?? true), true, false) }}
-                                                            aria-label="{{ esc_attr__('Availability row active', 'daytidy') }}"
+                                                            aria-label="{!! esc_attr__('Availability row active', 'daytidy') !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -325,7 +325,7 @@
                                                             type="datetime-local"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-exception-{{ $exception_index }}-start"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][starts_at]"
-                                                            value="{{ esc_attr($row['starts_at']) }}"
+                                                            value="{!! esc_attr($row['starts_at']) !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -336,7 +336,7 @@
                                                             type="datetime-local"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-exception-{{ $exception_index }}-end"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][ends_at]"
-                                                            value="{{ esc_attr($row['ends_at']) }}"
+                                                            value="{!! esc_attr($row['ends_at']) !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -348,8 +348,8 @@
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][type]"
                                                         >
                                                             @foreach ($exception_types as $type => $label)
-                                                                <option value="{{ esc_attr($type) }}" {{ selected($row['type'], $type, false) }}>
-                                                                    {{ $label }}
+                                                                <option value="{!! esc_attr($type) !!}" {{ selected($row['type'], $type, false) }}>
+                                                                    {!! esc_html($label) !!}
                                                                 </option>
                                                             @endforeach
                                                         </select>
@@ -362,7 +362,7 @@
                                                             type="text"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-exception-{{ $exception_index }}-reason"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][reason]"
-                                                            value="{{ esc_attr($row['reason'] ?? '') }}"
+                                                            value="{!! esc_attr($row['reason'] ?? '') !!}"
                                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input widefat"
                                                         >
                                                     </div>
@@ -374,7 +374,7 @@
                                                             type="number"
                                                             id="daytidy-offering-resource-{{ $resource_index }}-exception-{{ $exception_index }}-capacity"
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][capacity]"
-                                                            value="{{ esc_attr($row['capacity'] ?? '') }}"
+                                                            value="{!! esc_attr($row['capacity'] ?? '') !!}"
                                                             min="1"
                                                             step="1"
                                                             class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-resource-number-input"
@@ -395,7 +395,7 @@
                                                             name="daytidy[resource_groups][resources][{{ $resource_index }}][exceptions][{{ $exception_index }}][active]"
                                                             value="1"
                                                             {{ checked((bool) ($row['active'] ?? true), true, false) }}
-                                                            aria-label="{{ esc_attr__('Exception row active', 'daytidy') }}"
+                                                            aria-label="{!! esc_attr__('Exception row active', 'daytidy') !!}"
                                                         >
                                                     </div>
                                                 </td>
@@ -413,13 +413,13 @@
                 <div class="daytidy-offering-resource-actions {{ $form_id ? 'daytidy-fe-resource-actions' : 'daytidy-admin-resource-actions' }}">
                     @if ($resource_id > 0)
                         <label class="daytidy-offering-resource-delete-control {{ $form_id ? 'daytidy-fe-resource-delete-control' : 'daytidy-admin-resource-delete-control' }}" title="{{ esc_attr__('Delete resource', 'daytidy') }}" data-daytidy-delete-tooltip="{{ esc_attr__('Delete resource', 'daytidy') }}" data-daytidy-pending-delete-tooltip="{{ esc_attr__('Marked for deletion. Save the offering to delete this resource, or click again to undo.', 'daytidy') }}" data-daytidy-undo-delete-label="{{ esc_attr__('Undo resource deletion', 'daytidy') }}">
-                            <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][_delete]" value="1" title="{{ esc_attr__('Delete resource', 'daytidy') }}" aria-label="{{ esc_attr__('Delete resource', 'daytidy') }}">
+                            <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][_delete]" value="1" title="{!! esc_attr__('Delete resource', 'daytidy') !!}" aria-label="{!! esc_attr__('Delete resource', 'daytidy') !!}">
                             <span class="wui daytidy-icon-scope" aria-hidden="true"><i class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--delete"></i></span>
                         </label>
                     @endif
                     <input type="hidden" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="0">
                     <label class="daytidy-switch {{ \DayTidy\Html::get_daytidy_class('switch') }}" title="{{ esc_attr__('Active', 'daytidy') }}">
-                        <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="1" {{ checked($resource_active, true, false) }} aria-label="{{ esc_attr__('Active resource', 'daytidy') }}">
+                        <input type="checkbox" name="daytidy[resource_groups][resources][{{ $resource_index }}][active]" value="1" {{ checked($resource_active, true, false) }} aria-label="{!! esc_attr__('Active resource', 'daytidy') !!}">
                         <span class="daytidy-slider {{ \DayTidy\Html::get_daytidy_class('slider') }}"></span>
                     </label>
                 </div>

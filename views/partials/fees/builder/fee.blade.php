@@ -33,7 +33,7 @@
             <div class="daytidy-row">
                 <div class="daytidy-col-12 {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <label for="{{ $id }}-fees-{{ $fee_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Label', 'daytidy') }}</label>
-                    <input id="{{ $id }}-fees-{{ $fee_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-fees-builder-label" type="text" name="{{ $name }}[{{ $fee_id }}][label]" value="{{ $fee['label'] ?? '' }}">
+                    <input id="{{ $id }}-fees-{{ $fee_id }}-label" class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input daytidy-fees-builder-label" type="text" name="{{ $name }}[{{ $fee_id }}][label]" value="{!! esc_attr($fee['label'] ?? '') !!}">
                 </div>
             </div>
             <div class="daytidy-row">

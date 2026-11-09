@@ -12,6 +12,7 @@ use DayTidy\Payment\Gateways\Free as FreeGateway;
 use DayTidy\Payment\PaymentGateway;
 use DayTidy\Interfaces\PaymentGateway\Gateway;
 use DayTidy\Plugin\Profile;
+use DayTidy\Sessions\SessionLabel;
 use DayTidy\Render\Price;
 use DayTidy\Config;
 use DayTidy\Modules;
@@ -293,6 +294,11 @@ class Steps
 
     private function selectionSummary(bool $include_options = true): string
     {
+        if ($include_options && $this->booking->getBookingMethod() === BookingMethods::OPTION_SESSION)
+        {
+            return $this->optionSessionSummary();
+        }
+
         $parts = [];
 
         if ($include_options)
@@ -327,6 +333,37 @@ class Steps
             {
                 // A stale or malformed selection should not break the booking form.
             }
+        }
+
+        return implode(' · ', $parts);
+    }
+
+    private function optionSessionSummary(): string
+    {
+        $parts = [];
+
+        foreach ($this->booking->getOptions() as $option_id => $quantity)
+        {
+            if (!$quantity) continue;
+
+            $option = $this->offering->getOptions()->get((int) $option_id);
+            if (!$option) continue;
+
+            $title = ($quantity > 1 ? $quantity . ' ' : '') . $option->title();
+            $sessions = [];
+            foreach ($this->booking->sessionsForOption((int) $option_id) as $value)
+            {
+                try
+                {
+                    $sessions[] = SessionLabel::render($value, $this->offering, $option->durationMinutes());
+                }
+                catch (Exception $e)
+                {
+                    // A stale or malformed selection should not break the booking form.
+                }
+            }
+
+            $parts[] = $title . (count($sessions) ? ': ' . implode(', ', $sessions) : '');
         }
 
         return implode(' · ', $parts);

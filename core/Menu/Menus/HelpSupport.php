@@ -145,8 +145,8 @@ class HelpSupport extends Base
     public function links(): array
     {
         return [
-            'documentation' => 'https://webilia.com',
-            'support' => 'https://webilia.com',
+            'documentation' => 'https://docs.webilia.com/daytidy/',
+            'support' => 'https://daytidy.com/support/',
             'github_issue' => 'https://github.com/webilia/daytidy/issues/69',
         ];
     }

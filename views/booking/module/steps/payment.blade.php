@@ -19,7 +19,7 @@
             @foreach ($gateways as $gateway)
                 <li class="daytidy-list-row {{ \DayTidy\Html::get_daytidy_class('list-row', 'fe') }}" data-gateway="{{ $gateway->key() }}">
                     <label class="wui-choice daytidy-booking-gateway-label">
-                        <input type="radio" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" name="daytidy[gateway]" value="{{ $gateway->key() }}" {{ $loop->iteration === 1 ? 'checked' : '' }}>
+                        <input type="radio" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" name="daytidy[gateway]" value="{!! esc_attr($gateway->key()) !!}" {{ $loop->iteration === 1 ? 'checked' : '' }}>
                         <span class="daytidy-booking-gateway-name">{{ $gateway->name() }}</span>
                     </label>
                 </li>

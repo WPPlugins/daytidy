@@ -1,7 +1,6 @@
 <?php
 namespace DayTidy\OfferingOptions;
 
-use DayTidy\Booking\Records;
 use DayTidy\Data\OptionCapacityBehaviors;
 use DayTidy\Data\ResourceSelectionModes;
 use DayTidy\Interfaces\Advent as AdventInterface;
@@ -35,6 +34,7 @@ class OfferingOption
     private array $sessions;
 
     private int $availability_excluded_booking_id = 0;
+    private ?AvailabilityEngine $availability_engine = null;
 
     /**
      * Constructor
@@ -83,6 +83,18 @@ class OfferingOption
     public function availabilityExcludedBookingId(): int
     {
         return $this->availability_excluded_booking_id;
+    }
+
+    public function setAvailabilityEngine(AvailabilityEngine $engine): OfferingOption
+    {
+        $this->availability_engine = $engine;
+
+        return $this;
+    }
+
+    private function availabilityEngine(): AvailabilityEngine
+    {
+        return $this->availability_engine ?? new AvailabilityEngine();
     }
 
     /**
@@ -268,7 +280,7 @@ class OfferingOption
     {
         if (!$this->requiresResource() || !count($this->sessions)) return 0;
 
-        return (new AvailabilityEngine())->availableCapacity(
+        return $this->availabilityEngine()->availableCapacity(
             $this->offering,
             $this,
             $this->sessions,
@@ -324,11 +336,16 @@ class OfferingOption
 
     public function remaining(): int
     {
+        if ($this->requiresResource() && count($this->sessions)
+            && $this->capacityBehavior() === OptionCapacityBehaviors::RESOURCE_CAPACITY)
+        {
+            return $this->resourceRemaining();
+        }
+
         $option_remaining = $this->optionRemaining();
-        if (!$this->requiresResource() || !count($this->sessions)) return $option_remaining;
+        if (!$this->requiresResource() || !count($this->sessions) || !$this->usesResourceCapacity()) return $option_remaining;
 
         $resource_remaining = $this->resourceRemaining();
-        if ($this->capacityBehavior() === OptionCapacityBehaviors::RESOURCE_CAPACITY) return $resource_remaining;
         if ($this->capacityBehavior() === OptionCapacityBehaviors::OPTION_AND_RESOURCE)
         {
             return min($option_remaining, $resource_remaining);
@@ -360,18 +377,10 @@ class OfferingOption
      */
     public function totalBooked(): array
     {
-        $option_id = $this->id();
-
         $booked = $seats = 0;
         foreach ($this->sessions as $datetime)
         {
-            $records = (new Records())->all(
-                $this->offering->id(),
-                $option_id,
-                $datetime,
-                $this,
-                $this->availabilityExcludedBookingId()
-            );
+            $records = $this->availabilityEngine()->optionRecords($this->offering, $this, $datetime);
 
             $b = $s = 0;
             foreach ($records as $record)
@@ -394,8 +403,11 @@ class OfferingOption
      */
     public function isAvailable(int $quantity = 0): bool
     {
-        if ($quantity) $availability = $this->remaining() >= $quantity && $this->isWithinWindow();
-        else $availability = $this->remaining() > 0 && $this->isWithinWindow();
+        $availability = $this->isWithinWindow();
+        if ($availability)
+        {
+            $availability = $quantity ? $this->remaining() >= $quantity : $this->remaining() > 0;
+        }
 
         $availability = $availability && $this->hasResourceAvailability($quantity);
 
@@ -628,7 +640,7 @@ class OfferingOption
     {
         if (!$this->requiresResource() || !count($this->sessions)) return true;
 
-        return (new AvailabilityEngine())->optionAvailable(
+        return $this->availabilityEngine()->optionAvailable(
             $this->offering,
             $this,
             $this->sessions,

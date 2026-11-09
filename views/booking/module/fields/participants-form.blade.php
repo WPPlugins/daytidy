@@ -8,7 +8,7 @@
             <h4 class="{{\DayTidy\Html::get_daytidy_class('title--lg', 'fe')}}">{{ sprintf(__('Participant #%s - %s', 'daytidy'), $loop->iteration, $option->title()) }}</h4>
             <span class="{{\DayTidy\Html::get_daytidy_class('title--md', 'fe')}}">{{ $price->setAmount($option->price())->render() }}</span>
         </div>
-        <input type="hidden" name="daytidy[participants][{{ $participant_id }}][option_id]" value="{{ $participant['option_id'] }}">
+        <input type="hidden" name="daytidy[participants][{{ $participant_id }}][option_id]" value="{!! esc_attr($participant['option_id']) !!}">
 
         {!! (new \DayTidy\Forms\Builder())->build([
             'context' => 'fe',

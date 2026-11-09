@@ -21,32 +21,32 @@
             @if (!\DayTidy\SingleOffering\Context::current() && ($image_id = $presenter->imageId()))
                 {!! $presenter->image($image_id, 'thumbnail') !!}
             @endif
-            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{{ $presenter->name() }}</h4>
-            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{{ $presenter->description() }}</p>
+            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{!! esc_html($presenter->name()) !!}</h4>
+            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{!! esc_html($presenter->description()) !!}</p>
             <ul class="daytidy-ul">
                 @if ($job_title = $presenter->jobTitle())
                 <li class="daytidy-seg-list-item daytidy-presenter-job-title">
-                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{{ esc_html__('Job Title', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-presenter-value">{{ $job_title }}</span>
+                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{!! esc_html__('Job Title', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-presenter-value">{!! esc_html($job_title) !!}</span>
                 </li>
                 @endif
                 @if ($tel = $presenter->tel())
                 <li class="daytidy-seg-list-item daytidy-presenter-tel">
-                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{{ esc_html__('Tel', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-presenter-value">{{ $tel }}</span>
+                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{!! esc_html__('Tel', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-presenter-value">{!! esc_html($tel) !!}</span>
                 </li>
                 @endif
                 @if ($email = $presenter->email())
                 <li class="daytidy-seg-list-item daytidy-presenter-email">
-                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{{ esc_html__('Email', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-presenter-value"><a class="daytidy-single-offering-detail-link" href="mailto:{{ $email }}">{{ $email }}</a></span>
+                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{!! esc_html__('Email', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-presenter-value"><a class="daytidy-single-offering-detail-link" href="mailto:{!! esc_attr($email) !!}">{!! esc_html($email) !!}</a></span>
                 </li>
                 @endif
                 @if ($url = $presenter->url())
                 <li class="daytidy-seg-list-item daytidy-presenter-url">
-                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{{ esc_html__('Website', 'daytidy') }}: </span>
+                    <span class="daytidy-seg-list-item-label daytidy-presenter-label">{!! esc_html__('Website', 'daytidy') !!}: </span>
                     <span class="daytidy-seg-list-item-value daytidy-presenter-value">
-                        <a class="daytidy-single-offering-detail-link" href="{{ esc_url_raw($url) }}" target="_blank">{{ $url }}</a>
+                        <a class="daytidy-single-offering-detail-link" href="{!! esc_url($url) !!}" target="_blank">{!! esc_html($url) !!}</a>
                     </span>
                 </li>
                 @endif

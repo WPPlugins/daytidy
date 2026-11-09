@@ -21,19 +21,19 @@
             @if (!\DayTidy\SingleOffering\Context::current() && ($image_id = $host->imageId()))
                 {!! $host->image($image_id, 'thumbnail') !!}
             @endif
-            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{{ $host->name() }}</h4>
-            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{{ $host->description() }}</p>
+            <h4 class="daytidy-single-offering-detail-title {{ \DayTidy\Html::get_daytidy_class('title--md', 'fe') }}">{!! esc_html($host->name()) !!}</h4>
+            <p class="daytidy-single-offering-detail-description {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }}">{!! esc_html($host->description()) !!}</p>
             <ul class="daytidy-ul">
                 @if ($tel = $host->tel())
                 <li class="daytidy-seg-list-item daytidy-host-tel">
-                    <span class="daytidy-seg-list-item-label daytidy-host-label">{{ esc_html__('Tel', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-host-value">{{ $tel }}</span>
+                    <span class="daytidy-seg-list-item-label daytidy-host-label">{!! esc_html__('Tel', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-host-value">{!! esc_html($tel) !!}</span>
                 </li>
                 @endif
                 @if ($email = $host->email())
                 <li class="daytidy-seg-list-item daytidy-host-email">
-                    <span class="daytidy-seg-list-item-label daytidy-host-label">{{ esc_html__('Email', 'daytidy') }}: </span>
-                    <span class="daytidy-seg-list-item-value daytidy-host-value"><a class="daytidy-single-offering-detail-link" href="mailto:{{ $email }}">{{ $email }}</a></span>
+                    <span class="daytidy-seg-list-item-label daytidy-host-label">{!! esc_html__('Email', 'daytidy') !!}: </span>
+                    <span class="daytidy-seg-list-item-value daytidy-host-value"><a class="daytidy-single-offering-detail-link" href="mailto:{!! esc_attr($email) !!}">{!! esc_html($email) !!}</a></span>
                 </li>
                 @endif
             </ul>

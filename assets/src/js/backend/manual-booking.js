@@ -246,6 +246,7 @@ export default function initManualBooking($, context = {})
         .on(`change${namespace}`, '.daytidy-manual-booking-content :input', function()
         {
             const $input = $(this)
+            if ($input.is('[data-appointment-mode], [data-appointment-staff], [data-appointment-common-staff]')) return
 
             if ($input.is(dateSelectSelector) && $input.val() === $input.attr('data-daytidy-manual-date-next-value'))
             {

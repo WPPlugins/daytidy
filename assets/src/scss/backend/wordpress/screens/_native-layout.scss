@@ -20,36 +20,6 @@ body.daytidy-native-screen #wpbody {
       outline: none;
     }
   }
-
-  #poststuff .wp-editor-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--daytidy-space-4);
-    padding-block-end: var(--daytidy-space-4);
-    border: unset;
-    background: unset;
-
-    &::after {
-      display: none;
-    }
-
-    .wp-media-buttons,
-    .wp-editor-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--daytidy-space-4);
-      float: none;
-      margin: 0;
-    }
-  }
-
-  #poststuff :is(.html-active .switch-html, .tmce-active .switch-tmce) {
-    color: var(--daytidy-primary-color);
-    border-color: var(--daytidy-primary-color);
-    background: var(--daytidy-primary-50);
-  }
 }
 
 body.daytidy-admin-screen:not(.daytidy-native-screen) #wpbody {

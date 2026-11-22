@@ -233,7 +233,7 @@ body.wp-admin .wui.daytidy-offering-resource-modal {
     padding: var(--daytidy-space-8);
   }
 
-  .daytidy-resource-postbox-inside > .daytidy-scrollable-content {
+  .daytidy-resource-postbox-inside > :is(.daytidy-scrollable-content, .daytidy-scrollable-content-frame) {
     width: 100%;
     min-width: 0;
   }

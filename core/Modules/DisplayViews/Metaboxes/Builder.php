@@ -32,7 +32,13 @@ class Builder extends Metabox implements MetaboxInterface
     {
         $config = Config::get($post_id);
         $types = Registry::types();
-        $styles = Registry::styles();
+        $styles = [];
+        foreach (array_keys($types) as $type)
+        {
+            $styles[$type] = Registry::styles($type);
+        }
+
+        $editor_sections = Registry::editorSections($types);
         $statuses = Registry::statuses();
         $session_modes = Registry::sessionModes();
         $date_range_modes = Registry::dateRangeModes();
@@ -50,6 +56,7 @@ class Builder extends Metabox implements MetaboxInterface
             'config',
             'types',
             'styles',
+            'editor_sections',
             'statuses',
             'session_modes',
             'date_range_modes',

@@ -25,17 +25,19 @@ body:not(.wp-admin):has(.daytidy-customer-portal) {
 
   --daytidy-customer-portal-card-border: #e9e9e9;
 
-  position: relative;
-  left: 50%;
+  position: static;
+  left: auto;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   gap: var(--daytidy-space-12);
-  width: min(1160px, calc(100vw - var(--daytidy-space-16)));
-  max-width: none;
+  width: 100%;
+  max-width: 1160px;
   margin: 0;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Center the capped portal within its parent. */
+  margin-inline: auto;
   color: var(--daytidy-content-text-color);
-  transform: translateX(-50%);
+  transform: none;
 
   .daytidy-customer-portal-intro {
     display: flex;
@@ -56,7 +58,7 @@ body:not(.wp-admin):has(.daytidy-customer-portal) {
   }
 
   .daytidy-customer-portal-eyebrow {
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
     font-size: var(--daytidy-font-size-xs);
     font-weight: var(--daytidy-font-weight-medium);
     line-height: var(--daytidy-line-height-heading-compact);

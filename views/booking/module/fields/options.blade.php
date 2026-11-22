@@ -17,6 +17,9 @@
         @php($option_min_allowed = is_array($option_availability) ? min($option->minToBuy(), $option_remaining) : $option->minAllowed())
         @php($option_max_allowed = is_array($option_availability) ? ($option->hasMaxToBuy() ? min($option->maxToBuy(), $option_remaining) : $option_remaining) : $option->maxAllowed())
         @php($selected_quantity = $is_option_available ? ($request && isset($request->options[$option->id()]) ? max(0, (int) $request->options[$option->id()]) : (count($options) > 1 ? 0 : 1)) : 0)
+        @if ($selected_quantity > 0)
+            @php($selected_quantity = max(0, min($option_max_allowed, max($option_min_allowed, $selected_quantity))))
+        @endif
         @php($selected_count += $selected_quantity)
         @php($selected_total += $selected_quantity * $option->price())
         <li class="daytidy-list-row daytidy-booking-option{{ $is_option_available ? '' : ' daytidy-booking-option--unavailable' }} {{ \DayTidy\Html::get_daytidy_class('list-row', 'fe') }}"
@@ -34,16 +37,22 @@
             </div>
             @if ($is_option_available)
             <div class="daytidy-field-control daytidy-booking-option-quantity">
-                <input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}"
-                    title="{{ $option->title() }}"
-                    aria-label="{!! esc_attr($option->title()) !!}"
-                    type="number"
-                    min="{{ $option_min_allowed }}"
-                    max="{{ $option_max_allowed }}"
-                    step="1"
-                    value="{!! esc_attr($selected_quantity) !!}"
-                    name="daytidy[options][{{ $option->id() }}]"
-                >
+                {!! \DayTidy\Html::with_daytidy_context('fe', static function() use ($booking, $option, $selected_quantity, $option_min_allowed, $option_max_allowed)
+                {
+                    return \DayTidy\Form::spinner([
+                        'name' => 'daytidy[options][' . $option->id() . ']',
+                        'id' => 'daytidy-service-quantity-' . $booking->getId() . '-' . $option->id(),
+                        'value' => $selected_quantity,
+                        'min' => 0,
+                        'max' => $option_max_allowed,
+                        'step' => 1,
+                        'editable' => false,
+                        'label' => sprintf(__('Quantity for %s', 'daytidy'), $option->title()),
+                        'decrease_label' => sprintf(__('Decrease quantity for %s', 'daytidy'), $option->title()),
+                        'increase_label' => sprintf(__('Increase quantity for %s', 'daytidy'), $option->title()),
+                        'attributes' => ['data-daytidy-booking-quantity' => '1', 'data-min-selected' => $option_min_allowed],
+                    ]);
+                }) !!}
             </div>
             @endif
         </li>
@@ -56,7 +65,7 @@
         <span class="daytidy-booking-options-summary-separator" aria-hidden="true">·</span>
         {{ esc_html__('Total', 'daytidy') }}
         <strong class="daytidy-booking-options-selected-total" data-daytidy-selected-total>{{ $price->setAmount($selected_total)->render() }}</strong>
-        @if (!$show_availability_count)
+        @if (!$show_availability_count && !$booking->usesAppointments())
             <span class="daytidy-booking-options-per-session">{{ esc_html__('per session', 'daytidy') }}</span>
         @endif
     </p>

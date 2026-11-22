@@ -1,4 +1,5 @@
 import { notice } from '../core/ui/notices'
+import { setElementHidden } from '../core/ui/toggle'
 import DayTidy from '../core/daytidy'
 
 jQuery(document).ready(($) =>
@@ -9,7 +10,8 @@ jQuery(document).ready(($) =>
     {
         const enabled = $editor.find('#daytidy-notification-enabled').is(':checked')
 
-        $editor.find('.daytidy-notification-enabled-options').toggleClass('daytidy-is-hidden', !enabled)
+        setElementHidden($editor.find('.daytidy-notification-enabled-options'), !enabled)
+        setElementHidden($editor.find('.daytidy-notification-disabled-notice'), enabled)
     }
 
     const toggleActiveOptions = ($context) =>
@@ -18,6 +20,14 @@ jQuery(document).ready(($) =>
 
         $context.find('.daytidy-notification-active-options').toggleClass('daytidy-is-hidden', !active)
         $context.find('.daytidy-notification-active-alert').toggleClass('daytidy-is-hidden', active)
+
+        const tabId = $context.attr('aria-labelledby')
+        const $tab = $context.closest('.daytidy-notification-editor').find('[role=tab]').filter(function()
+        {
+            return this.id === tabId
+        })
+
+        setElementHidden($tab.find('.daytidy-notification-tab-enabled'), !active)
     }
 
     const recipientModalForSettings = ($settings) =>

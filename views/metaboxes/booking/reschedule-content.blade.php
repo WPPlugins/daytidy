@@ -31,7 +31,9 @@
         <section class="daytidy-form-stack daytidy-booking-reschedule-section">
             <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--sm', 'admin') }} daytidy-font-bold">{{ esc_html__('New Date and Time', 'daytidy') }}</h3>
 
-            @if ($method === \DayTidy\Data\BookingMethods::DATE_TIME_OPTION)
+            @if ($draft->usesAppointments())
+                {!! (new \DayTidy\Booking\Form\Fields($draft, \DayTidy\Config::general()))->appointments('daytidy_reschedule', $schedule_month) !!}
+            @elseif ($method === \DayTidy\Data\BookingMethods::DATE_TIME_OPTION)
                 {!! (new \DayTidy\SchedulePicker\Renderer())->render([
                     'offering' => $offering,
                     'month' => $schedule_month,

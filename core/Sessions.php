@@ -21,7 +21,7 @@ class Sessions
      * @return SessionInterface[]
      * @throws Exception
      */
-    public static function getByRecurrence(AdventInterface $entity, int $maximum = 50, ?string $start = null): array
+    public static function getByRecurrence(AdventInterface $entity, int $maximum = 50, ?string $start = null, bool $includeStart = false): array
     {
         // Sessions
         $sessions = [];
@@ -50,11 +50,15 @@ class Sessions
         // Get Recurrence
         $recurrence = self::recurrence($entity);
 
+        $calendar = in_array($frequency, [RepeatTypes::DAILY, RepeatTypes::MONTHLY, RepeatTypes::YEARLY], true);
+        $includeStart = $includeStart || ($calendar && $start === null);
+
         // Auto Populate Start Date
         if (!$start) $start = $entity->meta_get('daytidy_schedule_start', Carbon::now()->format('Y-m-d H:i:s'));
 
         // Sessions
-        $sessions = $recurrence->getSessionsAfter($start, false, $maximum);
+        $cutoff = $calendar ? new DateTime($start, $entity->getTimeZone()) : $start;
+        $sessions = $recurrence->getSessionsAfter($cutoff, $includeStart, $maximum);
 
         // Convert PHP DateTime[] to Session[]
         return (new Recurring($entity))->collection($sessions);

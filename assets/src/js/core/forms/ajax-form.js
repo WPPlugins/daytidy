@@ -27,16 +27,16 @@ export default function initSimpleForms($, daytidy)
         }).done((response) =>
         {
             if (response.success && form.dataset.successToast === 'true') successToast(response.message)
+            else if (!response.success && form.dataset.errorToast === 'true') errorToast(response.message)
             else $message.html(notice(response.message, response.success ? 'success' : 'danger', { rich: true }))
-            if (!response.success && form.dataset.errorToast === 'true') errorToast(response.message)
             if (response.data?.reload) setTimeout(() => location.reload(), 2000)
         }).fail((jqXHR, textStatus, errorThrown) =>
         {
             if (textStatus !== 'abort')
             {
                 const message = errorThrown || 'Unable to save changes.'
-                $message.html(notice(message, 'danger'))
                 if (form.dataset.errorToast === 'true') errorToast(message)
+                else $message.html(notice(message, 'danger'))
             }
         }).always(() =>
         {

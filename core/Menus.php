@@ -6,6 +6,7 @@ use Webilia\WP\Interfaces\Initiable;
 use DayTidy\Interfaces\Menu;
 use DayTidy\Menu\Base;
 use DayTidy\Admin\Screens;
+use DayTidy\Menu\Menus\AiAgents;
 use DayTidy\Menu\Menus\Dashboard;
 use DayTidy\Menu\Menus\HelpSupport;
 use DayTidy\Menu\Menus\Settings;
@@ -90,11 +91,21 @@ class Menus implements Initiable
                 );
             }
 
-            if (is_string($hook) && $hook !== '') Screens::menu($hook, $menu);
+            if (is_string($hook) && $hook !== '')
+            {
+                Screens::menu($hook, $menu);
+                if ($menu instanceof AiAgents) add_action('load-' . $hook, [$menu, 'load']);
+                if ($menu instanceof Settings)
+                {
+                    foreach ($menus as $controller)
+                        if ($controller instanceof AiAgents) add_action('load-' . $hook, [$controller, 'loadSettings']);
+                }
+            }
         }
 
         // Keep these routes registered, including their capabilities and load hooks.
-        // They are reached through the Bookings and Settings header tabs.
+        // AI bookmarks use Settings; Resources are reached through Bookings; the legacy wizard redirects to Offerings.
+        remove_submenu_page('', AiAgents::PAGE);
         remove_submenu_page('', Resources::PAGE);
         remove_submenu_page('', Onboarding::PAGE);
 
@@ -123,6 +134,7 @@ class Menus implements Initiable
             $menus[] = new Dashboard();
             if (post_type_exists(Offering::PT)) $menus[] = new Offerings();
             $menus[] = new Settings();
+            $menus[] = new AiAgents();
             $menus[] = new HelpSupport();
             if (Permissions::manage()) $menus[] = new WebiliaConnect();
 

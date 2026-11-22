@@ -78,7 +78,19 @@
             "wp eval-file tests/regression/reports-exports.php --path=../../..",
             "wp eval-file tests/regression/resource-booking.php --path=../../..",
             "wp eval-file tests/regression/public-booking-security.php --path=../../..",
-            "wp eval-file tests/regression/timezone-dst.php --path=../../.."
+            "wp eval-file tests/regression/timezone-dst.php --path=../../..",
+            "wp eval-file tests/regression/agent-services.php --path=../../..",
+            "wp eval-file tests/regression/agent-configuration.php --path=../../..",
+            "wp eval-file tests/regression/agent-configuration-performance.php --path=../../..",
+            "wp eval-file tests/regression/calendar-recurrence.php --path=../../..",
+            "wp eval-file tests/regression/agent-configuration-commands.php --path=../../..",
+            "wp eval-file tests/regression/agent-rest.php --path=../../..",
+            "wp eval-file tests/regression/agent-owner-abilities.php --path=../../..",
+            "wp eval-file tests/regression/agent-booking.php --path=../../..",
+            "wp eval-file tests/regression/agent-guest-cancellation.php --path=../../..",
+            "wp eval-file tests/regression/agent-settings.php --path=../../..",
+            "wp eval-file tests/regression/agent-settings-navigation.php --path=../../..",
+            "wp eval-file tests/regression/agent-multisite.php --path=../../.."
         ],
         "test:lifecycle-options": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/lifecycle-options.php"
@@ -88,7 +100,8 @@
         ],
         "test:onboarding": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/onboarding.php",
-            "wp eval-file tests/regression/onboarding.php --path=../../.."
+            "wp eval-file tests/regression/onboarding.php --path=../../..",
+            "wp eval-file tests/regression/offering-wizard.php --path=../../.."
         ],
         "test:state-service-records": [
             "wp eval-file tests/regression/state-service-records.php --path=../../.."
@@ -138,14 +151,24 @@
         "test:help-support": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/help-support.php"
         ],
+        "test:appointment-matching": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/appointment-matching.php"
+        ],
+        "test:appointment-reservations": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/appointment-reservations.php"
+        ],
         "test:automated": [
             "@test:bar-feedback",
             "@test:engagement-lifecycle",
             "@test:assets-icons",
             "@test:single-offering-template",
+            "@test:single-offering-title",
+            "@test:frontend-offering-text",
             "@test:daytidy-pro-shell",
             "@test:privacy-export",
             "@test:booking-request",
+            "@test:appointment-matching",
+            "@test:appointment-reservations",
             "@test:url-current",
             "@test:calendar-feed-input",
             "@test:calendar-admin-input",
@@ -155,6 +178,8 @@
             "@test:agenda-sanitization",
             "@test:resource-description",
             "@test:resource-management-defaults",
+            "@test:offering-resource-schedule-rows",
+            "@test:taxonomy-pool",
             "@test:pro-licensing"
         ],
         "test:bar-feedback": [
@@ -171,6 +196,12 @@
         ],
         "test:single-offering-template": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/single-offering-template.php"
+        ],
+        "test:frontend-offering-text": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/frontend-offering-text.php"
+        ],
+        "test:single-offering-title": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/single-offering-title.php"
         ],
         "test:daytidy-pro-shell": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/daytidy-pro-shell.php"
@@ -208,8 +239,14 @@
         "test:resource-management-defaults": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/resource-management-defaults.php"
         ],
+        "test:offering-resource-schedule-rows": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/offering-resource-schedule-rows.php"
+        ],
         "test:pro-licensing": [
             "composer --working-dir=../daytidy-pro test:licensing"
+        ],
+        "test:taxonomy-pool": [
+            "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/taxonomy-pool.php"
         ]
     }
 }

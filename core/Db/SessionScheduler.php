@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Db;
 
+use DayTidy\Application\ServiceError;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\Sessions;
 use DayTidy\Posts\Offering;
@@ -97,6 +98,13 @@ class SessionScheduler implements Initiable
         $this->schedule($entity, $maximum);
     }
 
+    /** The command caller owns the transaction. Report a failed delete, insert or update. */
+    public function rescheduleChecked(AdventInterface $entity, int $maximum, bool $includeStart = false): void
+    {
+        if ($this->clean($entity) === false) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        $this->schedule($entity, $maximum, null, true, $includeStart);
+    }
+
     /**
      * Append new Sessions to the Existing Ones
      *
@@ -107,14 +115,16 @@ class SessionScheduler implements Initiable
      */
     public function append(AdventInterface $entity, int $maximum = 50): void
     {
-        // Get Start Date
+        $this->extend($entity, $maximum);
+    }
+
+    /** True when sessions were added, false at the end, null at the generation ceiling. */
+    public function extend(AdventInterface $entity, int $maximum): ?bool
+    {
         $start = $this->timeToContinue($entity->id());
+        if ($start && strtotime($start) > strtotime('+7 years', current_time('timestamp'))) return null;
 
-        // Do not create sessions more than seven years ahead
-        if ($start && strtotime($start) > strtotime('+7 years', current_time('timestamp'))) return;
-
-        // Append Sessions
-        $this->schedule($entity, $maximum, $start);
+        return $this->schedule($entity, $maximum, $start);
     }
 
     /**
@@ -126,10 +136,10 @@ class SessionScheduler implements Initiable
      * @return bool
      * @throws Exception
      */
-    public function schedule(AdventInterface $entity, int $maximum = 50, ?string $date = null): bool
+    public function schedule(AdventInterface $entity, int $maximum = 50, ?string $date = null, bool $checked = false, bool $includeStart = false): bool
     {
         // Get Sessions
-        $sessions = Sessions::getByRecurrence($entity, $maximum, $date);
+        $sessions = Sessions::getByRecurrence($entity, $maximum, $date, $includeStart);
 
         // No new date found
         if (Arr::not($sessions) || !count($sessions))
@@ -177,9 +187,10 @@ class SessionScheduler implements Initiable
             ));
 
             // Update if Exists
+            if ($checked && $db->wpdb()->last_error) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
             if ($session_id)
             {
-                $db->update('daytidy_sessions', [
+                $updated = $db->update('daytidy_sessions', [
                     'starts_at' => $start,
                     'ends_at' => $end,
                     'starts_at_utc' => $startUTC,
@@ -197,11 +208,12 @@ class SessionScheduler implements Initiable
                     '%d',
                 ]);
 
+                if ($checked && $updated === false) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
                 continue;
             }
 
             // Create New
-            $db->insert('daytidy_sessions', [
+            $inserted = $db->insert('daytidy_sessions', [
                 'offering_id' => $entity->id(),
                 'starts_at' => $start,
                 'ends_at' => $end,
@@ -216,6 +228,7 @@ class SessionScheduler implements Initiable
                 '%s',
                 '%d',
             ]);
+            if ($checked && $inserted === false) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
         }
 
         // Update Flag

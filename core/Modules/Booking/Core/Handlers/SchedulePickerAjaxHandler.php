@@ -37,6 +37,11 @@ class SchedulePickerAjaxHandler extends AjaxHandler implements AjaxHandlerInterf
         $session_options = json_decode((string) ($data['schedule_picker_options'] ?? '{}'), true);
         $session_options = is_array($session_options) ? Input::sanitize($session_options) : [];
 
+        if ($booking->usesAppointments() && preg_match('/^daytidy\[appointments\]\[(\d+_\d+)\]\[start\]$/', $input_name, $match))
+        {
+            return AjaxResult::success('', ['html' => $fields->appointmentCalendar($match[1], sanitize_text_field((string) ($data['schedule_month'] ?? '')))]);
+        }
+
         $options = [
             'month' => sanitize_text_field((string) ($data['schedule_month'] ?? '')),
             'icon_context' => 'fe',

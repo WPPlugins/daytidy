@@ -3,7 +3,7 @@ namespace DayTidy\Menu;
 
 use DayTidy\Capabilities;
 use DayTidy\Interfaces\Menu;
-use DayTidy\Menu\Menus\Onboarding;
+use DayTidy\Menu\Menus\AiAgents;
 use DayTidy\Menu\Menus\Resources;
 use DayTidy\Menu\Menus\Settings;
 use DayTidy\Posts\Booking;
@@ -43,12 +43,12 @@ final class Navigation
             return $tabs;
         }
 
-        if ($menu instanceof Settings || $menu instanceof Onboarding)
+        if ($menu instanceof Settings || $menu instanceof AiAgents)
         {
             if (!current_user_can(Capabilities::MANAGE_SETTINGS)) return [];
             return [
-                self::tab(__('Settings', 'daytidy'), 'admin.php?page=daytidy-settings', $menu instanceof Settings, 'wui-icon--general'),
-                self::tab(__('Setup Wizard', 'daytidy'), 'admin.php?page=' . Onboarding::PAGE, $menu instanceof Onboarding, 'wui-icon--wizard'),
+                self::tab(__('Settings', 'daytidy'), 'admin.php?page=daytidy-settings', $menu instanceof Settings && $menu->tab !== AiAgents::TAB, 'wui-icon--general'),
+                self::tab(__('AI Agents', 'daytidy'), 'admin.php?page=daytidy-settings&tab=ai-agents', $menu instanceof AiAgents || $menu->tab === AiAgents::TAB, 'wui-icon--plug'),
             ];
         }
 

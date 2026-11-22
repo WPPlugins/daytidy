@@ -4,7 +4,7 @@ Tags: booking, appointment booking, event booking, reservations, scheduling
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.4.0
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,7 +58,7 @@ Only WooCommerce Cart requires WooCommerce. Pro authorization does not configure
 
 * [Documentation](https://docs.webilia.com/daytidy/)
 * [Getting started](https://docs.webilia.com/daytidy/getting-started/installation-and-activation/)
-* [DayTidy Pro](https://daytidy.com/daytidy-pro/)
+* [DayTidy Pro](https://api.webilia.com/go/daytidy-pro)
 * [Support](https://daytidy.com/support/)
 
 == Installation ==
@@ -159,6 +159,24 @@ To rebuild the browser assets, use Node.js 22 and npm. From the plugin directory
 PHP runtime dependencies and their licenses are bundled in vendor/ and identified by composer.json. WordPress users do not need to run Composer or npm to use DayTidy.
 
 == Changelog ==
+
+= 1.1.0 =
+* Feature: Book multiple services with independent appointment times and resource choices, or arrange appointments back to back.
+* Feature: Offer opt-in assistant access to offering discovery, availability searches, pricing, and eligible free or pay-on-site guest bookings.
+* Feature: Allow guests to verify and cancel eligible bookings through separately enabled assistant access.
+* Feature: Add telephone fields to booking, participant, and offering forms with mobile keypad and autofill support.
+* Feature: Access DayTidy news, documentation, and support from a WordPress Dashboard widget.
+* Improvement: Customize booking embeds with form-only layouts, step introduction visibility, and numbered horizontal or responsive vertical progress.
+* Improvement: Launch the Offering Wizard directly from the Offerings list and retain unfinished inputs when closing and reopening it.
+* Improvement: Show clearer appointment summaries, resource choices, calendar today markers, and loading feedback, with better mobile layouts and color contrast.
+* Improvement: Adapt list, grid, and calendar views to the width of their page container.
+* Improvement: Manage guest booking, cancellation, verification, and security controls from the AI Agents section beside Settings.
+* Improvement: Customize guest booking and cancellation verification emails while preserving the required verification code.
+* Fix: Display special characters correctly in offering titles, summaries, taxonomy names, and customer portal text.
+* Fix: Select newly created taxonomy terms automatically while preserving existing primary selections and form values.
+* Fix: Validate recurring schedules before saving and align their first occurrences between the editor and generated calendars.
+* Fix: Keep customer portal content inside its page container and avoid extra scrollbars in embedded booking forms.
+* Fix: Prevent duplicate Settings save messages and preserve usable spacing in long module dialogs.
 
 = 1.0.1 =
 * Improvement: Faster offering pages, service calendars, and booking steps for offerings with many recurring sessions or multiple services.

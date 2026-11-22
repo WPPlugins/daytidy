@@ -23,7 +23,6 @@ class Modules extends Base
         'offering/tag' => 'wui-icon daytidy-admin-icon wui-icon--hot-price',
         'offering/label' => 'wui-icon daytidy-admin-icon wui-icon--ticket',
         'offering/cost' => 'wui-icon daytidy-admin-icon wui-icon--payment',
-        'booking/core' => 'wui-icon daytidy-admin-icon wui-icon--ticket',
         'booking/offering' => 'wui-icon daytidy-admin-icon wui-icon--ticket',
         'booking/coupons' => 'wui-icon daytidy-admin-icon wui-icon--hot-price',
         'resources/core' => 'wui-icon daytidy-admin-icon wui-icon--account',

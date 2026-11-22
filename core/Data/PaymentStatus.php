@@ -28,15 +28,13 @@ class PaymentStatus
      */
     public static function options(): array
     {
-        return [
-            self::PAID => self::label(self::PAID),
-            self::UNPAID => self::label(self::UNPAID),
-            self::PENDING => self::label(self::PENDING),
-            self::FAILED => self::label(self::FAILED),
-            self::NOT_REQUIRED => self::label(self::NOT_REQUIRED),
-            self::REFUNDED => self::label(self::REFUNDED),
-            self::PARTIALLY_REFUNDED => self::label(self::PARTIALLY_REFUNDED),
-        ];
+        $options = [];
+        foreach (self::all() as $status)
+        {
+            $options[$status] = self::label($status);
+        }
+
+        return $options;
     }
 
     /**
@@ -44,7 +42,15 @@ class PaymentStatus
      */
     public static function all(): array
     {
-        return array_keys(self::options());
+        return [
+            self::PAID,
+            self::UNPAID,
+            self::PENDING,
+            self::FAILED,
+            self::NOT_REQUIRED,
+            self::REFUNDED,
+            self::PARTIALLY_REFUNDED,
+        ];
     }
 
     public static function valid(string $status): bool

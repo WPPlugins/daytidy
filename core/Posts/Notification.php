@@ -12,6 +12,7 @@ use Webilia\WP\Interfaces\Entity\Post;
 use DayTidy\PostType;
 use Webilia\WP\Interfaces\PostType as PostTypeInterface;
 use DayTidy\Entities\Notification as NotificationEntity;
+use WP_Post;
 use WP_Query;
 
 class Notification extends PostType implements PostTypeInterface
@@ -34,6 +35,10 @@ class Notification extends PostType implements PostTypeInterface
 
         add_filter('manage_edit-' . $this->PT . '_sortable_columns', [$this, 'sortable']);
         add_action('pre_get_posts', [$this, 'filterQuery']);
+        add_filter('map_meta_cap', [$this, 'protectRequiredFromDeletion'], 10, 4);
+        add_filter('wp_insert_post_data', [$this, 'keepRequiredPublished'], 10, 2);
+        add_filter('pre_trash_post', [$this, 'preventRequiredRemoval'], 10, 2);
+        add_filter('pre_delete_post', [$this, 'preventRequiredRemoval'], 10, 2);
 
         (new DetailsMetabox($this))->init();
         (new PlaceholdersMetabox($this))->init();
@@ -93,6 +98,12 @@ class Notification extends PostType implements PostTypeInterface
         }
         else if ($column_name === 'enabled')
         {
+            if ($notification->requiredRecipient() !== null)
+            {
+                echo esc_html__('Required', 'daytidy');
+                return;
+            }
+
             echo $notification->enabled()
                 ? '<span class="wui daytidy-icon-scope"><span class="wui-icon daytidy-admin-icon wui-icon--checkmark-circle-fill daytidy-notification-enabled-icon daytidy-notification-enabled-icon-active" aria-label="' . esc_attr__('Enabled', 'daytidy') . '"></span></span>'
                 : '<span class="wui daytidy-icon-scope"><span class="wui-icon daytidy-admin-icon wui-icon--dash-circle-fill daytidy-notification-enabled-icon daytidy-notification-enabled-icon-inactive" aria-label="' . esc_attr__('Disabled', 'daytidy') . '"></span></span>';
@@ -201,6 +212,8 @@ class Notification extends PostType implements PostTypeInterface
     public function store(Post $entity, array $data): void
     {
         $raw = $data;
+        $notification = $this->entity($entity->id());
+        $required = $notification->requiredRecipient();
 
         $trigger = isset($raw['trigger']) ? sanitize_key($raw['trigger']) : Registry::TRIGGER_BOOKING_CREATED;
         if (!array_key_exists($trigger, Registry::triggers())) $trigger = Registry::TRIGGER_BOOKING_CREATED;
@@ -208,8 +221,23 @@ class Notification extends PostType implements PostTypeInterface
         $type = isset($raw['type']) ? sanitize_key($raw['type']) : Registry::TYPE_EMAIL;
         if (!array_key_exists($type, Registry::types())) $type = Registry::TYPE_EMAIL;
 
-        $enabled = !empty($raw['enabled']) ? 1 : 0;
-        $templates = $this->sanitizeTemplates((array) ($raw['templates'] ?? []), $trigger);
+        $enabled = $required !== null || !empty($raw['enabled']) ? 1 : 0;
+        $templates = (array) ($raw['templates'] ?? []);
+        if ($required !== null)
+        {
+            $trigger = $notification->trigger();
+            $type = Registry::TYPE_EMAIL;
+            $template = $templates[$required] ?? null;
+            $templates[$required] = ['active' => 1] + (is_array($template) ? $template : $notification->template($required));
+        }
+        else if ($type === Registry::TYPE_EMAIL && Registry::requiredRecipient($trigger) !== null
+            && $entity->meta_get('daytidy_notification_seed_key', '') === $trigger . ':' . Registry::TYPE_EMAIL)
+        {
+            // Repurposed legacy seeds are optional even if edited back to their original trigger.
+            $entity->meta_delete('daytidy_notification_seed_key');
+        }
+
+        $templates = $this->sanitizeTemplates($templates, $trigger);
         $reminder_schedule = $this->sanitizeReminderSchedule((array) ($raw['reminder_schedule'] ?? []));
 
         $entity->meta_store([
@@ -221,6 +249,44 @@ class Notification extends PostType implements PostTypeInterface
         ]);
 
         do_action('DayTidy/A__DayTidy/Posts/Notification__store/data', $entity, $data, $this);
+    }
+
+    /**
+     * @param string[] $caps
+     * @param mixed[] $args
+     * @return string[]
+     */
+    public function protectRequiredFromDeletion(array $caps, string $cap, int $user_id, array $args): array
+    {
+        if ($cap !== 'delete_post' || empty($args[0])) return $caps;
+
+        $post_id = (int) $args[0];
+        return get_post_type($post_id) === self::PT && $this->entity($post_id)->requiredRecipient() !== null
+            ? ['do_not_allow'] : $caps;
+    }
+
+    /**
+     * @param bool|WP_Post|null $decision
+     * @return bool|WP_Post|null
+     */
+    public function preventRequiredRemoval($decision, WP_Post $post)
+    {
+        return $post->post_type === self::PT && $this->entity($post->ID)->requiredRecipient() !== null
+            ? false : $decision;
+    }
+
+    /**
+     * @param mixed[] $data
+     * @param mixed[] $postarr
+     * @return mixed[]
+     */
+    public function keepRequiredPublished(array $data, array $postarr): array
+    {
+        if ($data['post_type'] === self::PT && $data['post_status'] !== 'publish' && !empty($postarr['ID'])
+            && $this->entity((int) $postarr['ID'])->requiredRecipient() !== null)
+            $data['post_status'] = 'publish';
+
+        return $data;
     }
 
     public function entity(int $id): NotificationEntity

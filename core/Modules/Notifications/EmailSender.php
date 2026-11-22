@@ -23,7 +23,7 @@ class EmailSender
      * @param mixed[] $args
      * @return mixed[]
      */
-    public function send(NotificationEntity $notification, BookingEntity $booking, string $context, array $args = []): array
+    public function send(NotificationEntity $notification, ?BookingEntity $booking, string $context, array $args = []): array
     {
         $template = isset($args['template']) && is_array($args['template'])
             ? $args['template']
@@ -35,14 +35,12 @@ class EmailSender
         $force = !empty($args['force']);
         if (!$force && empty($template['active']))
         {
-            $log_id = $this->log($notification, $booking, $context, [], $template, DeliveryLog::STATUS_SKIPPED, $source, $attempt, $parent_log_id, esc_html__('Notification recipient is inactive.', 'daytidy'));
-
             return [
                 'sent' => 0,
                 'failed' => 0,
                 'skipped' => 1,
                 'messages' => [esc_html__('Notification recipient is inactive.', 'daytidy')],
-                'log_ids' => [$log_id],
+                'log_ids' => [],
             ];
         }
 
@@ -50,7 +48,7 @@ class EmailSender
             ? [$args['recipient']]
             : (isset($args['test_to'])
             ? $this->testRecipients($args['test_to'], $context)
-            : $this->recipients->resolve($booking, $context, $template));
+            : ($booking ? $this->recipients->resolve($booking, $context, $template) : []));
 
         if (!count($recipients))
         {
@@ -65,7 +63,8 @@ class EmailSender
             ];
         }
 
-        $suppress_extra = !empty($args['suppress_extra_recipients']);
+        $guest_verification = Registry::isGuestVerification($notification->trigger());
+        $suppress_extra = $guest_verification || !empty($args['suppress_extra_recipients']);
         $placeholders = isset($args['placeholders']) && is_array($args['placeholders'])
             ? $args['placeholders']
             : [];
@@ -73,7 +72,7 @@ class EmailSender
         $temp_files = [];
         $attachments = $this->attachments($template, $booking, $temp_files);
 
-        $headers = (array) apply_filters(
+        if (!$guest_verification) $headers = (array) apply_filters(
             'DayTidy/F__DayTidy/Notifications__headers/headers',
             $headers,
             $notification,
@@ -272,7 +271,7 @@ class EmailSender
      * @param string[] $temp_files
      * @return string[]
      */
-    private function attachments(array $template, BookingEntity $booking, array &$temp_files): array
+    private function attachments(array $template, ?BookingEntity $booking, array &$temp_files): array
     {
         $attachments = [];
 
@@ -282,7 +281,7 @@ class EmailSender
             if ($path && file_exists($path)) $attachments[] = $path;
         }
 
-        if (!empty($template['attach_ical']))
+        if ($booking && !empty($template['attach_ical']))
         {
             $path = $this->ics->create($booking);
             if ($path)
@@ -342,7 +341,7 @@ class EmailSender
      */
     private function log(
         NotificationEntity $notification,
-        BookingEntity $booking,
+        ?BookingEntity $booking,
         string $context,
         array $recipient,
         array $template,
@@ -355,6 +354,9 @@ class EmailSender
         string $body = ''
     ): int
     {
+        // Active guest codes are tied to their operation. Delivery logs must not store or retry them.
+        if (Registry::isGuestVerification($notification->trigger())) return 0;
+
         if (!apply_filters('DayTidy/F__DayTidy/Notifications/EmailSender__logging/enabled', false, $notification, $booking, $context, $status, $source))
         {
             return 0;
@@ -364,7 +366,7 @@ class EmailSender
 
         return $this->logs->insert([
             'notification_id' => $notification->id(),
-            'booking_id' => $booking->id(),
+            'booking_id' => $booking ? $booking->id() : 0,
             'trigger_key' => $notification->trigger(),
             'recipient_context' => $context,
             'recipient_email' => (string) ($recipient['email'] ?? ''),

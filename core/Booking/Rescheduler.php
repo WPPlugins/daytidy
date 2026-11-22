@@ -2,6 +2,9 @@
 
 namespace DayTidy\Booking;
 
+use DayTidy\Application\DurableWrite;
+use DayTidy\Application\ServiceError;
+use DayTidy\Application\Configuration\Transaction as WriteTransaction;
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\BookingStatus;
 use DayTidy\Data\ResourceSelectionModes;
@@ -42,7 +45,17 @@ class Rescheduler
      * @param mixed[] $data
      * @param mixed[] $context
      */
-    public function reschedule(int $booking_id, array $data, array $context = []): bool
+    public function reschedule(int $booking_id, array $data, array $context = [], ?DurableWrite $operation = null, ?callable $revalidate = null): bool
+    {
+        return (new Cancellation())->withBookingLock($this->db, $booking_id,
+            fn(): bool => $this->rescheduleLocked($booking_id, $data, $context, $operation, $revalidate));
+    }
+
+    /**
+     * @param array<mixed> $data
+     * @param array<mixed> $context
+     */
+    private function rescheduleLocked(int $booking_id, array $data, array $context, ?DurableWrite $operation, ?callable $revalidate): bool
     {
         $booking_id = absint($booking_id);
         $post = $this->bookingPost($booking_id);
@@ -73,6 +86,7 @@ class Rescheduler
             );
         }
 
+        $pendingEffects = null;
         try
         {
             $errors = $this->validationErrors($new_draft);
@@ -81,34 +95,74 @@ class Rescheduler
                 return $this->reject($booking_id, implode(' ', $errors), $context, $state);
             }
 
-            do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/before', $booking_id, $old_draft, $new_draft, $context);
-
-            $this->db->query('START TRANSACTION');
-            try
+            if ($operation)
             {
-                $this->storeDraft($booking_id, $new_draft);
-                if (!$this->records->replaceWithDraft($booking_id, $new_draft, true))
+                $operation->beginBusinessWrite();
+                $writer = new WriteTransaction($this->db);
+                try
                 {
-                    throw new Exception(esc_html__('Booking records could not be updated.', 'daytidy'));
+                    $effects = $writer->run(['posts', 'postmeta', 'daytidy_booking_lines', 'daytidy_agent_operations', 'daytidy_agent_effects'],
+                        function (callable $trackPost) use ($booking_id, $context, $state, $old_draft, $new_draft, $operation, $revalidate, $writer): array
+                        {
+                            $trackPost($booking_id);
+                            $operation->lockAuthority($this->db);
+                            if ($revalidate) $revalidate();
+                            $errors = $this->validationErrors($new_draft);
+                            if ($errors) throw new ServiceError('slot_unavailable');
+                            do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/before', $booking_id, $old_draft, $new_draft, $context);
+                            $this->storeDraft($booking_id, $new_draft);
+                            if (!$this->records->replaceWithDraft($booking_id, $new_draft, true)) throw new ServiceError('temporarily_unavailable');
+                            $effects = [];
+                            if ($state[StateService::DIMENSION_BOOKING] === BookingStatus::EXPIRED)
+                            {
+                                $defer = static function (\Closure $effect) use (&$effects): void { $effects[] = $effect;
+};
+                                if (!$this->states->transition($booking_id, StateService::DIMENSION_BOOKING, BookingStatus::CONFIRMED, $context, $defer)
+                                    || $this->records->confirm($booking_id) === false) throw new ServiceError('invalid_state');
+                            }
+
+                            $history = $this->historyEntry($old_draft, $new_draft, $context);
+                            $this->appendHistory($booking_id, $history);
+                            $storedHistory = get_post_meta($booking_id, self::META_HISTORY, true);
+                            if (get_post_meta($booking_id, 'daytidy_booking', true) !== (string) $new_draft
+                                || !is_array($storedHistory) || end($storedHistory) !== $history) throw new ServiceError('temporarily_unavailable');
+                            $writer->check();
+                            $writer->assertBoundary();
+                            $effects[] = static function () use ($booking_id, $old_draft, $new_draft, $context, $history): void
+                            {
+                                do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/after', $booking_id, $old_draft, $new_draft, $context, $history);
+                                do_action('DayTidy/A__DayTidy/Booking/Booking__reschedule/after', $booking_id, $context, $history);
+                            };
+                            $operation->associate($this->db, $booking_id);
+                            return $effects;
+                        });
                 }
+                finally { $operation->releaseAuthority(); }
 
-                $this->reactivateExpiredBooking($booking_id, $state, $context);
-
-                $history = $this->historyEntry($old_draft, $new_draft, $context);
-                $this->appendHistory($booking_id, $history);
-
-                $this->db->query('COMMIT');
+                $pendingEffects = static function () use ($effects): void { foreach ($effects as $effect) $effect();
+};
             }
-            catch (Exception $e)
+            else
             {
-                $this->db->query('ROLLBACK');
-                throw $e;
+                do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/before', $booking_id, $old_draft, $new_draft, $context);
+                $this->db->query('START TRANSACTION');
+                try
+                {
+                    $this->storeDraft($booking_id, $new_draft);
+                    if (!$this->records->replaceWithDraft($booking_id, $new_draft, true))
+                        throw new Exception(esc_html__('Booking records could not be updated.', 'daytidy'));
+                    $this->reactivateExpiredBooking($booking_id, $state, $context);
+                    $history = $this->historyEntry($old_draft, $new_draft, $context);
+                    $this->appendHistory($booking_id, $history);
+                    $this->db->query('COMMIT');
+                }
+                catch (Exception $e) { $this->db->query('ROLLBACK');
+throw $e; }
+
+                clean_post_cache($booking_id);
+                do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/after', $booking_id, $old_draft, $new_draft, $context, $history);
+                do_action('DayTidy/A__DayTidy/Booking/Booking__reschedule/after', $booking_id, $context, $history);
             }
-
-            clean_post_cache($booking_id);
-
-            do_action('DayTidy/A__DayTidy/Booking/Rescheduler__reschedule/after', $booking_id, $old_draft, $new_draft, $context, $history);
-            do_action('DayTidy/A__DayTidy/Booking/Booking__reschedule/after', $booking_id, $context, $history);
 
             $this->last_error = '';
 
@@ -116,11 +170,13 @@ class Rescheduler
         }
         catch (Exception $e)
         {
+            if ($operation) throw $e;
             return $this->reject($booking_id, $e->getMessage(), $context, $state);
         }
         finally
         {
             $locks->release();
+            if ($operation && $pendingEffects !== null) $operation->dispatchEffects($pendingEffects);
         }
     }
 
@@ -135,6 +191,14 @@ class Rescheduler
         $draft = $booking->getData();
         $draft->setAvailabilityExcludedBookingId($booking->id());
         $method = $draft->getBookingMethod();
+
+        if ($draft->usesAppointments())
+        {
+            $draft->setAppointments(is_array($data['appointments'] ?? null) ? $data['appointments'] : $draft->getAppointments())
+                ->setAppointmentMode((string) ($data['appointment_mode'] ?? $draft->getAppointmentMode()));
+            (new Appointments($draft))->calculate();
+            return $draft;
+        }
 
         if ($method === BookingMethods::DATE_TIME_OPTION)
         {
@@ -180,6 +244,7 @@ class Rescheduler
      */
     private function validationErrors(Draft $draft): array
     {
+        if ($draft->usesAppointments()) return $draft->getResourceConflictErrors();
         $errors = [];
 
         if (!count($draft->getAllSessions()))
@@ -245,6 +310,19 @@ class Rescheduler
         return $errors;
     }
 
+    /**
+     * Read-only native status eligibility for an administrative preview.
+     * @param array<mixed> $context
+     */
+    public function eligibility(int $id, array $context = []): string
+    {
+        $state = $this->states->state($id);
+        $allowed = (array) apply_filters('DayTidy/F__DayTidy/Booking/Rescheduler__allowed_statuses/statuses',
+            [BookingStatus::PENDING, BookingStatus::CONFIRMED, BookingStatus::EXPIRED], $id, $state, $context);
+        if (CheckoutReservation::hasCheckoutHold($id)) return 'payment_held';
+        return in_array($state[StateService::DIMENSION_BOOKING], $allowed, true) ? '' : 'invalid_state';
+    }
+
     private function bookingPost(int $booking_id): ?WP_Post
     {
         $post = $booking_id ? get_post($booking_id) : null;
@@ -275,7 +353,8 @@ class Rescheduler
             $context
         );
 
-        if (in_array($state[StateService::DIMENSION_BOOKING], $allowed_statuses, true)) return true;
+        if (!CheckoutReservation::delegatedInFlight($booking_id)
+            && in_array($state[StateService::DIMENSION_BOOKING], $allowed_statuses, true)) return true;
 
         return $this->reject(
             $booking_id,
@@ -462,7 +541,8 @@ class Rescheduler
         return false;
     }
 
-    private function isNoopReschedule(Draft $old_draft, Draft $new_draft): bool
+    /** Shared schedule comparison for canonical execution and adapter previews. */
+    public function isNoopReschedule(Draft $old_draft, Draft $new_draft): bool
     {
         return $this->normalizedSchedule($old_draft) === $this->normalizedSchedule($new_draft)
             && $this->normalizedResources($old_draft) === $this->normalizedResources($new_draft);
@@ -498,10 +578,11 @@ class Rescheduler
     }
 
     /**
-     * @return array<int, int>
+     * @return array<int, int>|array<string, mixed[]>
      */
     private function normalizedResources(Draft $draft): array
     {
+        if ($draft->usesAppointments()) return $draft->getAppointments();
         $resources = $draft->getResources();
         ksort($resources);
 
@@ -510,7 +591,7 @@ class Rescheduler
 
     private function storeDraft(int $booking_id, Draft $draft): void
     {
-        update_post_meta($booking_id, 'daytidy_booking', (string) $draft);
+        update_post_meta($booking_id, 'daytidy_booking', wp_slash((string) $draft));
         update_post_meta($booking_id, 'daytidy_session', $draft->getFirstSession());
         update_post_meta($booking_id, 'daytidy_resources', $draft->getResources());
         update_post_meta($booking_id, 'daytidy_capacity_units', $draft->getTotalSeats());
@@ -543,6 +624,10 @@ class Rescheduler
     private function historyEntry(Draft $old_draft, Draft $new_draft, array $context): array
     {
         return [
+            'old_appointments' => $old_draft->getAppointments(),
+            'new_appointments' => $new_draft->getAppointments(),
+            'old_appointment_mode' => $old_draft->getAppointmentMode(),
+            'new_appointment_mode' => $new_draft->getAppointmentMode(),
             'old_sessions' => $old_draft->getAllSessions(),
             'new_sessions' => $new_draft->getAllSessions(),
             'old_resources' => $old_draft->getResources(),
@@ -569,7 +654,7 @@ class Rescheduler
             $history = array_slice($history, -self::HISTORY_LIMIT);
         }
 
-        update_post_meta($booking_id, self::META_HISTORY, $history);
+        update_post_meta($booking_id, self::META_HISTORY, wp_slash($history));
     }
 
     /**

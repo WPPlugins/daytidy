@@ -11,6 +11,7 @@ use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
 use DayTidy\Modules\Notifications\Defaults;
 use DayTidy\Modules\Notifications\DeliveryLog;
 use DayTidy\Modules\Notifications\EmailSender;
+use DayTidy\Modules\Notifications\GuestVerificationEmail;
 use DayTidy\Modules\Notifications\Registry;
 use DayTidy\Posts\Booking as BookingPost;
 use DayTidy\Posts\Notification as NotificationPost;
@@ -38,18 +39,27 @@ class TestSend extends AjaxHandler implements AjaxHandlerInterface
         $email = sanitize_email((string) ($data['email'] ?? ''));
 
         $notification = new NotificationEntity($notification_id);
+        $trigger = $notification->trigger();
+        $booking = $booking_id && $trigger !== Registry::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE ? new Booking($booking_id) : null;
         $template = $this->template($data, $notification, $context);
+        $placeholders = $this->placeholders($notification);
+        if (Registry::isGuestVerification($trigger))
+        {
+            $template = GuestVerificationEmail::completeTemplate($trigger, $template);
+            if (!$booking && $trigger === Registry::TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE)
+                $placeholders['booking_ref'] = 'sample-booking';
+        }
 
         $results = (new EmailSender())->send(
             $notification,
-            new Booking($booking_id),
+            $booking,
             $context,
             [
                 'force' => true,
                 'test_to' => [$email],
                 'suppress_extra_recipients' => true,
                 'template' => $template,
-                'placeholders' => $this->placeholders($notification),
+                'placeholders' => $placeholders,
                 'source' => DeliveryLog::SOURCE_TEST,
             ]
         );
@@ -80,9 +90,10 @@ class TestSend extends AjaxHandler implements AjaxHandlerInterface
             $errors[] = esc_html__('Notification is invalid.', 'daytidy');
         }
 
+        $trigger = $notification_id ? (new NotificationEntity($notification_id))->trigger() : '';
         $booking_id = absint($data['booking_id'] ?? 0);
         $booking = $booking_id ? get_post($booking_id) : null;
-        if (!$booking || $booking->post_type !== BookingPost::PT)
+        if (($booking_id || !Registry::isGuestVerification($trigger)) && (!$booking || $booking->post_type !== BookingPost::PT))
         {
             $errors[] = esc_html__('Booking is invalid.', 'daytidy');
         }
@@ -94,7 +105,6 @@ class TestSend extends AjaxHandler implements AjaxHandlerInterface
         }
 
         $context = sanitize_key((string) ($data['context'] ?? ''));
-        $trigger = $notification_id ? (new NotificationEntity($notification_id))->trigger() : '';
         if (!array_key_exists($context, Registry::contexts($trigger)))
         {
             $errors[] = esc_html__('Recipient is invalid for this trigger.', 'daytidy');
@@ -136,6 +146,7 @@ class TestSend extends AjaxHandler implements AjaxHandlerInterface
      */
     private function placeholders(NotificationEntity $notification): array
     {
+        if (Registry::isGuestVerification($notification->trigger())) return ['guest_verification_code' => '123456'];
         if ($notification->trigger() !== Registry::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE) return [];
 
         return [

@@ -89,6 +89,8 @@ class Renderer
         $draft = $booking->getData();
         $data = [
             'resources' => $draft->getResources(),
+            'appointments' => $draft->getAppointments(),
+            'appointment_mode' => $draft->getAppointmentMode(),
             'reason' => '',
             'send_notifications' => 0,
         ];

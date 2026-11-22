@@ -1,6 +1,10 @@
 <?php
 namespace DayTidy\Menu\Menus;
 
+use DayTidy\Application\Configuration\EditorRevision;
+use DayTidy\Application\Configuration\WriteLock;
+use DayTidy\Application\ServiceError;
+
 use Webilia\UI\Notice;
 
 use DayTidy\Assets;
@@ -147,6 +151,7 @@ class Resources extends Base implements Initiable
     private function outputForm(): void
     {
         $selected_id = $this->selectedResourceId();
+        $configuration_revision = $selected_id ? EditorRevision::resource($selected_id) : '';
         $resource = $selected_id > 0 ? $this->repository->resource($selected_id) : null;
         $message = $this->message();
 
@@ -180,6 +185,7 @@ class Resources extends Base implements Initiable
         $this->print('menus.resources.form', compact(
             'resource',
             'selected_id',
+            'configuration_revision',
             'message',
             'scopes',
             'show_scopes',
@@ -199,26 +205,37 @@ class Resources extends Base implements Initiable
     public function save(): void
     {
         $this->authorize();
+        try { $result = (new WriteLock())->run(fn(): array => $this->saveResource()); }
+        catch (ServiceError $error) { $result = ['daytidy_message' => 'error']; }
 
+        $this->redirect($result);
+    }
+
+    /** @return array<mixed> */
+    private function saveResource(): array
+    {
         $resource_id = $this->requestResourceId($_POST);
+        if ($resource_id && !EditorRevision::matches($_POST[EditorRevision::FIELD] ?? null, EditorRevision::resource($resource_id)))
+            return ['action' => 'edit', 'id' => $resource_id, 'daytidy_message' => 'stale_revision'];
+
         $data = $this->resourceData();
 
         if (trim((string) ($data['name'] ?? '')) === '')
         {
-            $this->redirect([
+            return [
                 'action' => $resource_id > 0 ? 'edit' : 'add',
                 'id' => $resource_id ?: false,
                 'daytidy_message' => 'missing_name',
-            ]);
+            ];
         }
 
         if ($data['scope'] === ResourceScopes::OFFERING && absint($data['offering_id'] ?? 0) <= 0)
         {
-            $this->redirect([
+            return [
                 'action' => $resource_id > 0 ? 'edit' : 'add',
                 'id' => $resource_id ?: false,
                 'daytidy_message' => 'missing_offering',
-            ]);
+            ];
         }
 
         if ($this->repository->duplicateResourceId(
@@ -228,11 +245,11 @@ class Resources extends Base implements Initiable
             $resource_id
         ))
         {
-            $this->redirect([
+            return [
                 'action' => $resource_id > 0 ? 'edit' : 'add',
                 'id' => $resource_id ?: false,
                 'daytidy_message' => 'duplicate_resource',
-            ]);
+            ];
         }
 
         if ($resource_id > 0)
@@ -260,11 +277,11 @@ class Resources extends Base implements Initiable
             $this->repository->replaceExceptions($resource_id, $this->postedExceptions());
         }
 
-        $this->redirect([
+        return [
             'action' => $resource_id > 0 ? 'edit' : 'add',
             'id' => $resource_id ?: false,
             'daytidy_message' => $message,
-        ]);
+        ];
     }
 
     public function delete(): void
@@ -272,7 +289,11 @@ class Resources extends Base implements Initiable
         $this->authorize();
 
         $resource_id = $this->requestResourceId($_REQUEST);
-        $deleted = $resource_id > 0 && $this->repository->deleteResource($resource_id);
+        try
+        {
+            $deleted = $resource_id > 0 && (new WriteLock())->run(fn(): bool => $this->repository->deleteResource($resource_id));
+        }
+        catch (ServiceError $error) { $deleted = false; }
 
         $this->redirect([
             'daytidy_message' => $deleted ? 'deleted' : 'delete_error',
@@ -287,6 +308,19 @@ class Resources extends Base implements Initiable
         check_admin_referer(self::BULK_NONCE_ACTION, self::BULK_NONCE_FIELD);
 
         $ids = $this->requestIds('resource');
+        try { $changed = (new WriteLock())->run(fn(): int => $this->changeResources($ids, $action)); }
+        catch (ServiceError $error) { $changed = 0; }
+
+        $this->redirect([
+            'resource_status' => $this->resourceStatus() === 'all' ? false : $this->resourceStatus(),
+            'm' => $this->createdMonth() ?: false,
+            'daytidy_message' => $this->bulkMessage($action, $changed),
+        ]);
+    }
+
+    /** @param array<mixed> $ids */
+    private function changeResources(array $ids, string $action): int
+    {
         $changed = 0;
 
         foreach ($ids as $id)
@@ -296,11 +330,7 @@ class Resources extends Base implements Initiable
             if ($action === 'deactivate' && $this->repository->updateResource($id, ['active' => false])) $changed++;
         }
 
-        $this->redirect([
-            'resource_status' => $this->resourceStatus() === 'all' ? false : $this->resourceStatus(),
-            'm' => $this->createdMonth() ?: false,
-            'daytidy_message' => $this->bulkMessage($action, $changed),
-        ]);
+        return $changed;
     }
 
     private function bulkMessage(string $action, int $changed): string
@@ -713,6 +743,8 @@ class Resources extends Base implements Initiable
         if ($message === 'bulk_activated') return $this->notice(__('Resources activated.', 'daytidy'));
         if ($message === 'bulk_deactivated') return $this->notice(__('Resources deactivated.', 'daytidy'));
         if ($message === 'bulk_deleted') return $this->notice(__('Resources deleted.', 'daytidy'));
+        if ($message === 'stale_revision')
+            return $this->notice(__('The resource changed while you were editing. Review the current values before saving.', 'daytidy'), 'error');
         if ($message === 'missing_name') return $this->notice(__('Resource name is required.', 'daytidy'), 'error');
         if ($message === 'duplicate_resource') return $this->notice(__('A resource with this name already exists in this scope.', 'daytidy'), 'error');
         if ($message === 'missing_offering')

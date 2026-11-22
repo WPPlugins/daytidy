@@ -36,6 +36,11 @@ $daytidy-admin-link-theme: false !default;
   .wui.daytidy-icon-scope {
     display: flex;
     color: inherit;
+
+    // A hidden icon should not leave an empty flex item in an admin control.
+    :where(body.wp-admin) &:has(> .wui-icon.daytidy-is-hidden:only-child) {
+      display: none;
+    }
   }
 
   .wui-icon:is(.daytidy-fe-icon, .daytidy-admin-icon),
@@ -65,7 +70,7 @@ $daytidy-admin-link-theme: false !default;
 
       &:hover,
       &:focus {
-        color: var(--daytidy-primary-hover-color);
+        color: var(--daytidy-primary-text-hover-color);
       }
     }
   }

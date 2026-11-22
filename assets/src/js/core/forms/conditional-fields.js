@@ -11,7 +11,7 @@ export default function initConditionalFields($, { root = document } = {})
 
         $generatedForm.data('daytidy-conditional-fields-initialized', true)
 
-        const $fields = () => $generatedForm.find($('.daytidy-generated-form-field'))
+        const $fields = () => $generatedForm.find('.daytidy-generated-form-field')
 
         cacheRequiredAttributes()
         evaluate()
@@ -136,7 +136,7 @@ export default function initConditionalFields($, { root = document } = {})
         {
             let firstInvalid = null
 
-            $generatedForm.find($('.daytidy-client-error')).remove()
+            $generatedForm.find('.daytidy-client-error').remove()
             $fields().removeClass('daytidy-has-errors')
 
             $fields().each(function()
@@ -154,7 +154,7 @@ export default function initConditionalFields($, { root = document } = {})
                 }
 
                 $field.addClass('daytidy-has-errors')
-                $field.find($('.daytidy-generated-form-field-input')).append(
+                $field.find('.daytidy-generated-form-field-input').append(
                     $('<div />', {
                         class: 'daytidy-input-error daytidy-client-error',
                         text: 'This field is required.'

@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Offering\Core\Handlers;
 
+use DayTidy\Application\Configuration\Schedule as ConfigurationSchedule;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\DateTime;
 use Carbon\Carbon;
@@ -25,6 +26,8 @@ class ScheduleMetabox extends MetaboxForm implements FormInterface
 
     public function save(Entity $entity, array $values = []): bool
     {
+        ConfigurationSchedule::validateEditorCalendar($values);
+
         // Offering Timezone
         $timezone = $values['timezone'] ?? 'global';
 

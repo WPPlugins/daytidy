@@ -32,7 +32,6 @@ const fitPopoverInViewport = ($calendar) =>
     const view = $calendar.find('.fc-view').get(0)
     const viewBounds = view && view.getBoundingClientRect()
     popover.style.transform = ''
-    if (viewBounds) popover.style.inlineSize = `${Math.min(220, viewBounds.width - padding * 2)}px`
 
     const bounds = popover.getBoundingClientRect()
     const top = Math.min(Math.max(bounds.top, padding), Math.max(padding, window.innerHeight - padding - bounds.height))
@@ -182,11 +181,6 @@ const initCalendars = ($, { root: scope = document } = {}) =>
                 stackTimeGridEvents(root)
             })
         }
-        window.addEventListener('resize', () =>
-        {
-            resetTimeGridSlotHeights(root)
-            scheduleTimeGridStack()
-        })
         const calendar = new Calendar(root, {
             plugins: [dayGridPlugin, timeGridPlugin],
             initialView: options.defaultView || 'dayGridMonth',
@@ -264,6 +258,32 @@ const initCalendars = ($, { root: scope = document } = {}) =>
         })
 
         calendar.render()
+
+        if (typeof ResizeObserver !== 'undefined')
+        {
+            let previousWidth
+            const observer = new ResizeObserver(([entry]) =>
+            {
+                const width = entry.contentRect.width
+                if (width === previousWidth) return
+                previousWidth = width
+                if (!width) return
+
+                resetTimeGridSlotHeights(root)
+                calendar.updateSize()
+                scheduleTimeGridStack()
+                fitPopoverInViewport($calendar)
+            })
+            observer.observe(root)
+        }
+        else
+        {
+            window.addEventListener('resize', () =>
+            {
+                resetTimeGridSlotHeights(root)
+                scheduleTimeGridStack()
+            })
+        }
     })
 }
 

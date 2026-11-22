@@ -2,12 +2,15 @@
 namespace DayTidy\Helpers;
 
 use DayTidy\Html;
+use DayTidy\Posts\Offering;
 use WP_Post;
 use WP_Term;
 use WP_User;
 
 class Autosuggest
 {
+    public const GUEST_OFFERINGS = 'daytidy-guest-offerings';
+
     public static function item(string $name, int $id, string $label, bool $multiple = true): string
     {
         return sprintf(
@@ -42,6 +45,8 @@ class Autosuggest
             $term = get_term($id, $source);
             if ($term instanceof WP_Term) return $term->name;
         }
+
+        if ($source === self::GUEST_OFFERINGS) $source = Offering::PT;
 
         if (post_type_exists($source))
         {

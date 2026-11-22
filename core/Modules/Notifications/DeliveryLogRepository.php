@@ -77,6 +77,13 @@ class DeliveryLogRepository
         ));
     }
 
+    public function delete(int $id): bool
+    {
+        if ($id <= 0) return false;
+
+        return (bool) $this->db->delete('daytidy_notification_delivery_logs', ['id' => $id], ['%d']);
+    }
+
     /**
      * @param mixed[] $filters
      * @return object[]

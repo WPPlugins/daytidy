@@ -12,6 +12,8 @@ defined('ABSPATH') || exit;
 
 @section('content')
 <div class="daytidy-dashboard-page daytidy-dashboard-shell {{ $first_time_setup ? 'daytidy-dashboard-shell--first-time' : 'daytidy-dashboard-shell--active' }}">
+    {!! \DayTidy\Admin\CampaignBanners::render('dashboard-top') !!}
+
     @if ($first_time_setup)
         @include('menus.dashboard.first-time')
     @else
@@ -21,5 +23,7 @@ defined('ABSPATH') || exit;
     @php
         do_action('DayTidy/A__views/menus/dashboard__content');
     @endphp
+
+    {!! \DayTidy\Admin\CampaignBanners::render('dashboard-bottom') !!}
 </div>
 @endsection

@@ -2,10 +2,12 @@
 namespace DayTidy\Db;
 
 use DayTidy\Db as Database;
+use DayTidy\AgentAccess\Store as AgentStore;
+use Throwable;
 
 class CreateTables
 {
-    private const VERSION = '1';
+    private const VERSION = '4';
     private const VERSION_OPTION = 'daytidy_schema_version';
 
     /**
@@ -13,7 +15,7 @@ class CreateTables
      */
     public static function tables(): array
     {
-        return [
+        return array_merge([
             'daytidy_sessions',
             'daytidy_customers',
             'daytidy_resources',
@@ -23,14 +25,13 @@ class CreateTables
             'daytidy_payment_transactions',
             'daytidy_notification_delivery_logs',
             'daytidy_notification_reminder_jobs',
-        ];
+        ], AgentStore::tables());
     }
 
     public static function ensureSchema(): void
     {
-        if (get_option(self::VERSION_OPTION) === self::VERSION) return;
-
-        self::install();
+        if (get_option(self::VERSION_OPTION) !== self::VERSION) self::install();
+        else self::installAgentSchema();
     }
 
     public static function run(): void
@@ -42,5 +43,13 @@ class CreateTables
     {
         (new SchemaInstaller())->install(new Database());
         update_option(self::VERSION_OPTION, self::VERSION, false);
+        self::installAgentSchema();
+    }
+
+    private static function installAgentSchema(): void
+    {
+        // Agent Access can fail closed independently of the existing booking schema.
+        try { AgentStore::install(); }
+        catch (Throwable $error) { /* Agent Access remains unavailable until its schema is installed. */ }
     }
 }

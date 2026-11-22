@@ -11,7 +11,7 @@
             <span class="daytidy-customer-portal-back-label">{{ esc_html__('Back to bookings', 'daytidy') }}</span>
         </a>
         <div class="daytidy-customer-portal-detail-heading">
-            <h1 class="daytidy-fe-title--xl">{{ esc_html($summary['offering']) }}</h1>
+            <h1 class="daytidy-fe-title--xl">{!! esc_html($summary['offering']) !!}</h1>
             <div class="daytidy-customer-portal-statuses">
                 {!! wp_kses_post($summary['booking_badge']) !!}
                 {!! wp_kses_post($summary['payment_badge']) !!}

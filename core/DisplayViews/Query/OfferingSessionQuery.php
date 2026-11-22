@@ -7,6 +7,7 @@ use DayTidy\Posts\Offering;
 use DayTidy\DisplayViews\Config as ViewConfig;
 use DayTidy\DisplayViews\DateWindow;
 use DayTidy\DisplayViews\OfferingDataIndexer;
+use DayTidy\DisplayViews\Registry;
 use DayTidy\DisplayViews\SessionCoverage;
 use DateTime;
 use DateTimeZone;
@@ -34,15 +35,16 @@ class OfferingSessionQuery
      */
     public function page(string $cursor = ''): array
     {
+        $paginated = $this->config['pagination']['method'] !== Registry::PAGINATION_DISABLED;
         $limit = max(1, min(100, (int) ($this->config['pagination']['per_page'] ?? 12)));
         (new SessionCoverage())->ensure($this->config, (new DateWindow($this->config))->coverageTarget());
 
         $records = $this->records([
-            'limit' => $limit + 1,
-            'cursor' => $cursor,
+            'limit' => $paginated ? $limit + 1 : $limit,
+            'cursor' => $paginated ? $cursor : '',
         ]);
 
-        $has_more = count($records) > $limit;
+        $has_more = $paginated && count($records) > $limit;
         if ($has_more) array_pop($records);
 
         $next_cursor = '';

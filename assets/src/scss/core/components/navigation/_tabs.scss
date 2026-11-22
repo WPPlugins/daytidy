@@ -151,7 +151,7 @@
 		&.daytidy-is-active,
 		&.daytidy-active,
 		&[aria-pressed="true"] {
-			background: var(--daytidy-feedback-success-100);
+			background: var(--daytidy-primary-100);
 			color: var(--daytidy-horizontal-tab-color-active);
 			font-weight: var(--daytidy-font-weight-semibold);
 		}
@@ -198,7 +198,7 @@
 	&[aria-pressed="true"],
 	&:has(> input:checked) {
 		background: var(--daytidy-primary-color);
-		color: var(--daytidy-white-color);
+		color: var(--daytidy-on-primary-color);
 	}
 
 	&:focus-visible,
@@ -306,7 +306,6 @@ ul.daytidy-vertical-tabs,
 			&[aria-current="page"] {
 				background: var(--daytidy-vertical-tab-bg-active);
 				color: var(--daytidy-vertical-tab-color-active);
-				font-weight: var(--daytidy-font-weight-semibold);
 			}
 
 			&:hover > i,
@@ -335,7 +334,6 @@ ul.daytidy-vertical-tabs,
 			&.daytidy-vertical-tab-sub[aria-current="page"] {
 				background: var(--daytidy-vertical-tab-sub-bg-active);
 				color: var(--daytidy-vertical-tab-color-active);
-				font-weight: var(--daytidy-font-weight-semibold);
 			}
 
 			&:focus {

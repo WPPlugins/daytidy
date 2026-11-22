@@ -7,7 +7,7 @@
         <div class="daytidy-row daytidy-notification-editor-primary-controls">
             <div class="daytidy-col-5 daytidy-notification-editor-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                 <label for="daytidy-notification-trigger" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Trigger', 'daytidy') }}</label>
-                <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[trigger]" id="daytidy-notification-trigger">
+                <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[trigger]" id="daytidy-notification-trigger" {{ $required_recipient !== null ? 'disabled' : '' }}>
                     @foreach (\DayTidy\Modules\Notifications\Registry::triggerOptions() as $key => $label)
                         <option value="{!! esc_attr($key) !!}" {{ selected($trigger, $key, false) }}>{!! esc_html($label) !!}</option>
                     @endforeach
@@ -15,23 +15,26 @@
             </div>
             <div class="daytidy-col-5 daytidy-notification-editor-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                 <label for="daytidy-notification-type" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Type', 'daytidy') }}</label>
-                <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[type]" id="daytidy-notification-type">
+                <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" name="daytidy[type]" id="daytidy-notification-type" {{ $required_recipient !== null ? 'disabled' : '' }}>
                     @foreach (\DayTidy\Modules\Notifications\Registry::types() as $key => $details)
                         <option value="{!! esc_attr($key) !!}" {{ selected($type, $key, false) }}>{!! esc_html($details['label']) !!}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="daytidy-notification-editor-enabled-row">
-                <label for="daytidy-notification-enabled" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ esc_html__('Enabled', 'daytidy') }}</label>
-                {!! \DayTidy\Form::switcher([
-                    'id' => 'daytidy-notification-enabled',
-                    'name' => 'daytidy[enabled]',
-                    'value' => $enabled ? 1 : 0,
-                ]) !!}
+            <div class="daytidy-notification-editor-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
+                <label for="daytidy-notification-enabled" class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}">{{ $required_recipient !== null ? esc_html__('Required', 'daytidy') : esc_html__('Enabled', 'daytidy') }}</label>
+                <div class="daytidy-notification-editor-enabled-row">
+                    {!! \DayTidy\Form::switcher([
+                        'id' => 'daytidy-notification-enabled',
+                        'name' => 'daytidy[enabled]',
+                        'value' => $enabled ? 1 : 0,
+                        'disabled' => $required_recipient !== null,
+                    ]) !!}
+                </div>
             </div>
         </div>
         @if ($trigger === \DayTidy\Modules\Notifications\Registry::TRIGGER_BOOKING_REMINDER_BEFORE_START)
-            <section class="daytidy-notification-timing" aria-labelledby="daytidy-notification-timing-title">
+            <section class="daytidy-notification-timing daytidy-notification-enabled-options {{ $enabled ? '' : 'daytidy-is-hidden' }}" aria-labelledby="daytidy-notification-timing-title">
                 <h3 id="daytidy-notification-timing-title" class="{{ \DayTidy\Html::get_daytidy_class('title--lg', 'admin') }} daytidy-font-bold daytidy-leading-tight">{{ esc_html__('Notification Timing', 'daytidy') }}</h3>
                 <div class="daytidy-notification-editor-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-notification-reminder-value">{{ esc_html__('Reminder Time', 'daytidy') }}</label>
@@ -54,33 +57,59 @@
         @endif
     </div>
 
+    @if ($required_recipient !== null)
+        {!! \Webilia\UI\Notice::render([
+            'tone' => 'info',
+            'message' => __('This template and its required recipient stay enabled so customers can receive verification codes.', 'daytidy'),
+        ]) !!}
+    @else
+        {!! \Webilia\UI\Notice::render([
+            'tone' => 'info',
+            'class' => 'daytidy-notification-disabled-notice ' . ($enabled ? 'daytidy-is-hidden' : ''),
+            'message' => __('DayTidy won’t send emails from this template while it’s turned off.', 'daytidy'),
+            'detail' => \DayTidy\Modules\Notifications\Registry::requiredRecipient($trigger) !== null
+                ? __('Customers can still receive verification codes by email.', 'daytidy')
+                : '',
+        ]) !!}
+    @endif
+
+    @php($show_recipient_tabs = count($contexts) !== 1)
     <div class="daytidy-notification-enabled-options {{ $enabled ? '' : 'daytidy-is-hidden' }}">
-        <div class="daytidy-notification-recipient-tabs daytidy-metabox-stuck">
-            <ul class="daytidy-vertical-tabs {{ \DayTidy\Html::get_daytidy_class('vertical-tabs', 'admin') }}" role="tablist" aria-orientation="vertical" aria-label="{{ esc_attr__('Notification recipients', 'daytidy') }}">
-                @foreach ($contexts as $context => $details)
-                    <li>
-                        <a href="#daytidy-notification-context-{{ esc_attr($context) }}"
-                           id="daytidy-notification-tab-{{ esc_attr($context) }}"
-                           class="daytidy-vertical-tab {{ $loop->first ? 'daytidy-is-active' : '' }} {{ \DayTidy\Html::get_daytidy_class('vertical-tab', 'admin') }}"
-                           role="tab"
-                           aria-controls="daytidy-notification-context-{{ esc_attr($context) }}"
-                           aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                           tabindex="{{ $loop->first ? '0' : '-1' }}">
-                            @include('partials.tab-icon', ['key' => $context])
-                            {{ esc_html($details['label']) }}
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+        <div class="daytidy-notification-recipient-tabs {{ $show_recipient_tabs ? 'daytidy-metabox-stuck' : 'daytidy-px-0' }}">
+            @if ($show_recipient_tabs)
+                <ul class="daytidy-vertical-tabs {{ \DayTidy\Html::get_daytidy_class('vertical-tabs', 'admin') }}" role="tablist" aria-orientation="vertical" aria-label="{{ esc_attr__('Notification recipients', 'daytidy') }}">
+                    @foreach ($contexts as $context => $details)
+                        <li>
+                            <a href="#daytidy-notification-context-{{ esc_attr($context) }}"
+                               id="daytidy-notification-tab-{{ esc_attr($context) }}"
+                               class="daytidy-vertical-tab {{ $loop->first ? 'daytidy-is-active' : '' }} {{ \DayTidy\Html::get_daytidy_class('vertical-tab', 'admin') }}"
+                               role="tab"
+                               aria-controls="daytidy-notification-context-{{ esc_attr($context) }}"
+                               aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                               tabindex="{{ $loop->first ? '0' : '-1' }}">
+                                @include('partials.tab-icon', ['key' => $context])
+                                <span class="daytidy-notification-tab-label">{{ esc_html($details['label']) }}</span>
+                                <span class="wui daytidy-icon-scope daytidy-notification-tab-enabled {{ empty($templates[$context]['active']) ? 'daytidy-is-hidden' : '' }}"
+                                      aria-hidden="{{ empty($templates[$context]['active']) ? 'true' : 'false' }}">
+                                    <span class="wui-icon daytidy-admin-icon wui-icon--checkmark-circle-fill" aria-hidden="true"></span>
+                                    <span class="screen-reader-text">{{ esc_html__('Enabled', 'daytidy') }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
 
             <div class="daytidy-vertical-tab-contents-wrapper {{ \DayTidy\Html::get_daytidy_class('vertical-tab-contents-wrapper', 'admin') }}">
                 @foreach ($contexts as $context => $details)
                     @php($template = $templates[$context])
                     <div id="daytidy-notification-context-{{ esc_attr($context) }}"
                          class="daytidy-vertical-tab-contents {{ $loop->first ? 'daytidy-is-active' : '' }} {{ \DayTidy\Html::get_daytidy_class('vertical-tab-contents', 'admin') }}"
-                         role="tabpanel"
-                         aria-labelledby="daytidy-notification-tab-{{ esc_attr($context) }}"
-                         aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+                         @if ($show_recipient_tabs)
+                             role="tabpanel"
+                             aria-labelledby="daytidy-notification-tab-{{ esc_attr($context) }}"
+                             aria-hidden="{{ $loop->first ? 'false' : 'true' }}"
+                         @endif>
 
                         <div class="daytidy-notification-context-header">
                             <div class="daytidy-vertical-tab-intro {{ \DayTidy\Html::get_daytidy_class('vertical-tab-intro', 'admin') }}">
@@ -95,10 +124,11 @@
                                            id="daytidy-notification-active-{!! esc_attr(sanitize_key($context)) !!}"
                                            name="daytidy[templates][{!! esc_attr($context) !!}][active]"
                                            value="1"
-                                           {{ !empty($template['active']) ? 'checked' : '' }}>
+                                           {{ !empty($template['active']) ? 'checked' : '' }}
+                                           {{ $context === $required_recipient ? 'disabled' : '' }}>
                                     <span class="{{ \DayTidy\Html::get_daytidy_class('slider', 'admin') }}" aria-hidden="true"></span>
                                 </span>
-                                <span class="daytidy-notification-active-label">{{ esc_html__('Active', 'daytidy') }}</span>
+                                <span class="daytidy-notification-active-label">{{ $context === $required_recipient ? esc_html__('Required', 'daytidy') : esc_html__('Active', 'daytidy') }}</span>
                             </label>
                         </div>
 
@@ -128,6 +158,12 @@
 
                         <div class="daytidy-notification-field {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy_notification_{{ esc_attr($context) }}_content">{{ esc_html__('Content', 'daytidy') }}</label>
+                            @if (\DayTidy\Modules\Notifications\Registry::isGuestVerification($trigger))
+                                <p class="description">{{ esc_html__('Use {guest_verification_code} to place the one-time code in the email content.', 'daytidy') }}</p>
+                            @endif
+                            @if ($trigger === \DayTidy\Modules\Notifications\Registry::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE)
+                                <p class="description">{{ esc_html__('This email is sent before the booking is created. Use site and recipient placeholders.', 'daytidy') }}</p>
+                            @endif
                             <?php
                                 wp_editor($template['content'], 'daytidy_notification_' . $context . '_content', [
                                     'textarea_name' => 'daytidy[templates][' . $context . '][content]',
@@ -189,6 +225,9 @@
                             <div class="daytidy-notification-test-grid {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                                 <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-notification-test-booking">{{ esc_html__('Booking', 'daytidy') }}</label>
                                 <select id="daytidy-notification-test-booking" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select daytidy-notification-test-booking">
+                                    @if (\DayTidy\Modules\Notifications\Registry::isGuestVerification($trigger))
+                                        <option value="0">{{ esc_html__('Sample verification email', 'daytidy') }}</option>
+                                    @endif
                                     @foreach ($bookings as $booking_id => $booking_title)
                                         <option value="{!! esc_attr($booking_id) !!}">{!! esc_html($booking_title) !!}</option>
                                     @endforeach

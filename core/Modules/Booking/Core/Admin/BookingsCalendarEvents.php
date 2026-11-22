@@ -256,11 +256,13 @@ class BookingsCalendarEvents
             $end = (string) ($record->session_ends_at ?? '');
             if ($booking_id <= 0 || $start === '' || $end === '') continue;
 
-            $key = $booking_id . '|' . $start . '|' . $end;
+            $appointment_id = (string) ($record->appointment_id ?? '');
+            $key = $booking_id . '|' . $start . '|' . $end . '|' . $appointment_id;
             if (!isset($groups[$key]))
             {
                 $groups[$key] = [
                     'booking_id' => $booking_id,
+                    'appointment_id' => $appointment_id,
                     'start' => $start,
                     'end' => $end,
                     'offering_id' => absint($record->offering_id ?? 0),
@@ -306,7 +308,7 @@ class BookingsCalendarEvents
         $payment_status = self::statusClassKey((string) ($state[StateService::DIMENSION_PAYMENT] ?? PaymentStatus::UNPAID));
 
         return [
-            'id' => $booking_id . '-' . md5((string) $group['start'] . (string) $group['end']),
+            'id' => $booking_id . '-' . md5((string) $group['start'] . (string) $group['end'] . (string) ($group['appointment_id'] ?? '')),
             'title' => self::plainText($customer),
             'start' => $this->calendarDate($display_window['start'], $timezone),
             'end' => $this->calendarDate($display_window['end'], $timezone),

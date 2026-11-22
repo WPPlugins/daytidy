@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Booking\Form;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\Assets;
 
 use DayTidy\Booking\Request;
@@ -98,9 +99,11 @@ class Steps
             if ($option_session)
             {
                 $time_label = strtolower(wp_strip_all_tags($this->offering->getTypeLabel('time')));
+                if ($this->booking->usesAppointments() && (($this->request->appointment_action ?? '') !== 'refresh' || !count(array_filter($this->booking->getAppointments(), static fn(array $item): bool => $item['start'] === ''))))
+                    $errors = $this->booking->getResourceConflictErrors();
                 foreach ($this->booking->getOptions() as $option_id => $quantity)
                 {
-                    if (absint($quantity) <= 0 || count($this->booking->sessionsForOption((int) $option_id))) continue;
+                    if ($this->booking->usesAppointments() || absint($quantity) <= 0 || count($this->booking->sessionsForOption((int) $option_id))) continue;
 
                     $option = $this->offering->getOptions()->get((int) $option_id);
                     $option_title = $option ? $option->title() : $this->offering->getTypeLabel('option');
@@ -197,7 +200,7 @@ class Steps
      */
     public function option(array $options = []): string
     {
-        if ($this->booking->getBookingMethod() === BookingMethods::OPTION_SESSION)
+        if (!$this->booking->usesAppointments() && $this->booking->getBookingMethod() === BookingMethods::OPTION_SESSION)
         {
             $this->booking
                 ->setSessions([])
@@ -237,10 +240,9 @@ class Steps
             'request' => $this->request,
             'errors' => $errors,
             'options' => $options,
-            'selection_summary' => $this->selectionSummary(),
             'pricing' => $pricing,
             'price' => (new Price())->byOffering($this->offering),
-        ]);
+        ] + $this->selectionDetails());
     }
 
     /**
@@ -288,12 +290,23 @@ class Steps
             'applied_coupon' => $applied_coupon,
             'gateways' => $gateways,
             'steps' => $this,
-            'selection_summary' => $this->selectionSummary(),
-        ]);
+        ] + $this->selectionDetails());
+    }
+
+    /** @return array{appointment_summary: array<string, array{title: string, schedule: string, resource: string}>, selection_summary: string} */
+    private function selectionDetails(): array
+    {
+        $appointments = $this->booking->usesAppointments() ? (new Appointments($this->booking))->summary() : [];
+
+        return [
+            'appointment_summary' => $appointments,
+            'selection_summary' => $appointments ? '' : $this->selectionSummary(),
+        ];
     }
 
     private function selectionSummary(bool $include_options = true): string
     {
+        if ($include_options && $this->booking->usesAppointments()) return implode(' | ', (new Appointments($this->booking))->labels());
         if ($include_options && $this->booking->getBookingMethod() === BookingMethods::OPTION_SESSION)
         {
             return $this->optionSessionSummary();
@@ -390,8 +403,7 @@ class Steps
             'offering' => $this->offering,
             'request' => $this->request,
             'message' => $message,
-            'selection_summary' => $this->selectionSummary(),
             'options' => $options,
-        ]);
+        ] + $this->selectionDetails());
     }
 }

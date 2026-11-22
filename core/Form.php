@@ -62,6 +62,8 @@ class Form extends CoreForm
     /** @param mixed[] $args */
     public static function input(array $args, string $type = 'text'): string
     {
+        if ($type === 'tel') return self::tel($args);
+
         return parent::input($type === 'hidden' ? $args : self::daytidyFieldArgs($args), $type);
     }
 
@@ -86,6 +88,12 @@ class Form extends CoreForm
     /** @param mixed[] $args */
     public static function tel(array $args): string
     {
+        if (!count($args)) return '';
+
+        $args['attributes'] = isset($args['attributes']) && is_array($args['attributes']) ? $args['attributes'] : [];
+        $args['attributes']['inputmode'] = 'tel';
+        $args['attributes'] += ['autocomplete' => 'tel'];
+
         return parent::tel(self::daytidyFieldArgs($args));
     }
 
@@ -254,9 +262,14 @@ class Form extends CoreForm
         $min_characters = absint($args['min_characters'] ?? 2);
         $limit = absint($args['limit'] ?? 0);
         $multiple = $limit !== 1;
+        $description = (string) ($args['description'] ?? '');
+        $description_id = $id . '-description';
         $input_attributes = isset($args['input_attributes']) && is_array($args['input_attributes'])
-            ? self::plainAttributes($args['input_attributes'])
-            : '';
+            ? $args['input_attributes']
+            : [];
+        if ($description !== '')
+            $input_attributes['aria-describedby'] = trim((string) ($input_attributes['aria-describedby'] ?? '') . ' ' . $description_id);
+        $input_attributes = self::plainAttributes($input_attributes);
         $values = isset($args['values']) && is_array($args['values'])
             ? array_map('absint', $args['values'])
             : [];
@@ -292,6 +305,7 @@ class Form extends CoreForm
             sprintf('<input type="search" id="%1$s" class="wui-input widefat daytidy-autosuggest-input%4$s" placeholder="%2$s" autocomplete="off"%3$s>', esc_attr($id), esc_attr($placeholder), $input_attributes, Html::is_admin_context() ? ' daytidy-input ' . Html::get_daytidy_class('fields', 'admin') : ' ' . Html::get_daytidy_class('fields', 'fe')),
             '<div class="daytidy-autosuggest-results" aria-live="polite"></div>',
             '</div>',
+            $description !== '' ? sprintf('<p id="%1$s" class="%3$s">%2$s</p>', esc_attr($description_id), esc_html($description), Html::get_daytidy_class('description--sm-relaxed')) : '',
             sprintf('<div class="daytidy-autosuggest-selected">%s</div>', $selected),
             '</div>',
         ]);
@@ -475,7 +489,7 @@ class Form extends CoreForm
     }
 
     /**
-     * @param array<string> $args
+     * @param mixed[] $args
      * @return string
      */
     public static function spinner(array $args = []): string
@@ -484,13 +498,17 @@ class Form extends CoreForm
 
         $attributes = self::concat_attributes($args);
         $vertical = Arr::truthy($args, 'vertical');
+        $editable = !array_key_exists('editable', $args) || (bool) $args['editable'];
+        $value = $args['value'] ?? '';
+        $down_disabled = !$editable && isset($args['min']) && (int) $value <= (int) $args['min'];
+        $up_disabled = !$editable && isset($args['max']) && (int) $value >= (int) $args['max'];
 
         $down = '<span class="daytidy-ns-btn">
-            <button type="button" class="daytidy-number-spinner-button" data-dir="dwn" aria-label="' . esc_attr__('Decrease', 'daytidy') . '"><span class="wui daytidy-icon-scope" aria-hidden="true"><span class="wui-icon ' . Html::get_daytidy_class('icon') . ' wui-icon--dash-s"></span></span></button>
+            <button type="button" class="daytidy-number-spinner-button" data-dir="dwn" aria-label="' . esc_attr($args['decrease_label'] ?? __('Decrease', 'daytidy')) . '"' . ($down_disabled ? ' disabled' : '') . '><span class="wui daytidy-icon-scope" aria-hidden="true"><span class="wui-icon ' . Html::get_daytidy_class('icon') . ' wui-icon--dash-s"></span></span></button>
         </span>';
 
         $up = '<span class="daytidy-ns-btn">
-            <button type="button" class="daytidy-number-spinner-button" data-dir="up" aria-label="' . esc_attr__('Increase', 'daytidy') . '"><span class="wui daytidy-icon-scope" aria-hidden="true"><span class="wui-icon ' . Html::get_daytidy_class('icon') . ' wui-icon--add-plus-s"></span></span></button>
+            <button type="button" class="daytidy-number-spinner-button" data-dir="up" aria-label="' . esc_attr($args['increase_label'] ?? __('Increase', 'daytidy')) . '"' . ($up_disabled ? ' disabled' : '') . '><span class="wui daytidy-icon-scope" aria-hidden="true"><span class="wui-icon ' . Html::get_daytidy_class('icon') . ' wui-icon--add-plus-s"></span></span></button>
         </span>';
 
         if ($vertical)
@@ -507,16 +525,17 @@ class Form extends CoreForm
         return '<div class="daytidy-number-spinner ' . ($vertical ? 'daytidy-vertical-spinner ' : '') . (isset($args['class']) ? esc_attr($args['class']) : '') . '">
             ' . $button1 . '
             <input
-                type="text"
+                type="' . ($editable ? 'text' : 'hidden') . '"
                 name="' . esc_attr($args['name']) . '"
                 id="' . (isset($args['id']) ? esc_attr($args['id']) : '') . '"
                 class="' . esc_attr((string) (self::daytidyFieldArgs(['class' => $args['input_class'] ?? 'daytidy-pl-ns-value'])['class'] ?? 'daytidy-pl-ns-value')) . '"
-                value="' . (isset($args['value']) ? esc_attr($args['value']) : '') . '"
+                value="' . esc_attr($value) . '"
                 data-min="' . (isset($args['min']) ? esc_attr($args['min']) : '') . '"
                 data-max="' . (isset($args['max']) ? esc_attr($args['max']) : '') . '"
                 data-step="' . (isset($args['step']) ? esc_attr($args['step']) : '1') . '"
                 '.trim($attributes).'
             >
+            ' . (!$editable ? '<output class="daytidy-number-spinner-value" for="' . esc_attr($args['id'] ?? '') . '" aria-label="' . esc_attr($args['label'] ?? __('Quantity', 'daytidy')) . '" aria-live="polite" aria-atomic="true" data-daytidy-spinner-value>' . esc_html($value) . '</output>' : '') . '
             ' . $button2 . '
         </div>';
     }

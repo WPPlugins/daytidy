@@ -12,14 +12,14 @@
                     @if ($taxonomy_terms['labels'])
                         <ul class="daytidy-single-offering-labels" aria-label="{{ esc_attr__('Offering labels', 'daytidy') }}">
                             @foreach ($taxonomy_terms['labels'] as $label)
-                                <li class="daytidy-single-offering-label"><span class="wui-badge">{{ $label }}</span></li>
+                                <li class="daytidy-single-offering-label"><span class="wui-badge">{!! esc_html($label) !!}</span></li>
                             @endforeach
                         </ul>
                     @endif
                 </div>
             @endif
             @if ($summary !== '')
-                <p class="{{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }} daytidy-text-content-muted daytidy-single-offering-summary">{{ $summary }}</p>
+                <p class="{{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }} daytidy-text-content-muted daytidy-single-offering-summary">{!! esc_html($summary) !!}</p>
             @endif
         </div>
     @endif
@@ -33,11 +33,13 @@
                     @endif
                     @if (isset($elements['content']))
                         <div class="{{ \DayTidy\Html::get_daytidy_class('surface', 'fe') }} {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }} daytidy-single-offering-about">
-                            <h2 class="daytidy-single-offering-card-title {{ \DayTidy\Html::get_daytidy_class('heading-2', 'fe') }}">{{ $content_heading }}</h2>
+                            @if ($content_heading !== '')
+                                <h2 class="daytidy-single-offering-card-title {{ \DayTidy\Html::get_daytidy_class('heading-2', 'fe') }}">{{ $content_heading }}</h2>
+                            @endif
                             @if ($taxonomy_terms['categories'])
                                 <ul class="daytidy-single-offering-categories" aria-label="{{ esc_attr__('Offering categories', 'daytidy') }}">
                                     @foreach ($taxonomy_terms['categories'] as $category)
-                                        <li class="daytidy-single-offering-category">{{ $category }}</li>
+                                        <li class="daytidy-single-offering-category">{!! esc_html($category) !!}</li>
                                     @endforeach
                                 </ul>
                             @endif
@@ -45,7 +47,7 @@
                             @if ($taxonomy_terms['tags'])
                                 <ul class="daytidy-single-offering-tags" aria-label="{{ esc_attr__('Offering tags', 'daytidy') }}">
                                     @foreach ($taxonomy_terms['tags'] as $tag)
-                                        <li class="daytidy-single-offering-tag">{{ $tag }}</li>
+                                        <li class="daytidy-single-offering-tag">{!! esc_html($tag) !!}</li>
                                     @endforeach
                                 </ul>
                             @endif
@@ -56,12 +58,6 @@
                             @foreach ($overview_cards as $key => $element)
                                 @if ($key === 'schedule_and_pricing')
                                     <div class="{{ \DayTidy\Html::get_daytidy_class('surface', 'fe') }} {{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }} daytidy-single-offering-supporting-card daytidy-single-offering-schedule-pricing">
-                                        @if ($schedule_pricing_heading !== '')
-                                            <h2 class="daytidy-single-offering-card-title {{ \DayTidy\Html::get_daytidy_class('heading-2', 'fe') }}">{{ $schedule_pricing_heading }}</h2>
-                                        @endif
-                                        @if ($schedule_heading !== '')
-                                            <h2 class="daytidy-single-offering-card-title {{ \DayTidy\Html::get_daytidy_class('heading-2', 'fe') }}">{{ $schedule_heading }}</h2>
-                                        @endif
                                         @if (isset($schedule_and_pricing['schedule']))
                                             {!! $schedule_and_pricing['schedule'] !!}
                                         @endif
@@ -72,11 +68,10 @@
                                             <div class="daytidy-single-offering-price-row">
                                                 <span class="daytidy-single-offering-detail-icon wui daytidy-icon-scope" aria-hidden="true"><i class="wui-icon wui-icon--ticket daytidy-fe-icon"></i></span>
                                                 <div class="daytidy-single-offering-price-content">
-                                                    <h3 class="daytidy-single-offering-price-label">{{ esc_html__('Cost', 'daytidy') }}</h3>
                                                     @if (isset($schedule_and_pricing['cost']) || $pricing_options)
                                                         <ul class="{{ \DayTidy\Html::get_daytidy_class('body-md', 'fe') }} daytidy-single-offering-pricing-options">
                                                             @if (isset($schedule_and_pricing['cost']))
-                                                                <li class="daytidy-single-offering-pricing-option"><span class="daytidy-single-offering-offering-cost-title">{{ $offering_cost_title }}</span> <span class="daytidy-single-offering-option-separator" aria-hidden="true">:</span> <span class="daytidy-single-offering-pricing-option-value">{!! $schedule_and_pricing['cost'] !!}</span></li>
+                                                                <li class="daytidy-single-offering-pricing-option"><span class="daytidy-single-offering-offering-cost-title">{{ __('Offering cost', 'daytidy') }}</span> <span class="daytidy-single-offering-option-separator" aria-hidden="true">:</span> <span class="daytidy-single-offering-pricing-option-value">{!! $schedule_and_pricing['cost'] !!}</span></li>
                                                             @endif
                                                             @foreach ($pricing_options as $option)
                                                                 <li class="daytidy-single-offering-pricing-option"><span class="daytidy-single-offering-pricing-option-title">{{ $option['title'] }}</span> <span class="daytidy-single-offering-option-separator" aria-hidden="true">:</span> <span class="daytidy-single-offering-pricing-option-value">{{ $option['price'] }}</span></li>

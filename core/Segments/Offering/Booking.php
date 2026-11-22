@@ -5,6 +5,7 @@ use DayTidy\Bar;
 use DayTidy\Booking\Draft as DraftBooking;
 use DayTidy\Booking\Form\Generator as BookingGenerator;
 use DayTidy\Booking\Request;
+use DayTidy\Data\BookingMethods;
 use DayTidy\Interfaces\Segment as SegmentInterface;
 use DayTidy\Segments\Offering as OfferingSegment;
 
@@ -19,19 +20,37 @@ class Booking extends OfferingSegment implements SegmentInterface
         $this->shortcode('daytidy-booking');
     }
 
+    /**
+     * @return mixed[]
+     */
+    protected function defaultShortcodeAttributes(): array
+    {
+        return array_merge(parent::defaultShortcodeAttributes(), [
+            'layout' => 'default',
+            'method' => '',
+            'intro' => '1',
+            'progress' => '',
+        ]);
+    }
+
     public function output(array $args = []): string
     {
         if (!$this->hasOffering()) return '';
 
         Bar::instance()->add($this->offering()->id());
 
-        // Booking Method
-        $method = $this->offering()->getBookingMethod();
+        // A valid embed override takes precedence over offering/global settings.
+        $method = $args['method'] ?? '';
+        if (!in_array($method, BookingMethods::types(), true))
+        {
+            $method = $this->offering()->getBookingMethod();
+        }
 
         // Booking
         $booking = (new DraftBooking())
             ->setBookingMethod($method)
-            ->setOffering($this->offering());
+            ->setOffering($this->offering())
+            ->enableAppointments();
         $this->applyRequestContext($booking);
 
         // Enqueue Assets

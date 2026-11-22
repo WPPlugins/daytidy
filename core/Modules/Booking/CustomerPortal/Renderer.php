@@ -2,6 +2,7 @@
 
 namespace DayTidy\Modules\Booking\CustomerPortal;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\Assets;
 
 use DayTidy\DateTime as DayTidyDateTime;
@@ -158,6 +159,8 @@ class Renderer
      */
     private function sessions(BookingEntity $booking, string $format = ''): array
     {
+        $draft = $booking->getData();
+        if ($draft->usesAppointments()) return array_values((new Appointments($draft))->labels());
         $offering = $booking->offering();
         $tz = $offering ? $offering->getTimeZone() : null;
         $sessions = [];
@@ -227,12 +230,14 @@ class Renderer
         $repository = new ResourcesRepository();
         $items = [];
 
-        foreach ($booking->getData()->getResources() as $option_id => $resource_id)
+        $draft = $booking->getData();
+        foreach ($draft->getResources() as $option_id => $resource_id)
         {
             $resource = $repository->resource(absint($resource_id));
             if (!$resource) continue;
 
-            $option = $offering ? $offering->getOptions()->get(absint($option_id)) : null;
+            $service_id = $draft->usesAppointments() ? ($draft->getAppointments()[$option_id]['option_id'] ?? 0) : absint($option_id);
+            $option = $offering ? $offering->getOptions()->get($service_id) : null;
             $items[] = [
                 'name' => $resource->name(),
                 'role' => $option ? $option->title() : '',

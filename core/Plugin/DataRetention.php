@@ -118,7 +118,7 @@ class DataRetention
         {
             $ids = get_posts([
                 'post_type' => $post_type,
-                'post_status' => ['any', 'trash'],
+                'post_status' => $post_type === Booking::PT ? ['any', 'trash', Booking::PENDING_REGISTRATION] : ['any', 'trash'],
                 'fields' => 'ids',
                 'posts_per_page' => -1,
                 'orderby' => 'ID',

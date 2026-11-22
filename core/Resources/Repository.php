@@ -11,6 +11,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Exception;
 use Throwable;
+use RuntimeException;
 
 class Repository
 {
@@ -232,6 +233,32 @@ class Repository
         );
 
         return is_object($row) ? Resource::fromRecord($row) : null;
+    }
+
+    /**
+     * Allowlisted stored configuration, before model defaults/normalization. Internal
+     * ownership columns authorize reads and MUST NOT be copied to an external DTO.
+     * @return list<array<string, mixed>>
+     */
+    public function configurationRows(string $collection, ?int $resource_id = null, ?int $limit = null, int $after = 0): array
+    {
+        $columns = [
+            'resources' => ['daytidy_resources', 'id,name,type,scope,offering_id,owner_user_id,timezone,capacity,active'],
+            'availability' => ['daytidy_resource_availability', 'id,resource_id,weekday,starts_at,ends_at,capacity,active'],
+            'exceptions' => ['daytidy_resource_exceptions', 'id,resource_id,starts_at,ends_at,type,capacity,active'],
+        ];
+        if (!isset($columns[$collection]) || ($collection !== 'resources' && (!$resource_id || $resource_id < 1)))
+            throw new RuntimeException('Invalid configuration collection.');
+        [$table, $fields] = $columns[$collection];
+        $conditions = [];
+        if ($collection !== 'resources') $conditions[] = $this->db->prepare('resource_id=%d', $resource_id);
+        else if ($resource_id !== null) $conditions[] = $this->db->prepare('id=%d', $resource_id);
+        if ($after > 0) $conditions[] = $this->db->prepare('id>%d', $after);
+        $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+        $bound = $limit === null ? '' : $this->db->prepare(' LIMIT %d', $limit);
+        $rows = $this->db->getResults("SELECT $fields FROM `#__$table`$where ORDER BY id$bound", ARRAY_A);
+        if ($this->db->wpdb()->last_error) throw new RuntimeException('Configuration storage unavailable.');
+        return $rows;
     }
 
     /**

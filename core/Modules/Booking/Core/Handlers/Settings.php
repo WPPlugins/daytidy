@@ -7,6 +7,7 @@ use DayTidy\Calendar\AdminLinks as CalendarFeedLinks;
 use DayTidy\Calendar\TokenService as CalendarTokenService;
 use DayTidy\Capabilities;
 use DayTidy\Data\BookingMethods;
+use DayTidy\Data\BookingProgressStyles;
 use DayTidy\Forms\Fields\Dropdown;
 use DayTidy\Forms\Fields\Number;
 use DayTidy\Forms\Fields\Pages;
@@ -18,6 +19,7 @@ use DayTidy\Forms\Generators\Simple as FormGenerator;
 use DayTidy\Modules\Booking\CustomerPortal\PageSetup as CustomerPortalPageSetup;
 use DayTidy\Modules\Booking\CustomerPortal\PortalSettings;
 use DayTidy\Modules\Booking\CustomerPortal\UrlService as CustomerPortalUrlService;
+use DayTidy\Modules\Booking\Offering\FormBuilder;
 use Webilia\WP\Helpers\Arr;
 
 class Settings extends Form
@@ -65,6 +67,14 @@ class Settings extends Form
                 'id' => 'daytidy_booking_method',
                 'name' => 'daytidy[modules][booking][method]',
                 'value' => Arr::isset($this->data, 'method') ? $this->data['method'] : '',
+            ]),
+            new Dropdown([
+                'label' => esc_html__('Progress Style', 'daytidy'),
+                'description' => esc_html__('Choose the default layout for booking progress. Individual offerings and booking shortcodes can override this setting.', 'daytidy'),
+                'options' => BookingProgressStyles::get(),
+                'id' => 'daytidy_booking_progress_style',
+                'name' => 'daytidy[modules][booking][progress_style]',
+                'value' => BookingProgressStyles::normalize($this->data['progress_style'] ?? null) ?? BookingProgressStyles::HORIZONTAL_1,
             ]),
             new Dropdown([
                 'label' => esc_html__('Auto Confirm Booking', 'daytidy'),
@@ -170,7 +180,7 @@ class Settings extends Form
     {
         if (!current_user_can(Capabilities::MANAGE_BOOKINGS)) return '';
 
-        $return_to = admin_url('admin.php?page=daytidy-settings&tab=modules');
+        $return_to = admin_url('admin.php?page=daytidy-settings&tab=' . FormBuilder::TAB);
 
         return '<h3 class="daytidy-my-0 ' . Html::get_daytidy_class('title--md', 'admin') . ' daytidy-leading-normal">' . esc_html__('Calendar Feeds', 'daytidy') . '</h3>'
             . (new CalendarFeedLinks())->control(
@@ -196,6 +206,11 @@ class Settings extends Form
         if (!in_array($method, array_keys(BookingMethods::get())))
         {
             $results->addError(esc_html__('Booking method is not valid.', 'daytidy'));
+        }
+
+        if (BookingProgressStyles::normalize($options['progress_style'] ?? BookingProgressStyles::HORIZONTAL_1) === null)
+        {
+            $results->addError(esc_html__('Booking progress style is not valid.', 'daytidy'));
         }
 
         $page_id = absint($options[PortalSettings::PAGE_ID] ?? 0);

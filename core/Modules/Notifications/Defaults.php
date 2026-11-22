@@ -103,6 +103,11 @@ class Defaults
 
     public static function subject(string $trigger, string $context): string
     {
+        if ($trigger === Registry::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE)
+            return esc_html__('Daytidy guest booking code', 'daytidy');
+        if ($trigger === Registry::TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE)
+            return esc_html__('DayTidy guest cancellation code', 'daytidy');
+
         if ($trigger === Registry::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE)
         {
             return esc_html__('[{site_name}] Your booking verification code', 'daytidy');
@@ -122,6 +127,20 @@ class Defaults
 
     public static function content(string $trigger, string $context, ?bool $include_portal_link = null): string
     {
+        if ($trigger === Registry::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE)
+        {
+            return self::renderContent([self::paragraph(
+                __('Your Daytidy guest booking code is {guest_verification_code}. It applies only to this booking request.', 'daytidy')
+            )]);
+        }
+
+        if ($trigger === Registry::TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE)
+        {
+            return self::renderContent([self::paragraph(
+                __('Your one-time code to verify the cancellation request for DayTidy booking {booking_ref} is {guest_verification_code}. Share it only with the assistant you asked to cancel this booking.', 'daytidy')
+            )]);
+        }
+
         if ($trigger === Registry::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE)
         {
             return self::renderContent([

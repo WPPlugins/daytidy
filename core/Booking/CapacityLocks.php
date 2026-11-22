@@ -2,6 +2,7 @@
 
 namespace DayTidy\Booking;
 
+use Closure;
 use DayTidy\Db;
 
 class CapacityLocks
@@ -12,6 +13,12 @@ class CapacityLocks
      * @var string[]
      */
     private array $locks = [];
+
+    /** @var array<int, int> */
+    private static array $held = [];
+
+    /** @var array<int, list<Closure>> */
+    private static array $after_release = [];
 
     public function __construct(?Db $db = null)
     {
@@ -35,7 +42,42 @@ class CapacityLocks
             $draft->lockResourceAssignments(!$preserve_existing_assignments);
         }
 
-        foreach ($this->lockKeys($drafts) as $key)
+        return $this->acquireKeys($this->lockKeys($drafts), $timeout);
+    }
+
+    public function acquireOffering(int $id, int $timeout = 5): bool
+    {
+        return $this->acquireKeys([$this->lockKey('offering:' . $id)], $timeout);
+    }
+
+    /**
+     * @param list<int> $offerings @param list<int> $resources
+     * @param array<mixed> $resources
+     */
+    public function acquireConfiguration(array $offerings, array $resources, int $timeout = 5): bool
+    {
+        $keys = array_merge(
+            array_map(fn(int $id): string => $this->lockKey('offering:' . $id), $offerings),
+            array_map(fn(int $id): string => $this->lockKey('resource:' . $id), $resources)
+        );
+        $keys = array_values(array_unique($keys));
+        sort($keys);
+        return $this->acquireKeys($keys, $timeout);
+    }
+
+    /** @param list<int> $resourceIds */
+    public function acquireResources(array $resourceIds, int $timeout = 5): bool
+    {
+        $keys = array_map(fn(int $id): string => $this->lockKey('resource:' . $id), $resourceIds);
+        $keys = array_values(array_unique($keys));
+        sort($keys);
+        return $this->acquireKeys($keys, $timeout);
+    }
+
+    /** @param list<string> $keys */
+    private function acquireKeys(array $keys, int $timeout): bool
+    {
+        foreach ($keys as $key)
         {
             $locked = (int) $this->db->getVar(
                 $this->db->prepare('SELECT GET_LOCK(%s, %d)', $key, $timeout)
@@ -49,6 +91,8 @@ class CapacityLocks
             }
 
             $this->locks[] = $key;
+            $connection = spl_object_id($this->db->wpdb());
+            self::$held[$connection] = (self::$held[$connection] ?? 0) + 1;
         }
 
         return true;
@@ -56,14 +100,29 @@ class CapacityLocks
 
     public function release(): void
     {
+        $connection = spl_object_id($this->db->wpdb());
         foreach (array_reverse($this->locks) as $key)
         {
             $this->db->getVar(
                 $this->db->prepare('SELECT RELEASE_LOCK(%s)', $key)
             );
+            self::$held[$connection]--;
         }
 
         $this->locks = [];
+        if (!empty(self::$held[$connection])) return;
+
+        $effects = self::$after_release[$connection] ?? [];
+        unset(self::$held[$connection], self::$after_release[$connection]);
+        foreach ($effects as $effect) $effect();
+    }
+
+    /** Run a committed effect after the last enclosing capacity lock is released. */
+    public function afterRelease(Closure $effect): void
+    {
+        $connection = spl_object_id($this->db->wpdb());
+        if (empty(self::$held[$connection])) $effect();
+        else self::$after_release[$connection][] = $effect;
     }
 
     /**
@@ -77,6 +136,10 @@ class CapacityLocks
         foreach ($drafts as $draft)
         {
             if (!$draft instanceof Draft) continue;
+
+            $keys[] = $this->lockKey('draft:' . $draft->getId());
+            $keys[] = $this->lockKey('offering:' . $draft->getOffering()->id());
+            if ($draft->getCoupon() !== '') $keys[] = $this->lockKey('coupon:' . strtolower(trim($draft->getCoupon())));
 
             foreach ($this->optionSessionKeys($draft) as $key) $keys[] = $key;
             foreach ($this->resourceKeys($draft) as $key) $keys[] = $key;

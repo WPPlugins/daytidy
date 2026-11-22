@@ -2,7 +2,9 @@
 
 namespace DayTidy\Booking;
 
+use Closure;
 use DayTidy\Data\BookingStatus;
+use RuntimeException;
 use DayTidy\Data\PaymentStatus;
 use DayTidy\Posts\Booking as BookingPost;
 use WP_Post;
@@ -159,8 +161,9 @@ class StateService
     /**
      * @param int|string $status
      * @param mixed[] $context
+     * @param (callable(Closure): void)|null $defer
      */
-    public function transition(int $booking_id, string $dimension, $status, array $context = []): bool
+    public function transition(int $booking_id, string $dimension, $status, array $context = [], ?callable $defer = null): bool
     {
         $post = $this->bookingPost($booking_id);
         if (!$post) return false;
@@ -194,37 +197,33 @@ class StateService
 
         if (!empty($context['dry_run'])) return true;
 
-        do_action(
-            'DayTidy/A__DayTidy/Booking/StateService__transition/before',
-            $booking_id,
-            $dimension,
-            $current,
-            $status,
-            $context
-        );
+        $before = static function () use ($booking_id, $dimension, $current, $status, $context): void
+        {
+            do_action('DayTidy/A__DayTidy/Booking/StateService__transition/before',
+                $booking_id, $dimension, $current, $status, $context);
+        };
+        $after = static function () use ($booking_id, $dimension, $current, $status, $context): void
+        {
+            do_action('DayTidy/A__DayTidy/Booking/StateService__transition/after',
+                $booking_id, $dimension, $current, $status, $context);
+            do_action('DayTidy/A__DayTidy/Booking/StateService__' . $dimension . '/after',
+                $booking_id, $current, $status, $context);
+        };
 
-        $this->write($booking_id, $dimension, $current, $status, $context);
+        // Cancellation preserves the pre-write hook even when success effects are deferred.
+        $transactionalCancellation = $defer !== null && ($context['source'] === 'owner_ability' || ($dimension === self::DIMENSION_BOOKING && $status === BookingStatus::CANCELLED));
+        if ($defer && !$transactionalCancellation) $defer($before);
+        else $before();
 
-        do_action(
-            'DayTidy/A__DayTidy/Booking/StateService__transition/after',
-            $booking_id,
-            $dimension,
-            $current,
-            $status,
-            $context
-        );
+        $this->write($booking_id, $dimension, $current, $status, $context, $transactionalCancellation);
 
-        do_action(
-            'DayTidy/A__DayTidy/Booking/StateService__' . $dimension . '/after',
-            $booking_id,
-            $current,
-            $status,
-            $context
-        );
+        if ($defer) $defer($after);
+        else $after();
 
         if ($dimension === self::DIMENSION_PAYMENT)
         {
-            (new PaymentTransactionLedger())->recordStateChange($booking_id, $current, $status, $context);
+            $record = (new PaymentTransactionLedger())->recordStateChange($booking_id, $current, $status, $context, $defer);
+            if ($defer && !$record) throw new RuntimeException('Booking payment state could not be recorded.');
         }
 
         return true;
@@ -340,6 +339,7 @@ class StateService
      */
     private function canTransition(int $booking_id, string $dimension, string $current, string $status, array $context): bool
     {
+        if (empty($context['delegated_settlement']) && CheckoutReservation::delegatedInFlight($booking_id)) return false;
         if (!empty($context['force'])) return true;
 
         $state = $this->state($booking_id);
@@ -424,20 +424,30 @@ class StateService
     /**
      * @param mixed[] $context
      */
-    private function write(int $booking_id, string $dimension, string $current, string $status, array $context): void
+    private function write(int $booking_id, string $dimension, string $current, string $status, array $context, bool $strict = false): void
     {
-        update_post_meta($booking_id, $this->metaKey($dimension), $status);
-        update_post_meta($booking_id, self::META_CHANGED_AT, $context['changed_at']);
-        update_post_meta($booking_id, self::META_CHANGED_BY, $context['user_id']);
-        delete_post_meta($booking_id, self::META_LAST_ERROR);
+        $strict = $strict || $context['source'] === 'owner_ability';
+        if (!update_post_meta($booking_id, $this->metaKey($dimension), $status)
+            && get_post_meta($booking_id, $this->metaKey($dimension), true) !== $status
+            && ($strict || $context['source'] === 'agent'))
+            throw new RuntimeException('Booking state could not be persisted.');
+        foreach ([self::META_CHANGED_AT => $context['changed_at'], self::META_CHANGED_BY => $context['user_id']] as $key => $value)
+        {
+            if (!update_post_meta($booking_id, $key, $value) && $strict && get_post_meta($booking_id, $key, true) !== (string) $value)
+                throw new RuntimeException('Booking state metadata could not be persisted.');
+        }
 
-        $this->history($booking_id, $dimension, $current, $status, $context);
+        if (!delete_post_meta($booking_id, self::META_LAST_ERROR) && $strict
+            && metadata_exists('post', $booking_id, self::META_LAST_ERROR))
+            throw new RuntimeException('Booking state error could not be cleared.');
+
+        $this->history($booking_id, $dimension, $current, $status, $context, $strict);
     }
 
     /**
      * @param mixed[] $context
      */
-    private function history(int $booking_id, string $dimension, string $current, string $status, array $context): void
+    private function history(int $booking_id, string $dimension, string $current, string $status, array $context, bool $strict): void
     {
         $history = get_post_meta($booking_id, self::META_HISTORY, true);
         if (!is_array($history)) $history = [];
@@ -454,7 +464,9 @@ class StateService
 
         if (count($history) > self::HISTORY_LIMIT) $history = array_slice($history, -1 * self::HISTORY_LIMIT);
 
-        update_post_meta($booking_id, self::META_HISTORY, $history);
+        if (!update_post_meta($booking_id, self::META_HISTORY, $strict ? wp_slash($history) : $history)
+            && $strict && get_post_meta($booking_id, self::META_HISTORY, true) !== $history)
+            throw new RuntimeException('Booking state history could not be persisted.');
     }
 
     /**

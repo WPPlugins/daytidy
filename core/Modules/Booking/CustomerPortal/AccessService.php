@@ -36,11 +36,13 @@ class AccessService
     {
         if (!is_user_logged_in()) return false;
 
-        $post = $this->bookingPost($booking_id);
-        if (!$post) return false;
+        return $this->isOwnedByUser($booking_id, get_current_user_id());
+    }
 
-        $user_id = get_current_user_id();
-        if ($user_id <= 0) return false;
+    public function isOwnedByUser(int $booking_id, int $user_id): bool
+    {
+        $post = $this->bookingPost($booking_id);
+        if (!$post || $user_id <= 0) return false;
 
         if ((int) $post->post_author === $user_id) return true;
         if ((int) get_post_meta($booking_id, 'daytidy_customer_id', true) === $user_id) return true;
@@ -48,7 +50,7 @@ class AccessService
         return false;
     }
 
-    private function bookingPost(int $booking_id): ?WP_Post
+    public function bookingPost(int $booking_id): ?WP_Post
     {
         $post = $booking_id ? get_post($booking_id) : null;
 

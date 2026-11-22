@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Booking\Offering\Handlers;
 
+use DayTidy\Data\BookingProgressStyles;
 use DayTidy\Forms\Clients\Metabox as MetaboxForm;
 use DayTidy\Interfaces\Form as FormInterface;
 use DayTidy\Utils;
@@ -31,6 +32,12 @@ class Options extends MetaboxForm implements FormInterface
     {
         // Booking Options
         $options = Arr::filled($values, 'booking') ? $values['booking'] : [];
+
+        $options['independent_appointments'] = empty($options['independent_appointments']) ? 0 : 1;
+        if (isset($options['progress_style']))
+        {
+            $options['progress_style'] = BookingProgressStyles::normalize($options['progress_style']) ?? 'global';
+        }
 
         // Trim Booking Fields
         if (Arr::filled($options, 'fields')) $options['fields'] = Utils::arrayTrim($options['fields']);

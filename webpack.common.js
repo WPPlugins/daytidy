@@ -10,6 +10,9 @@ module.exports = {
         'backend-bookings': [
             './assets/src/js/backend-bookings.js',
         ],
+        'backend-ai-connections': './assets/src/js/backend-ai-connections.js',
+        'backend-block-editor-revision': './assets/src/js/backend-block-editor-revision.js',
+        'backend-offering-quick-edit': './assets/src/js/backend-offering-quick-edit.js',
         frontend: [
             './assets/src/js/frontend.js',
             './assets/src/scss/frontend.scss',
@@ -55,6 +58,7 @@ module.exports = {
         'icon-scope': './assets/src/scss/icon-scope.scss',
         'shared-ui': './assets/src/scss/shared-ui.scss',
         tokens: './assets/src/scss/tokens.scss',
+        'dashboard-widget': './assets/src/scss/dashboard-widget.scss',
         'wp-backend': [
             './assets/src/js/wp-backend.js',
             './assets/src/scss/wp-backend.scss',

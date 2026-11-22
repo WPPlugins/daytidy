@@ -2,6 +2,8 @@
 namespace DayTidy;
 
 use DayTidy\Db\CreateTables;
+use DayTidy\AgentAccess\Endpoints;
+use DayTidy\Admin\DashboardWidget;
 use DayTidy\Db\SessionScheduler;
 use DayTidy\Modules\Loader as ModuleLoader;
 use DayTidy\Onboarding\Module as OnboardingModule;
@@ -95,6 +97,11 @@ class Bootstrap
 
         // Privacy tools
         (new Privacy())->init();
+
+        (new Endpoints())->init();
+
+        // Native WordPress Dashboard news and ads
+        (new DashboardWidget())->init();
     }
 
     private function features(): void

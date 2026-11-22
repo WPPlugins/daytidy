@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Booking\Core;
 
+use DayTidy\Booking\CheckoutReservation;
 use DayTidy\AjaxValidationResult;
 use DayTidy\Calendar\Module as CalendarModule;
 use DayTidy\Config;
@@ -73,6 +74,8 @@ class Module extends Base implements ModuleInterface
         new ReschedulePreviewAjaxHandler();
         new RescheduleSaveAjaxHandler();
 
+        (new CheckoutReservation())->init();
+
         // Booking Records
         (new Records())->init();
 
@@ -100,7 +103,7 @@ class Module extends Base implements ModuleInterface
         return (new Settings($data))->validate($results);
     }
 
-    public function optionForm(?FormGenerator $generator = null): string
+    public function bookingOptionsForm(FormGenerator $generator): string
     {
         // Config
         $values = Config::module('booking');
@@ -109,7 +112,7 @@ class Module extends Base implements ModuleInterface
         $form = new Settings($values);
 
         // Set Generator
-        if ($generator) $form->generator($generator);
+        $form->generator($generator);
 
         // Display Form
         return $form->fields($form->inputs())->display();

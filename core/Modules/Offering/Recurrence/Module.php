@@ -61,6 +61,12 @@ class Module extends Base implements ModuleInterface
         // Not Offering
         if ($post_type->PT !== Offering::PT) return;
 
+        $this->storeRule($entity, $data);
+    }
+
+    /** @param array<mixed> $data */
+    public function storeRule(Post $entity, array $data, bool $clearCustom = false): void
+    {
         // Offering Timezone
         $timezone = (new TimeZone($data['timezone'] ?? $entity->id()))->get();
 
@@ -68,7 +74,16 @@ class Module extends Base implements ModuleInterface
         $recurrence = Factory::recurrence($data, $timezone);
 
         // Invalid Recurrence (Custom, etc.)
-        if (!$recurrence) return;
+        if (!$recurrence)
+        {
+            if ($clearCustom)
+            {
+                $entity->meta_delete('daytidy_recurrence_rule');
+                $entity->meta_delete('daytidy_dtstart');
+            }
+
+            return;
+        }
 
         // DateTime Start Rule
         $dtstart = $recurrence->getDTStartRule();

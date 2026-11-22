@@ -38,12 +38,12 @@
 
     &:hover,
     &:focus {
-      color: var(--daytidy-primary-color);
+      color: var(--daytidy-primary-text-color);
       outline: none;
     }
 
     &.daytidy-copyable-code-button-copied {
-      color: var(--daytidy-secondary-color);
+      color: var(--daytidy-primary-text-color);
     }
   }
 }

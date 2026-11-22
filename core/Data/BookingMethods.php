@@ -16,21 +16,19 @@ class BookingMethods
         $labels = self::labels($labels);
 
         $methods = [
-            BookingMethods::DATE_TIME_OPTION => sprintf(
+            BookingMethods::SESSION_OPTION => sprintf(
                 // translators: Placeholder values.
-                esc_html__('Date → Time → %s', 'daytidy'),
+                esc_html__('Sessions → %s', 'daytidy'),
                 $labels['option_plural']
             ),
             BookingMethods::OPTION_SESSION => sprintf(
                 // translators: Placeholder values.
-                esc_html__('%1$s → %2$s', 'daytidy'),
-                $labels['option_plural'],
-                $labels['time']
+                esc_html__('%s → Sessions', 'daytidy'),
+                $labels['option_plural']
             ),
-            BookingMethods::SESSION_OPTION => sprintf(
+            BookingMethods::DATE_TIME_OPTION => sprintf(
                 // translators: Placeholder values.
-                esc_html__('%1$s → %2$s', 'daytidy'),
-                $labels['time'],
+                esc_html__('Date → Time → %s', 'daytidy'),
                 $labels['option_plural']
             )
         ];
@@ -64,7 +62,6 @@ class BookingMethods
     {
         return array_merge([
             'option_plural' => esc_html__('Options', 'daytidy'),
-            'time' => esc_html__('Sessions', 'daytidy'),
         ], $labels);
     }
 }

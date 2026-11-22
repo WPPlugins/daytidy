@@ -24,6 +24,7 @@ body.edit-php:is(
 
   .wp-list-table {
     @include daytidy-data-table-theme;
+    @include daytidy-native-table-checkboxes;
 
   .row-title,
   a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
@@ -444,6 +445,7 @@ body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] {
 
     .wp-list-table {
       @include daytidy-data-table-theme;
+      @include daytidy-native-table-checkboxes;
 
       .row-title,
       a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
@@ -466,6 +468,25 @@ body:is(.edit-tags-php, .term-php)[class*='taxonomy-daytidy'] {
     border-radius: var(--daytidy-radius-10);
     background: var(--daytidy-white-color);
     padding: var(--daytidy-space-10);
+
+    .form-table > tbody > .form-field > td {
+      :is(
+        input:is([type='text'], [type='email'], [type='tel'], [type='url'], [type='number']):not(.daytidy-colorpicker),
+        select,
+        textarea
+      ) {
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: none;
+      }
+
+      > p:is(.description, .daytidy-admin-description--sm-relaxed) {
+        @include daytidy-description(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), null);
+        color: var(--daytidy-neutral-500);
+        margin-block: var(--daytidy-space-2) 0;
+        max-inline-size: none;
+      }
+    }
   }
 
   @media screen and (max-width: 782px) {

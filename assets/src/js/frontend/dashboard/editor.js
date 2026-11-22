@@ -107,6 +107,11 @@ import { setButtonLoading } from '../../core/ui/toggle'
                 dataType: "JSON"
             }).done(function(response)
             {
+                if (response.data?.daytidy_configuration_revision)
+                {
+                    $form.find('[name="daytidy[daytidy_configuration_revision]"]').val(response.data.daytidy_configuration_revision);
+                }
+
                 if(response.success === 1)
                 {
                     // Show the message

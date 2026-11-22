@@ -2,6 +2,8 @@ import DayTidy from '../../core/daytidy'
 import { notice } from '../../core/ui/notices'
 import { updateScrollableContent } from '../../core/ui/scrollable-content'
 import { setButtonLoading } from '../../core/ui/toggle'
+import { mountBusyFeedback } from '../../core/ui/busy-feedback'
+import { scrollBookingToTop } from './scroll'
 
 (function($)
 {
@@ -15,6 +17,7 @@ import { setButtonLoading } from '../../core/ui/toggle'
         const $form = $module.find('.daytidy-booking-module-form').first()
         const $message = $module.find('.daytidy-booking-message').first()
         const busy = window.WebiliaUI.busy
+        mountBusyFeedback($module[0])
         let loadingButton = null
 
         const isBusy = () => busy.isBusy($module[0])
@@ -68,6 +71,25 @@ import { setButtonLoading } from '../../core/ui/toggle'
             }
         }
 
+        $module.off('daytidy:appointments:refresh.daytidyBooking').on('daytidy:appointments:refresh.daytidyBooking', async (event, focusMode) =>
+        {
+            if (isBusy()) return
+            const data = new FormData($form[0])
+            data.set('daytidy[appointment_action]', 'refresh')
+            setBusy(true)
+            try
+            {
+                const response = await request(data)
+                if (response.success !== 1) showMessage(response.message)
+                else
+                {
+                    await replaceStep(response)
+                    if (focusMode) $form.find('[data-appointment-mode]:checked').get(0)?.focus({ preventScroll: true })
+                }
+            }
+            catch (error) { showMessage(error.message || error.statusText || 'Request failed.') }
+            finally { setBusy(false) }
+        })
         $module.off('daytidy:booking:setBusy.daytidyBooking').on('daytidy:booking:setBusy.daytidyBooking', (event, active) => setBusy(active === true))
         $module.off('daytidy:booking:markProgressStep.daytidyBooking').on('daytidy:booking:markProgressStep.daytidyBooking', (event, step, state) => markProgressStep(step, state || 'complete'))
         $form.off('submit.daytidyBooking').on('submit.daytidyBooking', (event) =>
@@ -95,7 +117,8 @@ import { setButtonLoading } from '../../core/ui/toggle'
             $(this).trigger('click')
         })
         $module.off('daytidy:schedule-picker:change.daytidyBooking').on('daytidy:schedule-picker:change.daytidyBooking', syncSelectionSubmit)
-        $module.off('input.daytidyBookingOptions', '.daytidy-booking-option input[type="number"]').on('input.daytidyBookingOptions', '.daytidy-booking-option input[type="number"]', updateOptionSummary)
+        $module.off('input.daytidyBookingOptions change.daytidyBookingOptions', '.daytidy-booking-option input[type="number"], [data-daytidy-booking-quantity]')
+            .on('input.daytidyBookingOptions change.daytidyBookingOptions', '.daytidy-booking-option input[type="number"], [data-daytidy-booking-quantity]', updateOptionSummary)
         $module.off('keydown.daytidyCoupon', '.daytidy-booking-coupon-code').on('keydown.daytidyCoupon', '.daytidy-booking-coupon-code', (event) =>
         {
             if (event.key !== 'Enter') return
@@ -162,7 +185,7 @@ import { setButtonLoading } from '../../core/ui/toggle'
             let total = 0
             $list.find('.daytidy-booking-option').each(function()
             {
-                const quantity = Math.max(0, Number($(this).find('input[type="number"]').val()) || 0)
+                const quantity = Math.max(0, Number($(this).find('input[type="number"], [data-daytidy-booking-quantity]').val()) || 0)
                 const price = Number($(this).data('daytidyOptionPrice')) || 0
                 count += quantity
                 total += quantity * price
@@ -191,8 +214,7 @@ import { setButtonLoading } from '../../core/ui/toggle'
                     return
                 }
                 await replaceStep(response)
-                $module[0].scrollTop = 0
-                window.requestAnimationFrame(() => updateScrollableContent($module))
+                if (response.data?.output) scrollBookingToTop($module)
                 if (parseInt(response.data?.payment) === 1) markProgressStep('thankyou', 'complete')
                 if (response.data?.url) setTimeout(() => window.location.replace(response.data.url), response.data.output ? 2000 : 200)
             }

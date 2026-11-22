@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Booking\Offering\Metaboxes;
 
+use DayTidy\Data\BookingMethods;
 use DayTidy\Data\OfferingTypes;
 use Webilia\WP\Helpers\Arr;
 use Webilia\WP\Interfaces\PostType;
@@ -38,9 +39,14 @@ class Options extends BaseMetabox implements MetaboxInterface
 
         // Labels
         $labels = OfferingTypes::labels((string) Arr::ternary($data, 'daytidy_offering_type', OfferingTypes::DEFAULT));
+        $booking_method_labels = [];
+        foreach (OfferingTypes::allLabels() as $type => $type_labels)
+        {
+            $booking_method_labels[$type] = BookingMethods::get($type_labels);
+        }
 
         return $this->render('metaboxes.offering.booking-options', compact(
-            'post_id', 'metabox', 'data', 'options', 'labels'
+            'post_id', 'metabox', 'data', 'options', 'labels', 'booking_method_labels'
         ));
     }
 

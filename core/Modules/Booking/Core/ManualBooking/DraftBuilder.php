@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Booking\Core\ManualBooking;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\Booking\Draft;
 use DayTidy\Booking\Id;
 use DayTidy\Config;
@@ -69,6 +70,14 @@ class DraftBuilder
             ->setResources($this->resources($data))
             ->setForm($form)
             ->setCoupon(sanitize_text_field((string) ($data['coupon'] ?? '')));
+
+        $draft->enableAppointments();
+        if ($draft->usesAppointments())
+        {
+            $draft->setAppointments(is_array($data['appointments'] ?? null) ? $data['appointments'] : [])
+                ->setAppointmentMode((string) ($data['appointment_mode'] ?? 'separate'));
+            (new Appointments($draft))->calculate();
+        }
 
         $draft->setParticipants($this->participants($draft, $data, $participant_fields));
 

@@ -9,15 +9,22 @@ use DayTidy\Entities\Booking as BookingEntity;
 class CancellationPolicy
 {
     private string $last_reason = '';
+    private string $last_reason_code = '';
 
     public function lastReason(): string
     {
         return $this->last_reason;
     }
 
+    public function lastReasonCode(): string
+    {
+        return $this->last_reason_code;
+    }
+
     public function allowed(int $booking_id): bool
     {
         $this->last_reason = '';
+        $this->last_reason_code = '';
         $booking_id = absint($booking_id);
         if (!$booking_id)
         {
@@ -27,6 +34,7 @@ class CancellationPolicy
 
         if (!PortalSettings::cancellationEnabled())
         {
+            $this->last_reason_code = 'disabled';
             $this->last_reason = esc_html__('Online cancellation is not enabled for this booking.', 'daytidy');
             return false;
         }
@@ -35,6 +43,7 @@ class CancellationPolicy
         $state = $states->state($booking_id);
         if (in_array($state[StateService::DIMENSION_BOOKING], BookingStatus::terminal(), true))
         {
+            $this->last_reason_code = 'terminal';
             $this->last_reason = esc_html__('This booking cannot be cancelled from its current status.', 'daytidy');
             return false;
         }
@@ -42,12 +51,14 @@ class CancellationPolicy
         $starts_at = $this->firstSessionTimestamp($booking_id);
         if ($this->hasStarted($starts_at))
         {
+            $this->last_reason_code = 'started';
             $this->last_reason = esc_html__('This booking has already started and can no longer be cancelled online.', 'daytidy');
             return false;
         }
 
         if (!$this->outsideCutoff($starts_at))
         {
+            $this->last_reason_code = 'cutoff';
             $this->last_reason = esc_html__('This booking is too close to its start time to cancel online.', 'daytidy');
             return false;
         }
@@ -75,6 +86,7 @@ class CancellationPolicy
 
         if (!$allowed)
         {
+            $this->last_reason_code = 'policy_denied';
             $this->last_reason = esc_html__('This booking cannot be cancelled online.', 'daytidy');
         }
 

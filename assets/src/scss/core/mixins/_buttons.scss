@@ -10,7 +10,7 @@
   padding-inline: var(--daytidy-button-padding-inline);
   gap: var(--daytidy-button-gap);
   border: 1px solid transparent;
-  border-radius: var(--daytidy-radius-md);
+  border-radius: var(--daytidy-button-radius, var(--daytidy-radius-md));
   font-family: var(--daytidy-font-family-base);
   font-size: var(--daytidy-font-size-sm);
   font-weight: var(--daytidy-font-weight-medium);
@@ -30,17 +30,18 @@
 }
 
 @mixin daytidy-primary-button-theme {
-  color: var(--daytidy-white-color);
+  color: var(--daytidy-on-primary-color);
   background: var(--daytidy-primary-color);
   box-shadow: unset;
 
   &:hover:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-hover-color);
     background: var(--daytidy-primary-hover-color);
     text-decoration: none;
   }
 
   &:active:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+    color: var(--daytidy-on-primary-active-color);
     background: var(--daytidy-primary-active-color);
   }
 }
@@ -82,11 +83,11 @@
 }
 
 @mixin daytidy-ghost-button-theme {
-  color: var(--daytidy-primary-color);
+  color: var(--daytidy-primary-text-color);
   background: transparent;
 
   &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
     background: var(--daytidy-disabled-background-color);
   }
 }
@@ -102,7 +103,7 @@
   box-shadow: unset;
 
   &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
-    color: var(--daytidy-primary-hover-color);
+    color: var(--daytidy-primary-text-hover-color);
     background: transparent;
     text-decoration: none;
     box-shadow: unset;
@@ -138,15 +139,16 @@
     padding-inline: var(--daytidy-space-8);
     gap: var(--daytidy-space-2);
     border-radius: var(--daytidy-radius-lg);
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-color);
     background: var(--daytidy-primary-color);
 
     &:hover:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
-      color: var(--daytidy-white-color);
+      color: var(--daytidy-on-primary-hover-color);
       background: var(--daytidy-primary-hover-color);
     }
 
     &:active:not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+      color: var(--daytidy-on-primary-active-color);
       background: var(--daytidy-primary-active-color);
     }
 
@@ -182,7 +184,7 @@
 
     @if $prefix == 'fe' {
       &.wui-button:not(.daytidy-fe-button--secondary, .daytidy-is-loading):is(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
-        color: var(--daytidy-white-color);
+        color: var(--daytidy-on-primary-color);
         background: var(--daytidy-primary-color);
         opacity: 0.4;
       }

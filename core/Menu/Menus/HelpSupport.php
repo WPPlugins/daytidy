@@ -5,6 +5,7 @@ use DayTidy\Capabilities;
 use DayTidy\HelpSupport\Diagnostics;
 use DayTidy\Menu\Base;
 use DayTidy\Menu\Header;
+use DayTidy\Shortcodes\Reference;
 
 class HelpSupport extends Base
 {
@@ -50,6 +51,8 @@ class HelpSupport extends Base
         $site_summary = $this->diagnostics->siteSummary($sections, $warnings);
         $faq_items = $this->faqItems();
         $links = $this->links();
+        $offering_shortcodes = $selected === 'shortcodes' ? Reference::offering() : [];
+        $page_shortcodes = $selected === 'shortcodes' ? Reference::pages() : [];
 
         $content = $this->view()->render('menus.help-support.tabs.' . $selected, compact(
             'sections',
@@ -57,7 +60,9 @@ class HelpSupport extends Base
             'debug_info',
             'site_summary',
             'faq_items',
-            'links'
+            'links',
+            'offering_shortcodes',
+            'page_shortcodes'
         ));
 
         $tabs['selected'] = $selected;
@@ -80,6 +85,11 @@ class HelpSupport extends Base
                     'key' => 'faq',
                     'label' => __('FAQ', 'daytidy'),
                     'icon' => 'wui-icon daytidy-admin-icon wui-icon--bubble-chat-question',
+                ],
+                [
+                    'key' => 'shortcodes',
+                    'label' => __('Shortcodes', 'daytidy'),
+                    'icon' => 'wui-icon daytidy-admin-icon wui-icon--layout',
                 ],
                 [
                     'key' => 'system-status',

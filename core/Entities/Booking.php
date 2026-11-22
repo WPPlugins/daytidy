@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Entities;
 
+use DayTidy\Booking\Appointments;
 use Webilia\UI\Badge;
 
 use DayTidy\Booking\Draft;
@@ -174,6 +175,8 @@ class Booking extends Post
     public function sessionSummary(): string
     {
         $data = $this->getData();
+        if ($data->usesAppointments())
+            return '<ul class="daytidy-ul">' . implode('', array_map(static fn(string $label): string => '<li>' . esc_html($label) . '</li>', (new Appointments($data))->labels())) . '</ul>';
 
         $session_str = '';
         $sessions = $data->getAllSessions();
@@ -191,6 +194,20 @@ class Booking extends Post
     public function resourcesSummary(): string
     {
         $data = $this->getData();
+        if ($data->usesAppointments())
+        {
+            $repository = new ResourcesRepository();
+            $items = '';
+            foreach ($data->getAppointments() as $id => $item)
+            {
+                $resource = $repository->resource($item['resource_id']);
+                $option = $data->getOffering()->getOptions()->get($item['option_id']);
+                if ($resource && $option) $items .= '<li>' . esc_html($option->title() . ' #' . explode('_', $id)[1] . ': ' . $resource->name()) . '</li>';
+            }
+
+            return $items ? '<ul class="daytidy-ul">' . $items . '</ul>' : '';
+        }
+
         $resources = $data->getResources();
         if (!count($resources)) return '';
 

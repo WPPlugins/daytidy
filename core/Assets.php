@@ -494,10 +494,11 @@ class Assets implements Initiable
 
         $profile = Profile::getInstance();
         wp_enqueue_style('daytidy-tokens', $profile->url() . '/assets/dist/css/tokens.css', [], (new self())->version());
-        if (!is_admin() || wp_doing_ajax())
+        if (!is_admin())
         {
-            $color = Config::general()->primaryColorOverride();
-            if ($color !== '') wp_add_inline_style('daytidy-tokens', ':root { --daytidy-primary-color: ' . $color . '; }');
+            $tokens = [];
+            foreach (Config::general()->primaryColorTokens() as $name => $value) $tokens[] = $name . ': ' . $value;
+            wp_add_inline_style('daytidy-tokens', ':root { ' . implode('; ', $tokens) . '; }');
         }
     }
 

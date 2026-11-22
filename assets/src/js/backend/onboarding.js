@@ -4,6 +4,9 @@ import DayTidy from '../core/daytidy'
 
 const namespace = '.daytidyOnboarding'
 const stepSelector = '[data-daytidy-onboarding-step]'
+const modalSelector = '#daytidy-offering-wizard'
+const initialized = new WeakSet()
+const completed = new WeakSet()
 
 const todayPlus = (days) =>
 {
@@ -45,15 +48,40 @@ const setStep = ($wizard, step) =>
     })
 
     $wizard.find('[data-daytidy-onboarding-prev]').toggleClass('daytidy-is-hidden', normalized === 1)
-    $wizard.find('[data-daytidy-onboarding-dismiss]').toggleClass('daytidy-is-hidden', normalized !== 1)
     $next.toggleClass('daytidy-is-hidden', normalized === 3)
     $wizard.find('[data-daytidy-onboarding-next-label]').text(nextLabels[normalized] || $next.attr('data-next-label') || '')
     $wizard.find('[data-daytidy-onboarding-submit]').toggleClass('daytidy-is-hidden', normalized !== 3)
 
     if (previous && previous !== normalized)
     {
-        $wizard.find('.daytidy-onboarding-progress-row')[0].scrollIntoView({ block: 'start' })
+        focusStep($wizard)
     }
+}
+
+const focusStep = ($wizard) =>
+{
+    const modal = $wizard.closest(modalSelector)[0]
+    if (modal?.hidden) return
+    const heading = $wizard.find(`${stepSelector}:not(.daytidy-is-hidden) h2`)[0]
+    heading?.focus({ preventScroll: true })
+    const scroller = modal?.querySelector('.wui-modal__body')
+    if (scroller) scroller.scrollTop = 0
+}
+
+const validateSteps = ($wizard, all = false) =>
+{
+    const steps = all ? $wizard.find(stepSelector) : $wizard.find(`${stepSelector}:not(.daytidy-is-hidden)`)
+    const controls = [...$wizard[0].elements]
+    for (const step of steps)
+    {
+        const invalid = controls.find(control => step.contains(control) && control.willValidate && !control.validity.valid)
+        if (!invalid) continue
+        setStep($wizard, step.dataset.daytidyOnboardingStep)
+        invalid.focus()
+        invalid.reportValidity()
+        return false
+    }
+    return true
 }
 
 const selectedUseCase = ($wizard) => $wizard.find('[data-daytidy-onboarding-use-case]:checked').first()
@@ -100,6 +128,7 @@ const updatePayment = ($wizard) =>
 {
     const offline = $wizard.find('[data-daytidy-onboarding-payment]').val() === 'offline'
     $wizard.find('[data-daytidy-onboarding-price-row]').toggleClass('daytidy-is-hidden', !offline)
+    $wizard.find('[data-daytidy-onboarding-price]').prop('disabled', !offline)
 }
 
 const updatePageMode = ($wizard) =>
@@ -119,16 +148,21 @@ const message = ($wizard, response) =>
     }
 
     $message.html(notice(response.message, response.success ? 'success' : 'danger', { rich: true }))
+    if (!$wizard.closest(modalSelector)[0]?.hidden)
+    {
+        $message.attr('tabindex', '-1')[0].focus()
+    }
 }
 
 const showResult = ($wizard, response) =>
 {
     const data = response.data || {}
-    const $result = jQuery('[data-daytidy-onboarding-result]').first()
+    const $modal = $wizard.closest(modalSelector)
+    const $result = $modal.find('[data-daytidy-onboarding-result]')
+    completed.add($modal[0])
 
     $wizard.addClass('daytidy-is-hidden')
     $result.removeClass('daytidy-is-hidden')
-    $result.find('[data-daytidy-onboarding-result-message]').html(notice(response.message || $result.find('[data-daytidy-onboarding-result-title]').text(), 'success'))
     $result.find('[data-daytidy-onboarding-result-page]').attr('href', data.page_url || '#')
     $result.find('[data-daytidy-onboarding-result-page]').toggleClass('daytidy-is-hidden', !data.page_url)
     $result.find('[data-daytidy-onboarding-result-offering]').attr('href', data.edit_url || '#')
@@ -139,6 +173,11 @@ const showResult = ($wizard, response) =>
         $result.find('[data-daytidy-onboarding-result-title]').text($result.attr('data-later-title') || '')
         $result.find('[data-daytidy-onboarding-result-description]').text($result.attr('data-later-description') || '')
     }
+
+    $result.find('[data-daytidy-onboarding-result-message]').text($result.find('[data-daytidy-onboarding-result-title]').text())
+
+    if (!$modal[0].hidden) $result.find('[data-daytidy-onboarding-result-title]')[0]?.focus()
+    else window.location.reload()
 
     if (data.booking_module_enabled === false)
     {
@@ -152,6 +191,8 @@ export default function initOnboarding($)
 
     $('[data-daytidy-onboarding-wizard]').each(function()
     {
+        if (initialized.has(this)) return
+        initialized.add(this)
         const $wizard = $(this)
         applyUseCase($wizard)
         updatePayment($wizard)
@@ -161,6 +202,21 @@ export default function initOnboarding($)
 
     $(document)
         .off(namespace)
+        .on(`wui:modal:opened${namespace}`, modalSelector, function()
+        {
+            focusStep($(this).find('[data-daytidy-onboarding-wizard]'))
+        })
+        .on(`wui:modal:closed${namespace}`, modalSelector, function()
+        {
+            if (completed.has(this)) window.location.reload()
+        })
+        .on(`click${namespace}`, `a[href$="#daytidy-offering-wizard"]`, function(event)
+        {
+            const target = new URL(this.href, window.location.href)
+            if (target.origin !== window.location.origin || target.pathname !== window.location.pathname || !$(modalSelector).length) return
+            event.preventDefault()
+            window.WebiliaUI.modal.open($(modalSelector)[0])
+        })
         .on(`change${namespace}`, '[data-daytidy-onboarding-use-case]', function()
         {
             applyUseCase($(this).closest('[data-daytidy-onboarding-wizard]'))
@@ -187,7 +243,7 @@ export default function initOnboarding($)
         {
             event.preventDefault()
             const $wizard = $(this).closest('[data-daytidy-onboarding-wizard]')
-            setStep($wizard, activeStep($wizard) + 1)
+            if (validateSteps($wizard)) setStep($wizard, activeStep($wizard) + 1)
         })
         .on(`submit${namespace}`, '[data-daytidy-onboarding-wizard]', function(event)
         {
@@ -197,13 +253,15 @@ export default function initOnboarding($)
             if (isBusy($wizard[0])) return
             if (activeStep($wizard) !== 3)
             {
-                setStep($wizard, activeStep($wizard) + 1)
+                if (validateSteps($wizard)) setStep($wizard, activeStep($wizard) + 1)
                 return
             }
 
-            const payload = `${$wizard.serialize()}&action=${encodeURIComponent($wizard.attr('data-action'))}&_wpnonce=${encodeURIComponent($wizard.attr('data-nonce'))}`
+            if (!validateSteps($wizard, true)) return
 
-            setBusy($wizard[0], true, { controls: $wizard.find(':input').add($wizard.filter(':input')).get() })
+            const payload = `${$($wizard[0].elements).serialize()}&action=${encodeURIComponent($wizard.attr('data-action'))}&_wpnonce=${encodeURIComponent($wizard.attr('data-nonce'))}`
+
+            setBusy($wizard[0], true, { controls: [...$wizard[0].elements] })
             message($wizard, { success: 1, message: '' })
 
             $.post(daytidy.get('ajaxurl'), payload)
@@ -223,7 +281,7 @@ export default function initOnboarding($)
                 })
                 .always(() =>
                 {
-                    setBusy($wizard[0], false, { controls: $wizard.find(':input').add($wizard.filter(':input')).get() })
+                    setBusy($wizard[0], false, { controls: [...$wizard[0].elements] })
                 })
         })
         .on(`click${namespace}`, '[data-daytidy-onboarding-dismiss]', function(event)
@@ -254,4 +312,14 @@ export default function initOnboarding($)
                 setBusy($button[0], false, { controls: $button.get() })
             })
         })
+
+    const openDeepLink = () =>
+    {
+        const modal = $(modalSelector)[0]
+        if (!modal || window.location.hash !== modalSelector) return
+        window.WebiliaUI.modal.open(modal)
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    }
+    $(window).off(`hashchange${namespace}`).on(`hashchange${namespace}`, openDeepLink)
+    openDeepLink()
 }

@@ -11,9 +11,9 @@
 <li class="daytidy-fe-dashboard-offering" id="daytidy-dashboard-item-{{ esc_attr($post->ID) }}">
     <div class="daytidy-fe-dashboard-offering-copy">
         @if (\DayTidy\Capabilities::canManageOffering($post->ID))
-            <a class="daytidy-fe-heading-4 daytidy-dashboard-edit-link" href="{!! esc_url($dashboard->link(['id' => $post->ID])) !!}">{{ $display_title }}</a>
+            <a class="daytidy-fe-heading-4 daytidy-dashboard-edit-link" href="{!! esc_url($dashboard->link(['id' => $post->ID])) !!}">{!! esc_html($display_title) !!}</a>
         @else
-            <span class="daytidy-fe-heading-4">{{ $display_title }}</span>
+            <span class="daytidy-fe-heading-4">{!! esc_html($display_title) !!}</span>
         @endif
     </div>
     <div class="daytidy-fe-dashboard-offering-status">

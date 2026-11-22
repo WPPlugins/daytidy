@@ -56,9 +56,13 @@ const validateResource = (modal, editor) =>
             const start = resourceInput(row, 'starts_at')
             const end = resourceInput(row, 'ends_at')
             if (!start || !end) continue
-            const hasOtherValues = table.classList.contains('daytidy-resource-exceptions-table')
-                && Boolean(resourceInput(row, 'reason')?.value || resourceInput(row, 'capacity')?.value)
-            if (!hasOtherValues && Boolean(start.value) === Boolean(end.value)) continue
+            const isException = table.classList.contains('daytidy-resource-exceptions-table')
+            const active = row.querySelector('input[type="checkbox"][name$="[active]"]')
+            const hasOtherValues = Boolean(resourceInput(row, 'capacity')?.value.trim())
+                || (active && !active.checked)
+                || (isException && (Boolean(resourceInput(row, 'reason')?.value.trim())
+                    || resourceInput(row, 'type')?.value !== table.dataset.daytidyResourceDefaultType))
+            if (!start.value && !end.value && !hasOtherValues) continue
             if (start.value && end.value) continue
             showValidationError(modal, start.value ? end : start, editor.dataset.daytidyResourceHoursError)
             return false

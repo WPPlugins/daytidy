@@ -224,21 +224,21 @@ fieldset {
   }
 
   > li.daytidy-is-active {
-    color: var(--daytidy-content-selection-color);
+    color: var(--daytidy-primary-text-color);
     font-weight: var(--daytidy-font-weight-semibold);
   }
 
   > li.daytidy-is-active::before {
     border-color: var(--daytidy-content-selection-color);
     background: var(--daytidy-content-selection-color);
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-color);
     box-shadow: var(--daytidy-shadow-sm);
   }
 
   > li.daytidy-is-complete::before {
     border-color: var(--daytidy-content-selection-color);
     background: var(--daytidy-content-selection-color);
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-color);
     content: "";
   }
 
@@ -252,7 +252,7 @@ fieldset {
     justify-content: center;
     width: var(--daytidy-stepper-marker-size);
     height: var(--daytidy-stepper-marker-size);
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-color);
     font-size: var(--daytidy-font-size-lg);
     transform: translateX(-50%);
     pointer-events: none;

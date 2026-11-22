@@ -22,12 +22,12 @@ class TaxEdit extends Generator implements FormGenerator
             $field->assets();
 
             $output .= '<tr class="form-field wui daytidy-ui">
-                <td colspan="2">
+                <th scope="row">'.$this->label($field).'</th>
+                <td>
                     <div class="wui-field ' . Html::get_daytidy_class('fields-gap', 'admin') . '">
-                        '.$this->label($field).'
                         '.$field->output($entity).'
-                        '.$this->description($field).'
                     </div>
+                    '.$this->description($field).'
                 </td>
             </tr>';
         }

@@ -3,7 +3,6 @@ namespace DayTidy\Forms\Clients;
 
 use DayTidy\Interfaces\Form as FormInterface;
 use DayTidy\Forms\Form;
-use Webilia\WP\Helpers\Arr;
 use Webilia\WP\Interfaces\Entity;
 
 class TaxonomyPool extends Form implements FormInterface
@@ -12,10 +11,18 @@ class TaxonomyPool extends Form implements FormInterface
 
     protected string $key;
 
+    /**
+     * @param array<mixed> $values
+     */
     public function save(Entity $entity, array $values = []): bool
     {
+        if (!array_key_exists($this->TAX, $values)) return true;
+
         // Terms
         [$terms, $primary] = $this->terms($values);
+        $existing = $entity->meta_get($this->key, []);
+        foreach ($terms as $id => $term)
+            if (is_array($existing[$id] ?? null)) $terms[$id] = array_replace($existing[$id], $term);
 
         // Meta Handler
         $entity->meta_store([
@@ -37,26 +44,23 @@ class TaxonomyPool extends Form implements FormInterface
      */
     public function terms(array $values): array
     {
-        $terms = Arr::ternary($values, $this->TAX, []);
-
+        $submitted = $values[$this->TAX] ?? [];
+        $terms = [];
         $primary = 0;
-        foreach ($terms as $term)
+        foreach (is_array($submitted) ? $submitted : [] as $value)
         {
-            if (Arr::truthy($term, 'primary'))
-            {
-                $primary = $term['id'];
-                break;
-            }
+            if (!is_array($value)) continue;
+            $id = absint($value['id'] ?? 0);
+            $term = $id ? get_term($id, $this->TAX) : null;
+            if (!$term || is_wp_error($term)) continue;
+            $value['id'] = $id;
+            if (!$primary && !empty($value['primary'])) $primary = $id;
+            $terms[$id] = $value;
         }
 
-        // Set first term as primary
-        if (!$primary and count($terms))
-        {
-            $first = array_key_first($terms);
-            $terms[$first]['primary'] = 1;
-
-            $primary = $terms[$first]['id'];
-        }
+        if (!$primary && $terms) $primary = (int) array_key_first($terms);
+        foreach ($terms as $id => &$value) $value['primary'] = (int) ($id === $primary);
+        unset($value);
 
         return [$terms, $primary];
     }

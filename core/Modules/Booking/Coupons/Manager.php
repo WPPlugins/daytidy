@@ -2,6 +2,7 @@
 namespace DayTidy\Modules\Booking\Coupons;
 
 use DayTidy\Booking\Draft;
+use DayTidy\Db;
 use DayTidy\Entities\Coupon as CouponEntity;
 use DayTidy\Modules;
 use DayTidy\Posts\Booking as BookingPost;
@@ -41,7 +42,7 @@ class Manager
     /**
      * @return array{0: bool, 1: string, 2: CouponEntity|null}
      */
-    public function validate(string $code, bool $check_usage = true, int $pending_usage = 0): array
+    public function validate(string $code, bool $check_usage = true, int $pending_usage = 0, int $exclude_booking_id = 0): array
     {
         $code = $this->normalize($code);
         if ($code === '') return [true, '', null];
@@ -63,7 +64,7 @@ class Manager
             return [false, esc_html__('Coupon is not available.', 'daytidy'), null];
         }
 
-        if ($check_usage && $this->hasReachedLimit($coupon, $pending_usage))
+        if ($check_usage && $this->hasReachedLimit($coupon, $pending_usage, $exclude_booking_id))
         {
             return [false, esc_html__('Coupon usage limit has been reached.', 'daytidy'), null];
         }
@@ -76,16 +77,16 @@ class Manager
      */
     public function validateDraft(Draft $draft, bool $check_usage = true, int $pending_usage = 0): array
     {
-        return $this->validate($draft->getCoupon(), $check_usage, $pending_usage);
+        return $this->validate($draft->getCoupon(), $check_usage, $pending_usage, $draft->usesAppointments() ? $draft->availabilityExcludedBookingId() : 0);
     }
 
-    public function discount(string $code, float $subtotal, bool $validate = true, bool $check_usage = true): float
+    public function discount(string $code, float $subtotal, bool $validate = true, bool $check_usage = true, int $exclude_booking_id = 0): float
     {
         if ($subtotal <= 0) return 0.0;
 
         if ($validate)
         {
-            [$valid, , $coupon] = $this->validate($code, $check_usage);
+            [$valid, , $coupon] = $this->validate($code, $check_usage, 0, $exclude_booking_id);
             if (!$valid || !$coupon) return 0.0;
         }
         else
@@ -106,7 +107,7 @@ class Manager
         return Price::normalize(min($discount, $subtotal));
     }
 
-    public function usage(CouponEntity $coupon): int
+    public function usage(CouponEntity $coupon, int $exclude_booking_id = 0): int
     {
         $post = $coupon->get();
         if (!$post instanceof WP_Post) return 0;
@@ -115,6 +116,7 @@ class Manager
             'post_type' => BookingPost::PT,
             'post_status' => 'any',
             'posts_per_page' => 1,
+            'post__not_in' => $exclude_booking_id > 0 ? [$exclude_booking_id] : [],
             'fields' => 'ids',
             'meta_query' => [
                 [
@@ -124,16 +126,23 @@ class Manager
                 ],
             ],
         ]);
+        $db = new Db();
+        $held = $db->getVar($db->prepare(
+            "SELECT COUNT(DISTINCT l.booking_post_id) FROM `#__daytidy_booking_lines` l
+             INNER JOIN `#__postmeta` m ON m.post_id=l.booking_post_id AND m.meta_key='daytidy_coupon' AND m.meta_value=%s
+             WHERE l.status=%s AND l.hold_until>UNIX_TIMESTAMP() AND l.reserves_capacity=1 AND l.booking_post_id<>%d",
+            $post->post_title, BookingPost::PENDING_REGISTRATION, $exclude_booking_id
+        ));
 
-        return (int) $query->found_posts;
+        return (int) $query->found_posts + (int) $held;
     }
 
-    public function hasReachedLimit(CouponEntity $coupon, int $pending_usage = 0): bool
+    public function hasReachedLimit(CouponEntity $coupon, int $pending_usage = 0, int $exclude_booking_id = 0): bool
     {
         $limit = (int) $coupon->meta_get('daytidy_limit', 0);
         if ($limit <= 0) return false;
 
-        return ($this->usage($coupon) + max(0, $pending_usage)) >= $limit;
+        return ($this->usage($coupon, $exclude_booking_id) + max(0, $pending_usage)) >= $limit;
     }
 
     private function isPeriodValid(CouponEntity $coupon): bool

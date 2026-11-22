@@ -175,16 +175,21 @@ class Capabilities
 
     public static function canManageOffering(int $offering_id): bool
     {
-        if ($offering_id <= 0) return self::canCreateOffering();
-        if (current_user_can(self::MANAGE_OFFERINGS)) return true;
-        if (!current_user_can(self::MANAGE_OWN_SCHEDULE)) return false;
+        return self::userCanManageOffering(get_current_user_id(), $offering_id);
+    }
+
+    public static function userCanManageOffering(int $user_id, int $offering_id): bool
+    {
+        if ($user_id <= 0) return false;
+        if ($offering_id <= 0)
+            return user_can($user_id, self::MANAGE_OFFERINGS) || user_can($user_id, self::MANAGE_OWN_SCHEDULE);
+        if (user_can($user_id, self::MANAGE_OFFERINGS)) return true;
+        if (!user_can($user_id, self::MANAGE_OWN_SCHEDULE)) return false;
 
         $post = get_post($offering_id);
         if (!$post || $post->post_type !== Offering::PT) return false;
 
-        $user_id = get_current_user_id();
-
-        return $user_id > 0 && absint($post->post_author) === $user_id;
+        return absint($post->post_author) === $user_id;
     }
 
     public static function canDeleteOffering(int $offering_id): bool

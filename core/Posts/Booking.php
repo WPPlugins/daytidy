@@ -21,6 +21,7 @@ use Webilia\WP\Interfaces\Entity\Post;
 use DayTidy\PostType;
 use Webilia\WP\Interfaces\PostType as PostTypeInterface;
 use DayTidy\Entities\Booking as BookingEntity;
+use WP_Post;
 use WP_Query;
 use Webilia\WP\Formats\DateTime as DateTimeFormat;
 
@@ -28,6 +29,7 @@ class Booking extends PostType implements PostTypeInterface
 {
     const PT = 'daytidy-booking';
     const NONCE = '_daytidy_nonce';
+    public const PENDING_REGISTRATION = 'dt-guest-hold';
 
     /**
      * @var array<int, bool>
@@ -49,6 +51,8 @@ class Booking extends PostType implements PostTypeInterface
     public function init(): void
     {
         parent::init();
+        register_post_status(self::PENDING_REGISTRATION, ['internal' => true, 'public' => false, 'exclude_from_search' => true,
+            'show_in_admin_all_list' => false, 'show_in_admin_status_list' => false]);
 
         // Sortable Columns
         add_filter('manage_edit-' . $this->PT . '_sortable_columns', [$this, 'sortable']);
@@ -608,15 +612,11 @@ class Booking extends PostType implements PostTypeInterface
         do_action('DayTidy/A__DayTidy/Posts/Booking__post_updated/updated', $post_id);
     }
 
-    /**
-     * @param int $post_id
-     * @param mixed $post
-     * @return void
-     */
-    public function beforeDelete(int $post_id, $post): void
+    public function beforeDelete(int $post_id, ?WP_Post $post = null): void
     {
-        // It's not a Booking
-        if ($post->post_type !== $this->PT) return;
+        // WordPress 5.4 supplies only the post ID.
+        $post = $post ?? get_post($post_id);
+        if (!$post || $post->post_type !== $this->PT) return;
 
         // Modules & Third Parties
         do_action('DayTidy/A__DayTidy/Posts/Booking__before_delete/before_delete', $post_id);
@@ -722,6 +722,12 @@ class Booking extends PostType implements PostTypeInterface
         }
 
         if (empty($args['charge'])) return;
+
+        if (!empty($result['data']['pending']))
+        {
+            FlashMessage::info(esc_html($result['message']));
+            return;
+        }
 
         if (!empty($result['data']['noop']))
         {

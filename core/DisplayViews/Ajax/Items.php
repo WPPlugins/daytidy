@@ -7,6 +7,7 @@ use DayTidy\AjaxValidationResult;
 use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
 use DayTidy\Posts\View;
 use DayTidy\DisplayViews\Config;
+use DayTidy\DisplayViews\Registry;
 use DayTidy\DisplayViews\Renderer;
 use DayTidy\DisplayViews\Types\GridView;
 use DayTidy\DisplayViews\Types\ListView;
@@ -34,7 +35,7 @@ class Items extends AjaxHandler implements AjaxHandlerInterface
 
         $view = (new Renderer())->view($view_id, $config);
 
-        if (!$view instanceof ListView && !$view instanceof GridView)
+        if ($config['pagination']['method'] === Registry::PAGINATION_DISABLED || (!$view instanceof ListView && !$view instanceof GridView))
         {
             return AjaxResult::failure(esc_html__('This view does not support pagination.', 'daytidy'));
         }

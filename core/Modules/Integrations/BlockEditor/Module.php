@@ -36,6 +36,7 @@ class Module extends Base implements ModuleInterface
     {
         // Activate the Block Editor
         add_filter('DayTidy/F__DayTidy/Posts/Offering__args/args', [$this, 'activate']);
+        (new OfferingRevision())->init();
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Entities;
 
+use DayTidy\Modules\Notifications\Defaults;
 use DayTidy\Modules\Notifications\Registry;
 use Webilia\WP\Entities\Post;
 
@@ -18,7 +19,17 @@ class Notification extends Post
 
     public function enabled(): bool
     {
-        return (bool) $this->meta_get('daytidy_notification_enabled', 1);
+        return $this->requiredRecipient() !== null || (bool) $this->meta_get('daytidy_notification_enabled', 1);
+    }
+
+    public function requiredRecipient(): ?string
+    {
+        $trigger = $this->trigger();
+        if ($this->type() !== Registry::TYPE_EMAIL
+            || $this->meta_get('daytidy_notification_seed_key', '') !== $trigger . ':' . Registry::TYPE_EMAIL)
+            return null;
+
+        return Registry::requiredRecipient($trigger);
     }
 
     /**
@@ -45,8 +56,19 @@ class Notification extends Post
     public function templates(): array
     {
         $templates = $this->meta_get('daytidy_notification_templates', []);
+        $templates = is_array($templates) ? $templates : [];
+        $required = $this->requiredRecipient();
+        if ($required !== null)
+        {
+            $saved = $templates[$required] ?? [];
+            $templates[$required] = array_replace(
+                Defaults::template($this->trigger(), $required),
+                is_array($saved) ? $saved : [],
+                ['active' => 1]
+            );
+        }
 
-        return is_array($templates) ? $templates : [];
+        return $templates;
     }
 
     /**

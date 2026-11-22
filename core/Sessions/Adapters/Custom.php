@@ -2,7 +2,7 @@
 namespace DayTidy\Sessions\Adapters;
 
 use DayTidy\Interfaces\Offering\SessionsAdapter;
-use DateTime;
+use DayTidy\Sessions\Session;
 use Exception;
 
 class Custom extends Adapter implements SessionsAdapter
@@ -20,8 +20,8 @@ class Custom extends Adapter implements SessionsAdapter
         foreach ($records as $record)
         {
             $sessions[] = [
-                'start' => new DateTime($record->starts_at, $this->offering->getTimeZone()),
-                'end' => new DateTime($record->ends_at, $this->offering->getTimeZone())
+                'start' => Session::recordTime($record, 'starts_at', $this->offering->getTimeZone()),
+                'end' => Session::recordTime($record, 'ends_at', $this->offering->getTimeZone())
             ];
         }
 

@@ -47,7 +47,7 @@ class Complete extends AjaxHandler implements AjaxHandlerInterface
         try
         {
             return AjaxResult::success(
-                esc_html__('Your first booking flow is ready.', 'daytidy'),
+                esc_html__('Your booking flow is ready.', 'daytidy'),
                 $this->service->create($data)
             );
         }

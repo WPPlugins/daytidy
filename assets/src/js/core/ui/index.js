@@ -1,3 +1,4 @@
+import initAppointments from './appointments'
 import { controller, initControllers } from '../init-controllers'
 import initColorPicker from './color-picker'
 import initImagePicker from './image-picker'
@@ -14,6 +15,7 @@ export function initUIControllers($, context = {})
         controller('image-picker', initImagePicker),
         controller('scrollable-content', initScrollableContent),
         controller('schedule-picker', initSchedulePicker),
+        controller('appointments', initAppointments),
         controller('toggles', initToggles),
         controller('vertical-tabs', initVerticalTabs),
         controller('widgets', initWidgets)

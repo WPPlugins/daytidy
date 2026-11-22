@@ -5,6 +5,7 @@
   @include daytidy-typography(var(--daytidy-font-size-sm), var(--daytidy-line-height-21), var(--daytidy-font-weight-normal));
 
   box-sizing: border-box;
+  container: daytidy-dashboard / inline-size;
   max-inline-size: 100%;
   min-inline-size: 0;
   margin: 0 auto;
@@ -60,14 +61,14 @@
       line-height: var(--daytidy-line-height-heading-tight);
 
       &:hover, &:focus-visible {
-        color: var(--daytidy-primary-color);
+        color: var(--daytidy-primary-text-color);
         background: var(--daytidy-primary-50);
       }
 
       &.daytidy-is-active {
         border-color: var(--daytidy-primary-color);
         background: var(--daytidy-primary-50);
-        color: var(--daytidy-primary-color);
+        color: var(--daytidy-primary-text-color);
       }
     }
 
@@ -110,7 +111,7 @@
   }
 
   .daytidy-fe-dashboard-eyebrow {
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
     font-size: var(--daytidy-font-size-xs);
     font-weight: var(--daytidy-font-weight-medium);
     line-height: var(--daytidy-line-height-heading-compact);
@@ -223,7 +224,7 @@
       color: var(--daytidy-content-text-color);
     }
 
-    .current { border-color: var(--daytidy-primary-color); color: var(--daytidy-primary-color); }
+    .current { border-color: var(--daytidy-primary-color); color: var(--daytidy-primary-text-color); }
   }
 
   .daytidy-fe-dashboard-resources {
@@ -414,7 +415,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@container daytidy-dashboard (max-width: 900px) {
   .wui.daytidy-ui.daytidy-fe-dashboard-wrap .daytidy-fe-dashboard {
     grid-template-columns: minmax(0, 1fr);
   }

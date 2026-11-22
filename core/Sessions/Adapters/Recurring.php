@@ -2,7 +2,7 @@
 namespace DayTidy\Sessions\Adapters;
 
 use DayTidy\Interfaces\Offering\SessionsAdapter;
-use DateTime;
+use DayTidy\Sessions\Session;
 use Exception;
 
 class Recurring extends Adapter implements SessionsAdapter
@@ -19,7 +19,7 @@ class Recurring extends Adapter implements SessionsAdapter
         $sessions = [];
         foreach ($records as $record)
         {
-            $sessions[] = new DateTime($record->starts_at, $this->offering->getTimeZone());
+            $sessions[] = Session::recordTime($record, 'starts_at', $this->offering->getTimeZone());
         }
 
         return $sessions;

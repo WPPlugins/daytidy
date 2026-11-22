@@ -70,7 +70,7 @@
     min-height: 45px;
     padding: 14px var(--daytidy-space-10);
     border-block-end: 1px solid var(--daytidy-neutral-200);
-    background: var(--daytidy-feedback-success-100);
+    background: var(--daytidy-primary-100);
 
     .daytidy-dashboard-stat-label {
       color: inherit;
@@ -130,7 +130,7 @@
 
 .daytidy-setup-action-card {
   &__icon {
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
     font-size: var(--daytidy-font-size-2xl);
     line-height: var(--daytidy-line-height-24);
   }

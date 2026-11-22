@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Reports;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\Booking\PaymentTransactionLedger;
 use DayTidy\Booking\StateService;
 use DayTidy\Config;
@@ -304,10 +305,13 @@ class Repository
             if (!isset($status_counts[$status])) $status_counts[$status] = 0;
             $status_counts[$status]++;
 
-            $transaction = $booking->getTransaction();
-            $currency = $transaction->getCurrency() ?: Config::general()->currency();
-            $total = $transaction->getTotal() > 0 ? $transaction->getTotal() : (float) get_post_meta($booking_id, 'daytidy_total', true);
-            $payable = $this->payableAmount(absint($booking_id), $total);
+            $transaction = $this->transactionData($booking_id);
+            $stored_currency = $transaction['currency'] ?? '';
+            $currency = (is_string($stored_currency) ? strtoupper($stored_currency) : '') ?: Config::general()->currency();
+            $stored_total = $transaction['total'] ?? null;
+            $total = is_numeric($stored_total) ? Price::normalize((float) $stored_total) : 0.0;
+            if ($total <= 0) $total = (float) get_post_meta($booking_id, 'daytidy_total', true);
+            $payable = $this->payableAmount($transaction, $total);
             $refund = min($payable, (float) ($refunds['amounts'][$booking_id] ?? 0));
 
             if (!isset($totals[$currency]))
@@ -579,7 +583,7 @@ class Repository
         $sessions = $draft->getAllSessions();
         $timezone = $offering ? $offering->getTimeZone() : wp_timezone();
         $total = $transaction->getTotal() > 0 ? $transaction->getTotal() : (float) get_post_meta($booking_id, 'daytidy_total', true);
-        $payable = $this->payableAmount($booking_id, $total);
+        $payable = $this->payableAmount($this->transactionData($booking_id), $total);
 
         return [
             'ref' => $booking->refId(),
@@ -595,7 +599,7 @@ class Repository
             'gateway' => $gateway,
             'coupon' => $transaction->getCouponCodes() ?: (string) get_post_meta($booking_id, 'daytidy_coupon', true),
             'submitted_at' => $this->renderDate((string) get_post_meta($booking_id, 'daytidy_submitted_at', true), $timezone),
-            'sessions' => count($sessions) ? DateTime::render($sessions, DateTimeFormat::wp(), $timezone, ' | ') : '',
+            'sessions' => $draft->usesAppointments() ? implode(' | ', (new Appointments($draft))->labels()) : (count($sessions) ? DateTime::render($sessions, DateTimeFormat::wp(), $timezone, ' | ') : ''),
             'options' => $this->optionLabels($booking),
             'resources' => wp_strip_all_tags($booking->resourcesSummary()),
         ];
@@ -630,15 +634,12 @@ class Repository
         return 'COALESCE(`session_visible_ends_at`, `session_ends_at`)';
     }
 
-    private function payableAmount(int $booking_id, float $total): float
+    /** @param array<string, mixed> $transaction */
+    private function payableAmount(array $transaction, float $total): float
     {
-        $data = $this->transactionData($booking_id);
-        if (array_key_exists('payable', $data) && is_numeric($data['payable']))
-        {
-            return Price::normalize((float) $data['payable']);
-        }
+        $payable = $transaction['payable'] ?? null;
 
-        return Price::normalize($total);
+        return Price::normalize(is_numeric($payable) ? (float) $payable : $total);
     }
 
     /**
@@ -646,7 +647,9 @@ class Repository
      */
     private function transactionData(int $booking_id): array
     {
-        $data = json_decode(stripslashes((string) get_post_meta($booking_id, 'daytidy_transaction', true)), true);
+        $json = (string) get_post_meta($booking_id, 'daytidy_transaction', true);
+        $data = json_decode($json, true);
+        if (!is_array($data)) $data = json_decode(stripslashes($json), true);
 
         return is_array($data) ? $data : [];
     }

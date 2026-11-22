@@ -1,6 +1,6 @@
 import { setButtonLoading, setElementHidden } from '../core/ui/toggle'
 import { notice } from '../core/ui/notices'
-import { updateScrollableContent } from '../core/ui/scrollable-content'
+import { scrollBookingToTop } from './booking/scroll'
 
 const initializedKey = 'daytidyPaymentGatewayInitialized'
 const fallbackErrorMessage = 'Payment could not be completed.'
@@ -32,7 +32,7 @@ const setBusy = ($wrapper, active) =>
 
 async function handlePaymentResponse($, response, $wrapper, $message, defaultMessage)
 {
-    if (!response.success)
+    if (!response.success && !response.data?.output)
     {
         showError($message, response.message || defaultMessage)
         return
@@ -45,8 +45,12 @@ async function handlePaymentResponse($, response, $wrapper, $message, defaultMes
         const form = $module.find('.daytidy-booking-module-form').first()
         form.html(output)
         await window.DayTidyFrontend.mount(form[0])
-        $module[0].scrollTop = 0
-        window.requestAnimationFrame(() => updateScrollableContent($module))
+        scrollBookingToTop($module)
+    }
+    if (!response.success)
+    {
+        $module.find('.daytidy-booking-message').html(notice(response.message || defaultMessage, 'danger'))
+        return
     }
     if (parseInt(response.data?.payment) === 1) $module.trigger('daytidy:booking:markProgressStep', ['thankyou', 'complete'])
     if (response.data?.url) setTimeout(() => window.location.replace(response.data.url), output ? 2000 : 200)
@@ -91,7 +95,7 @@ function initStripeCheckout($, $wrapper)
             })
             if (!prepare.success)
             {
-                showError($message, prepare.message || defaultMessage)
+                await handlePaymentResponse($, prepare, $wrapper, $message, defaultMessage)
                 return
             }
             const result = await stripeApi.confirmPayment({
@@ -150,8 +154,8 @@ function initPaypalCheckout($, $wrapper)
                 })
                 if (!prepare.success)
                 {
-                    showError($message, prepare.message || defaultMessage)
-                    throw new Error(prepare.message || defaultMessage)
+                    await handlePaymentResponse($, prepare, $wrapper, $message, defaultMessage)
+                    return
                 }
                 const order = await actions.order.capture()
                 if (order.status !== 'COMPLETED') return

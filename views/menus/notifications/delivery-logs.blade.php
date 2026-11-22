@@ -6,6 +6,7 @@
 
     <form method="get" class="daytidy-notification-table-form">
         <input type="hidden" name="page" value="{!! esc_attr(\DayTidy\Menu\Menus\Notifications::PAGE) !!}">
+        {!! wp_nonce_field(\DayTidy\Menu\Menus\Notifications::BULK_NONCE_ACTION, \DayTidy\Menu\Menus\Notifications::BULK_NONCE_FIELD, false, false) !!}
         <div class="daytidy-notification-table-scroll">
             {!! $table->display() !!}
             @include('menus.notifications.table-results-summary', ['table' => $table])

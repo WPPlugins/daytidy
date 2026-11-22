@@ -36,7 +36,7 @@ body.daytidy-admin-screen :is(#wpbody, .daytidy-ui, .daytidy-engagement) .daytid
     min-block-size: var(--daytidy-button-small-height);
     padding-block: var(--daytidy-space-2);
     padding-inline: var(--daytidy-button-small-padding-inline);
-    line-height: var(--daytidy-line-height-20);
+    line-height: var(--daytidy-button-line-height-relaxed);
   }
 
   &--icon {

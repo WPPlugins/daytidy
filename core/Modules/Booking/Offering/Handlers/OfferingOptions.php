@@ -15,11 +15,18 @@ class OfferingOptions extends MetaboxForm implements FormInterface
         // Options
         $options = $this->get($values);
 
-        // Save
-        $entity->meta_save('daytidy_offering_options', $options);
+        $this->storeOptions($entity, $options);
 
-        // Return
         return true;
+    }
+
+    /**
+     * Store options already normalized by get(), with unchanged rows preserved.
+     * @param array<mixed> $options
+     */
+    public function storeOptions(Entity $entity, array $options): void
+    {
+        $entity->meta_save('daytidy_offering_options', $options);
     }
 
     /**

@@ -13,7 +13,7 @@
                         <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--lg') }}">{{ esc_html__('Booking Options', 'daytidy') }}</h3>
                         <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm') }}">{{ esc_html__('Set the default booking behavior for all offerings.', 'daytidy') }}</p>
                     </div>
-                    {!! (new DayTidy\Modules\Booking\Core\Module())->optionForm(new \DayTidy\Forms\Generators\Cols26()) !!}
+                    {!! (new DayTidy\Modules\Booking\Core\Module())->bookingOptionsForm(new \DayTidy\Forms\Generators\Cols26()) !!}
                 </div>
             </div>
             <div

@@ -68,6 +68,7 @@ class Renderer
             $option = $offering->getOptions()->get((int) array_key_first($session_options));
             if ($option) $duration = $option->durationMinutes();
         }
+
         $days = $this->days($sessions, $timezone, $selected, $duration);
         $selected_summary = [];
         foreach ($days as $day)
@@ -241,7 +242,7 @@ class Renderer
             $days[$date]['sessions'][] = [
                 'value' => $value,
                 'label' => $session->periodDateTime($timezone),
-                'time_label' => $session->startTime(null, $timezone) . '–' . $session->endTime(null, $timezone),
+                'time_label' => $session->startTime(null, $timezone) . ' - ' . $session->endTime(null, $timezone),
                 'date' => $date,
                 'time' => $session->startTime(TimeFormat::tech(), $timezone),
                 'selected' => in_array($value, $selected, true),
@@ -258,6 +259,7 @@ class Renderer
     private function weeks(DateTimeImmutable $month, array $days, string $selected_date, string $unavailable_dates): array
     {
         $start = $this->calendarStart($month);
+        $today = (new DateTimeImmutable('now', $month->getTimezone()))->format(DateFormat::tech());
         $weeks = [];
 
         for ($week = 0; $week < 6; $week++)
@@ -276,6 +278,7 @@ class Renderer
                     'available' => $available,
                     'hidden' => $current && !$available && $unavailable_dates === 'hidden',
                     'selected' => $key === $selected_date,
+                    'today' => $key === $today,
                     'count' => $available ? (int) $days[$key]['count'] : 0,
                     'label' => wp_date('F j, Y', $date->getTimestamp(), $date->getTimezone()),
                 ];

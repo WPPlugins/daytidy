@@ -1,4 +1,4 @@
-// Styles onboarding screens and notices.
+// Styles the Offering Wizard and first-use reminders.
 
 .daytidy-onboarding-notice {
   border-inline-start-color: var(--daytidy-primary-color);
@@ -42,8 +42,7 @@
   .daytidy-onboarding-progress-row {
     display: flex;
     justify-content: center;
-    scroll-margin-block-start: var(--daytidy-space-16);
-    padding-block: var(--daytidy-space-4) var(--daytidy-space-16);
+    padding-block: var(--daytidy-space-4) var(--daytidy-space-8);
   }
 
   .daytidy-onboarding-progress {
@@ -104,9 +103,9 @@
     flex-direction: column;
     gap: var(--daytidy-space-10);
     margin: 0;
-    padding: var(--daytidy-space-16);
+    padding: var(--daytidy-space-8);
     border: 1px solid var(--daytidy-neutral-200);
-    border-radius: var(--daytidy-radius-10);
+    border-radius: var(--daytidy-radius-lg);
     background: var(--daytidy-white-color);
     box-shadow: none;
   }
@@ -133,18 +132,15 @@
   .daytidy-onboarding-use-case {
     min-height: 88px;
     margin: 0;
+    border-width: var(--daytidy-choice-border-width);
     border-color: var(--daytidy-neutral-200);
-    border-radius: var(--daytidy-radius-10);
+    border-radius: var(--daytidy-radius-lg);
     background: var(--daytidy-white-color);
 
     &:hover,
     &:has(input:checked) {
       border-color: var(--daytidy-primary-color);
       background: var(--daytidy-white-color);
-    }
-
-    &:has(input:checked) {
-      border-width: 2px;
     }
   }
 
@@ -153,7 +149,7 @@
     min-height: 86px;
     gap: var(--daytidy-space-2);
     padding: var(--daytidy-space-8);
-    border-radius: var(--daytidy-radius-10);
+    border-radius: var(--daytidy-radius-lg);
   }
 
   .daytidy-onboarding-use-case-title {
@@ -248,6 +244,14 @@
       border-radius: var(--daytidy-radius-full);
       font-size: var(--daytidy-font-size-xs);
       line-height: var(--daytidy-line-height-16);
+
+      &:focus-visible,
+      &:focus-within {
+        border: 0;
+        box-shadow:
+          0 0 0 var(--daytidy-focus-ring-offset) var(--daytidy-surface-color),
+          0 0 0 calc(var(--daytidy-focus-ring-offset) + var(--daytidy-focus-ring-width)) var(--daytidy-focus-ring-color);
+      }
     }
   }
 
@@ -255,15 +259,10 @@
     padding-block-end: var(--daytidy-space-4);
   }
 
-  .daytidy-onboarding-price,
   .daytidy-onboarding-page-picker {
     display: flex;
     flex-direction: column;
     gap: var(--daytidy-space-2);
-  }
-
-  .daytidy-onboarding-price {
-    max-width: 240px;
   }
 
   .daytidy-onboarding-page-options {
@@ -278,8 +277,9 @@
     gap: var(--daytidy-space-6);
     min-height: 74px;
     padding: var(--daytidy-space-8);
+    border-width: var(--daytidy-choice-border-width);
     border-color: var(--daytidy-neutral-200);
-    border-radius: var(--daytidy-radius-10);
+    border-radius: var(--daytidy-radius-lg);
     background: var(--daytidy-white-color);
     box-shadow: unset !important;
     outline: none !important;
@@ -290,12 +290,8 @@
       background: var(--daytidy-white-color);
     }
 
-    &:has(input:checked) {
-      border-width: 2px;
-    }
-
     &:focus-within {
-      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      border-color: var(--daytidy-focus-ring-color);
       outline: none;
       box-shadow: unset;
     }
@@ -337,6 +333,14 @@
     }
   }
 
+  .daytidy-onboarding-use-case,
+  .daytidy-onboarding-page-choice {
+    input:focus-visible + .daytidy-choice-card-body {
+      border: 0;
+      box-shadow: inset 0 0 0 var(--daytidy-focus-ring-width) var(--daytidy-focus-ring-color);
+    }
+  }
+
   .daytidy-onboarding-existing-page {
     display: flex;
     flex-direction: column;
@@ -358,18 +362,12 @@
   .daytidy-onboarding-actions {
     justify-content: space-between;
 
-    [data-daytidy-onboarding-dismiss] {
-      padding-inline: var(--daytidy-space-2);
-      color: var(--daytidy-primary-color);
-      font-size: var(--daytidy-font-size-xs);
-    }
   }
 
   .daytidy-onboarding-result {
     display: flex;
     justify-content: center;
-    min-height: 400px;
-    padding: var(--daytidy-space-12);
+    padding-block: var(--daytidy-space-8);
   }
 
   .daytidy-onboarding-result-content {
@@ -377,9 +375,16 @@
     width: 100%;
     text-align: center;
 
-    > [data-daytidy-onboarding-result-message],
+    [data-daytidy-onboarding-result-title] {
+      text-align: center;
+    }
+
     > [data-daytidy-onboarding-result-warning] {
       width: 100%;
+
+      &:empty {
+        display: none;
+      }
     }
 
     .wui-notice {
@@ -435,5 +440,32 @@
   .daytidy-onboarding-notice-content {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+
+.wui.daytidy-ui.daytidy-offering-wizard-modal {
+  .wui-modal__header {
+    flex-shrink: 0;
+  }
+
+  // The shared scroll controller wraps the body.
+  .wui-modal__panel > .daytidy-scrollable-content-frame {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .wui-modal__body {
+    overscroll-behavior: contain;
+  }
+
+  .daytidy-scrollable-content-shadows {
+    display: none;
+  }
+
+  .daytidy-onboarding-card.wui-card {
+    border: 0;
+    padding: 0;
   }
 }

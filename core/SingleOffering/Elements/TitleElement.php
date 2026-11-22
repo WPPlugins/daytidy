@@ -21,15 +21,17 @@ class TitleElement extends AbstractElement
     public function render(Context $context, array $settings = []): string
     {
         if (!$this->available()) return '';
-        if (!$this->titleVisible($settings)) return '';
-
-        $title = trim((string) ($settings['title'] ?? ''));
-        if ($title === '') $title = get_the_title($context->offeringId());
-        if (trim((string) $title) === '') return '';
+        $title = trim((string) get_the_title($context->offeringId()));
+        $custom_title = $this->titleVisible($settings) && (!array_key_exists('enabled', $settings) || !empty($settings['enabled']))
+            ? trim((string) ($settings['title'] ?? ''))
+            : '';
 
         return sprintf(
-            '<header class="daytidy-single-offering-element daytidy-single-offering-element-title"><h1 class="daytidy-single-offering-title daytidy-fe-heading-1">%s</h1></header>',
-            esc_html($title)
+            '<header class="daytidy-single-offering-element daytidy-single-offering-element-title"><h1 class="daytidy-single-offering-title daytidy-fe-heading-1">%s</h1>%s</header>',
+            esc_html($title),
+            $custom_title !== ''
+                ? '<p class="daytidy-single-offering-custom-title daytidy-fe-body-md daytidy-text-content-muted">' . esc_html($custom_title) . '</p>'
+                : ''
         );
     }
 }

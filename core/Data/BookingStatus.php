@@ -29,15 +29,13 @@ class BookingStatus
      */
     public static function options(): array
     {
-        return [
-            self::PENDING => self::label(self::PENDING),
-            self::CONFIRMED => self::label(self::CONFIRMED),
-            self::DECLINED => self::label(self::DECLINED),
-            self::CANCELLED => self::label(self::CANCELLED),
-            self::COMPLETED => self::label(self::COMPLETED),
-            self::EXPIRED => self::label(self::EXPIRED),
-            self::FAILED => self::label(self::FAILED),
-        ];
+        $options = [];
+        foreach (self::all() as $status)
+        {
+            $options[$status] = self::label($status);
+        }
+
+        return $options;
     }
 
     /**
@@ -45,7 +43,15 @@ class BookingStatus
      */
     public static function all(): array
     {
-        return array_keys(self::options());
+        return [
+            self::PENDING,
+            self::CONFIRMED,
+            self::DECLINED,
+            self::CANCELLED,
+            self::COMPLETED,
+            self::EXPIRED,
+            self::FAILED,
+        ];
     }
 
     /**

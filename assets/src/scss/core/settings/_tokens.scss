@@ -5,7 +5,8 @@
   --daytidy-brand-green-50: #e7f2eb;
   --daytidy-brand-green-100: #d6ebdf;
   --daytidy-brand-green-200: #b8dec9;
-  --daytidy-brand-green-500: #007f55;
+  --daytidy-brand-green-500-rgb: 0, 127, 85;
+  --daytidy-brand-green-500: rgb(var(--daytidy-brand-green-500-rgb));
   --daytidy-brand-green-600: #006b47;
   --daytidy-brand-green-700: #00563a;
 
@@ -45,6 +46,11 @@
   --daytidy-primary-color: var(--daytidy-brand-green-500);
   --daytidy-primary-hover-color: color-mix(in srgb, var(--daytidy-primary-color) 84%, black);
   --daytidy-primary-active-color: var(--daytidy-primary-700);
+  --daytidy-primary-text-color: var(--daytidy-primary-color);
+  --daytidy-primary-text-hover-color: var(--daytidy-primary-hover-color);
+  --daytidy-on-primary-color: var(--daytidy-white-color);
+  --daytidy-on-primary-hover-color: var(--daytidy-white-color);
+  --daytidy-on-primary-active-color: var(--daytidy-white-color);
   --daytidy-secondary-color: var(--daytidy-primary-color);
   --daytidy-secondary-50: var(--daytidy-primary-50);
   --daytidy-accent-color: var(--daytidy-brand-blue-500);
@@ -356,7 +362,7 @@
   --daytidy-button-secondary-color: var(--daytidy-primary-700);
   --daytidy-button-secondary-background: var(--daytidy-primary-50);
   --daytidy-button-secondary-border: var(--daytidy-neutral-200);
-  --daytidy-button-secondary-hover-color: var(--daytidy-white-color);
+  --daytidy-button-secondary-hover-color: var(--daytidy-on-primary-color);
   --daytidy-button-secondary-hover-background: var(--daytidy-primary-color);
   --daytidy-button-secondary-hover-border: var(--daytidy-primary-color);
 
@@ -407,13 +413,14 @@
 body.daytidy-admin-screen {
   // General controls.
   --daytidy-control-radius: var(--daytidy-radius-md);
+  --daytidy-button-radius: var(--daytidy-control-radius);
 
   // Primary and secondary buttons.
   --daytidy-button-padding-block: var(--daytidy-space-0);
   --daytidy-button-secondary-color: var(--daytidy-primary-700);
   --daytidy-button-secondary-background: var(--daytidy-primary-50);
   --daytidy-button-secondary-border: var(--daytidy-neutral-200);
-  --daytidy-button-secondary-hover-color: var(--daytidy-white-color);
+  --daytidy-button-secondary-hover-color: var(--daytidy-on-primary-color);
   --daytidy-button-secondary-hover-background: var(--daytidy-primary-color);
   --daytidy-button-secondary-hover-border: var(--daytidy-primary-color);
 

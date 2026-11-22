@@ -4,6 +4,7 @@ namespace DayTidy\Ajax;
 use DayTidy\AjaxHandler;
 use DayTidy\AjaxResult;
 use DayTidy\AjaxValidationResult;
+use DayTidy\Application\OfferingQueries;
 use DayTidy\Capabilities;
 use DayTidy\Helpers\Autosuggest as AutosuggestHelper;
 use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
@@ -44,6 +45,12 @@ class Autosuggest extends AjaxHandler implements AjaxHandlerInterface
         {
             $items = $this->users($term);
         }
+        else if ($source === AutosuggestHelper::GUEST_OFFERINGS)
+        {
+            $items = array_map(static fn(array $offering): array => [
+                'id' => $offering['offering_id'], 'label' => $offering['title'],
+            ], (new OfferingQueries())->search($term)->items());
+        }
         else if (taxonomy_exists($source))
         {
             $items = $this->terms($term, $source);
@@ -81,6 +88,10 @@ class Autosuggest extends AjaxHandler implements AjaxHandlerInterface
         {
             return AjaxValidationResult::invalid([esc_html__('You cannot access this section.', 'daytidy')]);
         }
+
+        if ($source === AutosuggestHelper::GUEST_OFFERINGS
+            && !preg_match('/^.{0,200}$/usD', sanitize_text_field((string) ($data['term'] ?? ''))))
+            return AjaxValidationResult::invalid([esc_html__('Search text must be at most 200 characters.', 'daytidy')]);
 
         return AjaxValidationResult::valid();
     }
@@ -173,7 +184,8 @@ class Autosuggest extends AjaxHandler implements AjaxHandlerInterface
 
     private function allowed(string $source): bool
     {
-        $allowed = $source === 'users' || taxonomy_exists($source) || post_type_exists($source);
+        $allowed = in_array($source, ['users', AutosuggestHelper::GUEST_OFFERINGS], true)
+            || taxonomy_exists($source) || post_type_exists($source);
 
         return (bool) apply_filters(
             'DayTidy/F__DayTidy/Ajax/Autosuggest__allowed/allowed',
@@ -188,7 +200,11 @@ class Autosuggest extends AjaxHandler implements AjaxHandlerInterface
 
         if (is_user_logged_in())
         {
-            if ($source === 'users')
+            if ($source === AutosuggestHelper::GUEST_OFFERINGS)
+            {
+                $allowed = current_user_can(Capabilities::MANAGE_SETTINGS);
+            }
+            else if ($source === 'users')
             {
                 $allowed = current_user_can(Capabilities::MANAGE_SETTINGS)
                     || current_user_can(Capabilities::MANAGE_RESOURCES);

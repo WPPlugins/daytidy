@@ -25,27 +25,13 @@ class Style1 implements StyleInterface
             ? $config['elements']
             : [];
         $pricing_options = [];
-        $content_heading = __('About this offering', 'daytidy');
         $section_headings = [];
-        $offering_cost_title = __('Offering cost', 'daytidy');
-
-        foreach (['schedule' => __('Schedule', 'daytidy'), 'cost' => __('Pricing', 'daytidy')] as $key => $default_heading)
-        {
-            $settings = isset($configured[$key]) && is_array($configured[$key]) ? $configured[$key] : [];
-            $section_headings[$key] = !empty($settings['show_title']) && trim((string) ($settings['title'] ?? '')) !== ''
-                ? trim((string) $settings['title'])
-                : $default_heading;
-            if ($key === 'cost' && !empty($settings['show_title']) && trim((string) ($settings['title'] ?? '')) !== '')
-            {
-                $offering_cost_title = trim((string) $settings['title']);
-            }
-        }
 
         foreach ($configured as $key => $settings)
         {
             if (!isset($elements[$key])) continue;
             if (!is_array($settings)) $settings = [];
-            if (empty($settings['enabled'])) continue;
+            if ($key !== 'title' && empty($settings['enabled'])) continue;
 
             if ($key === 'offering_data' && trim((string) ($settings['title'] ?? '')) === '')
             {
@@ -57,18 +43,18 @@ class Style1 implements StyleInterface
                 $settings['title'] = esc_html__('More information', 'daytidy');
             }
 
-            if ($key === 'content')
+            if (in_array($key, ['content', 'schedule', 'cost'], true))
             {
                 if (!empty($settings['show_title']))
                 {
-                    $content_heading = trim((string) ($settings['title'] ?? ''));
-                    if ($content_heading === '') $content_heading = $elements[$key]->label();
+                    $title = trim((string) ($settings['title'] ?? ''));
+                    $section_headings[$key] = $title !== ''
+                        ? $title
+                        : ($key === 'cost' ? __('Pricing', 'daytidy') : $elements[$key]->label());
                 }
 
                 $settings['show_title'] = false;
             }
-
-            if ($key === 'schedule' || $key === 'cost') $settings['show_title'] = false;
 
             $output = trim($elements[$key]->render($context, $settings));
 
@@ -90,9 +76,7 @@ class Style1 implements StyleInterface
             'context' => $context,
             'elements' => $html,
             'pricing_options' => $pricing_options,
-            'content_heading' => $content_heading,
             'section_headings' => $section_headings,
-            'offering_cost_title' => $offering_cost_title,
             'summary' => isset($html['booking']) && empty($config['standalone'])
                 ? trim((string) get_post_field('post_excerpt', $context->offeringId()))
                 : '',

@@ -45,6 +45,19 @@ class Session implements SessionInterface
         $this->timezone = $this->offering->getTimeZone();
     }
 
+    /**
+     * UTC columns distinguish the two occurrences of a local time at fall-back.
+     * Older or incomplete records can still use the original local columns.
+     */
+    public static function recordTime(object $record, string $field, DateTimeZone $timezone): DateTime
+    {
+        $utc = $record->{$field . '_utc'} ?? '';
+        if ($utc && $utc !== '0000-00-00 00:00:00')
+            return (new DateTime($utc, new DateTimeZone('UTC')))->setTimezone($timezone);
+
+        return new DateTime($record->{$field}, $timezone);
+    }
+
     public function getTimeZone(): DateTimeZone
     {
         return $this->timezone;
@@ -205,7 +218,7 @@ class Session implements SessionInterface
         $db = new Db();
 
         // SQL
-        $sql = "SELECT `starts_at`, `ends_at`
+        $sql = "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
             FROM `#__daytidy_sessions`
             WHERE `id` = ".$id."
             ORDER BY `starts_at_utc` ASC";
@@ -216,8 +229,8 @@ class Session implements SessionInterface
         // Session Object
         if ($session)
         {
-            $start = new DateTime($session->starts_at, $offering->getTimeZone());
-            $end = new DateTime($session->ends_at, $offering->getTimeZone());
+            $start = self::recordTime($session, 'starts_at', $offering->getTimeZone());
+            $end = self::recordTime($session, 'ends_at', $offering->getTimeZone());
 
             return (new Session($start, $offering))->setEnd($end);
         }

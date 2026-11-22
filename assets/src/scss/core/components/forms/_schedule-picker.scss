@@ -61,7 +61,7 @@
       &.daytidy-is-selected {
         border-color: var(--daytidy-primary-color);
         background: var(--daytidy-primary-50);
-        color: var(--daytidy-primary-color);
+        color: var(--daytidy-primary-text-color);
       }
     }
 
@@ -81,7 +81,7 @@
         display: none;
         inline-size: 4px;
         block-size: 8px;
-        border: solid var(--daytidy-white-color);
+        border: solid var(--daytidy-on-primary-color);
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
       }
@@ -156,13 +156,18 @@
 
         &:not(.daytidy-is-selected) {
           background: var(--daytidy-primary-50);
-          color: var(--daytidy-primary-color);
+          color: var(--daytidy-primary-text-color);
         }
       }
 
       &.daytidy-is-selected {
         background: var(--daytidy-primary-color);
-        color: var(--daytidy-white-color);
+        color: var(--daytidy-on-primary-color);
+      }
+
+      &.daytidy-is-today:not(.daytidy-is-selected) {
+        background: var(--daytidy-red-50);
+        color: var(--daytidy-red-600);
       }
 
       &-disabled {
@@ -174,6 +179,10 @@
       }
     }
 
+    &-today-label {
+      @include daytidy-typography(var(--daytidy-font-size-11), var(--daytidy-line-height-14), var(--daytidy-font-weight-medium));
+    }
+
     &-dots {
       display: none;
     }
@@ -181,6 +190,10 @@
     &-slots {
       display: grid;
       gap: var(--daytidy-space-4);
+    }
+
+    &-slot-item {
+      display: contents;
     }
 
     &-slot-label,

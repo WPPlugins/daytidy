@@ -258,7 +258,7 @@
 		width: 24px;
 		height: 24px;
 		border-radius: var(--daytidy-radius-full);
-		color: var(--daytidy-white-color);
+		color: var(--daytidy-on-primary-color);
 		background: var(--daytidy-primary-color);
 		font-size: var(--daytidy-font-size-13);
 		line-height: var(--daytidy-line-height-13);
@@ -385,7 +385,7 @@
 	{
 		border-color: var(--daytidy-primary-color);
 		background: var(--daytidy-surface-subtle-color);
-		color: var(--daytidy-primary-color);
+		color: var(--daytidy-primary-text-color);
 	}
 }
 
@@ -570,7 +570,7 @@
 			gap: var(--daytidy-space-3);
 			border: 1px solid var(--daytidy-primary-color);
 			background: var(--daytidy-primary-color);
-			color: var(--daytidy-white-color);
+			color: var(--daytidy-on-primary-color);
 			padding: var(--daytidy-space-2) var(--daytidy-space-6);
 			border-radius: var(--daytidy-radius-sm);
 
@@ -578,6 +578,10 @@
 			{
 				background: var(--daytidy-white-color);
 				border-color: var(--daytidy-white-color);
+
+				body:not(.wp-admin) & {
+					color: var(--daytidy-primary-text-color);
+				}
 			}
 
 			.daytidy-recurrence-custom-datetime-remove
@@ -585,7 +589,7 @@
 				cursor: pointer;
 
 				display: inline-block;
-				color: var(--daytidy-white-color);
+				color: inherit;
 				font-size: var(--daytidy-font-size-xs);
 			}
 		}

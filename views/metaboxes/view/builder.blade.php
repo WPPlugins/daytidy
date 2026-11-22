@@ -4,6 +4,14 @@
     $name = 'daytidy[view]';
     $active_type = $config['type'] ?? 'list';
     $active_style = $config['style'] ?? 'default';
+    if (!isset($styles[$active_type][$active_style])) $active_style = array_key_first($styles[$active_type] ?? []) ?? '';
+    $section_rules = $editor_sections[$active_type] ?? [];
+    $visible_sections = $section_rules[$active_style] ?? $section_rules['default'] ?? [];
+    $section_attributes = static function (string $sections, string $class) use ($visible_sections): string {
+        $hidden = !array_intersect($visible_sections, explode(' ', $sections));
+
+        return 'class="' . esc_attr($class . ($hidden ? ' daytidy-is-hidden' : '')) . '" data-daytidy-view-section="' . esc_attr($sections) . '"' . ($hidden ? ' hidden' : '');
+    };
     $filters = $config['filters'] ?? [];
     $display = $config['display'] ?? [];
     $pagination = $config['pagination'] ?? [];
@@ -17,7 +25,7 @@
     $display_columns = [$display_left_column, array_merge($display_right_column, array_diff($common_display_keys, array_merge($display_left_column, $display_right_column)))];
 @endphp
 
-<div class="wui daytidy-ui daytidy-view-builder daytidy-metabox daytidy-metabox-stuck" data-daytidy-view-builder>
+<div class="wui daytidy-ui daytidy-view-builder daytidy-metabox daytidy-metabox-stuck" data-daytidy-view-builder data-daytidy-view-sections="{!! esc_attr(wp_json_encode($editor_sections)) !!}">
     @php
         wp_nonce_field(\DayTidy\Posts\View::PT, \DayTidy\Posts\View::NONCE);
     @endphp
@@ -185,9 +193,9 @@
                 </div>
             </div>
 
-            <div class="daytidy-view-builder-section wui-stack daytidy-stack-md">
-                <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--xs', 'admin') }}">{{ esc_html__('Date Formats', 'daytidy') }}</h4>
-                <div class="daytidy-field-row">
+            <div {!! $section_attributes('date_formats', 'daytidy-view-builder-section wui-stack daytidy-stack-md') !!}>
+                <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
+                    <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--xs', 'admin') }}">{{ esc_html__('Date Formats', 'daytidy') }}</h4>
                     <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                         <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} screen-reader-text" for="daytidy-view-date-format-mode">{{ esc_html__('Date format mode', 'daytidy') }}</label>
                         <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-date-format-mode" name="{{ $name }}[date_format][mode]" data-daytidy-date-format-mode title="{{ esc_html__('Mode', 'daytidy') }}">
@@ -227,17 +235,17 @@
                     <select class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-select daytidy-select" id="daytidy-view-style" name="{{ $name }}[style]" data-daytidy-view-style>
                         @foreach ($styles as $type => $type_styles)
                             @foreach ($type_styles as $style => $label)
-                                <option value="{!! esc_attr($style) !!}" data-daytidy-view-style-type="{!! esc_attr($type) !!}" {{ $active_type === $type && $active_style === $style ? 'selected' : '' }}>{!! esc_html($label) !!}</option>
+                                <option value="{!! esc_attr($style) !!}" data-daytidy-view-style-type="{!! esc_attr($type) !!}" {{ $active_type !== $type ? 'disabled hidden' : ($active_style === $style ? 'selected' : '') }}>{!! esc_html($label) !!}</option>
                             @endforeach
                         @endforeach
                     </select>
                 </div>
             </div>
 
-            <div class="daytidy-view-builder-section wui-stack daytidy-stack-md">
+            <div {!! $section_attributes('display_options list_layout grid_layout calendar_layout', 'daytidy-view-builder-section wui-stack daytidy-stack-md') !!}>
                 <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('Display Options', 'daytidy') }}</h4>
 
-                <div class="daytidy-view-display-options">
+                <div {!! $section_attributes('display_options', 'daytidy-view-display-options') !!}>
                     @foreach ($display_columns as $column)
                         <div class="daytidy-form-stack daytidy-stack-xs">
                             @foreach ($column as $key)
@@ -254,7 +262,7 @@
                     @endforeach
                 </div>
 
-                <div class="daytidy-view-type-panel{{ 'list' !== $active_type ? ' daytidy-is-hidden' : '' }}" data-daytidy-view-panel="list" {{ 'list' !== $active_type ? 'hidden' : '' }}>
+                <div {!! $section_attributes('list_layout', 'daytidy-view-type-panel') !!}>
                     <div class="daytidy-row">
                         <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-list-image-position">{{ esc_html__('Image Position', 'daytidy') }}</label>
@@ -272,7 +280,7 @@
                     </div>
                 </div>
 
-                <div class="daytidy-view-type-panel{{ 'grid' !== $active_type ? ' daytidy-is-hidden' : '' }}" data-daytidy-view-panel="grid" {{ 'grid' !== $active_type ? 'hidden' : '' }}>
+                <div {!! $section_attributes('grid_layout', 'daytidy-view-type-panel') !!}>
                     <div class="daytidy-row">
                         <div class="daytidy-col-4 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-grid-columns">{{ esc_html__('Columns', 'daytidy') }}</label>
@@ -290,7 +298,7 @@
                     </div>
                 </div>
 
-                <div class="daytidy-view-type-panel{{ 'full_calendar' !== $active_type ? ' daytidy-is-hidden' : '' }}" data-daytidy-view-panel="full_calendar" {{ 'full_calendar' !== $active_type ? 'hidden' : '' }}>
+                <div {!! $section_attributes('calendar_layout', 'daytidy-view-type-panel daytidy-view-calendar-options') !!}>
                     <div class="daytidy-row">
                         <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-default-view">{{ esc_html__('Default View', 'daytidy') }}</label>
@@ -300,20 +308,31 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
+                        <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-height">{{ esc_html__('Height', 'daytidy') }}</label>
                             <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-height" name="{{ $name }}[display][full_calendar][height]" value="{!! esc_attr($display['full_calendar']['height'] ?? '') !!}" placeholder="auto">
                         </div>
-                        <div class="daytidy-col-3 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
-                            <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-calendar-aspect-ratio">{{ esc_html__('Aspect Ratio', 'daytidy') }}</label>
-                            <input class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} wui-input daytidy-input" type="text" id="daytidy-view-calendar-aspect-ratio" name="{{ $name }}[display][full_calendar][aspect_ratio]" value="{!! esc_attr($display['full_calendar']['aspect_ratio'] ?? '1.35') !!}">
+                    </div>
+
+                    <div class="daytidy-field-row">
+                        <span class="daytidy-field-label">{{ esc_html__('Enabled Views', 'daytidy') }}</span>
+                        <div class="daytidy-cluster daytidy-cluster-md">
+                            @foreach ($calendar_views as $view => $label)
+                                <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
+                                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[display][full_calendar][enabled_views][]" value="{!! esc_attr($view) !!}" {{ in_array($view, $display['full_calendar']['enabled_views'] ?? [], true) ? 'checked' : '' }}>
+                                    <span class="daytidy-view-builder-option-label">{{ esc_html($label) }}</span>
+                                </label>
+                            @endforeach
                         </div>
                     </div>
 
+                    {{-- Keep saved values for calendar controls that the renderer currently overrides. --}}
+                    <input type="hidden" name="{{ $name }}[display][full_calendar][aspect_ratio]" value="{!! esc_attr($display['full_calendar']['aspect_ratio'] ?? '1.35') !!}">
+                    <input type="hidden" name="{{ $name }}[display][full_calendar][show_session_time]" value="{{ !empty($display['full_calendar']['show_session_time']) ? '1' : '0' }}">
                 </div>
             </div>
 
-            <div class="daytidy-view-builder-section wui-stack daytidy-stack-md">
+            <div {!! $section_attributes('pagination', 'daytidy-view-builder-section wui-stack daytidy-stack-md') !!}>
                 <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('Pagination', 'daytidy') }}</h4>
                 <div class="daytidy-row">
                     <div class="daytidy-col-6 {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
@@ -331,7 +350,7 @@
                 </div>
             </div>
 
-            <div class="daytidy-view-builder-section wui-stack daytidy-stack-md">
+            <div {!! $section_attributes('link', 'daytidy-view-builder-section wui-stack daytidy-stack-md') !!}>
                 <h4 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('View Link', 'daytidy') }}</h4>
                 <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap', 'admin') }}">
                     <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy-view-link-target">{{ esc_html__('Open Links In', 'daytidy') }}</label>
@@ -343,26 +362,6 @@
                         </select>
                     </div>
                 </div>
-            </div>
-
-            <div class="daytidy-view-type-panel daytidy-view-calendar-options{{ 'full_calendar' !== $active_type ? ' daytidy-is-hidden' : '' }}" data-daytidy-view-panel="full_calendar" {{ 'full_calendar' !== $active_type ? 'hidden' : '' }}>
-                <div class="daytidy-field-row">
-                    <span class="daytidy-field-label">{{ esc_html__('Enabled Views', 'daytidy') }}</span>
-                    <div class="daytidy-cluster daytidy-cluster-md">
-                        @foreach ($calendar_views as $view => $label)
-                            <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                                <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[display][full_calendar][enabled_views][]" value="{!! esc_attr($view) !!}" {{ in_array($view, $display['full_calendar']['enabled_views'] ?? [], true) ? 'checked' : '' }}>
-                                <span class="daytidy-view-builder-option-label">{{ esc_html($label) }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-
-                <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }} wui-choice daytidy-check-row">
-                    <input type="hidden" name="{{ $name }}[display][full_calendar][show_session_time]" value="0">
-                    <input type="checkbox" class="{{ \DayTidy\Html::get_daytidy_class('fields', 'admin') }} daytidy-checkbox" name="{{ $name }}[display][full_calendar][show_session_time]" value="1" {{ !empty($display['full_calendar']['show_session_time']) ? 'checked' : '' }}>
-                    <span class="daytidy-view-builder-option-label">{{ esc_html__('Show offering time', 'daytidy') }}</span>
-                </label>
             </div>
 
         </div>

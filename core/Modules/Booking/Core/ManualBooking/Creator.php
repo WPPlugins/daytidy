@@ -1,6 +1,8 @@
 <?php
 namespace DayTidy\Modules\Booking\Core\ManualBooking;
 
+use DayTidy\Application\DurableWrite;
+use DayTidy\Application\ServiceError;
 use DayTidy\Booking\Booking;
 use DayTidy\Booking\Draft;
 use DayTidy\Booking\Transaction;
@@ -105,6 +107,37 @@ class Creator
     }
 
     /**
+     * The owner adapter supplies typed data and an already claimed durable operation.
+     * Rebuild, reprice and validate under the booking writer's capacity locks.
+     * @param array<mixed> $data
+     * @param callable(Draft, Transaction):void $revalidate
+     */
+    public function createClaimed(array $data, DurableWrite $operation, callable $revalidate): int
+    {
+        unset($data['allow_conflicts'], $data['override_reason'], $data['payment_status'], $data['booking_status']);
+        $draft = (new DraftBuilder())->build($data);
+        if (!$draft) throw new ServiceError('missing_fields');
+        return (new Booking(Config::general()))->addAdministrativeClaimed($draft,
+            function () use ($draft, $data, $operation, $revalidate): Transaction
+            {
+                $operation->assertActive();
+                wp_cache_delete((int) $data['offering'], 'post_meta');
+                $draft->setOffering(new \DayTidy\Entities\Offering((int) $data['offering'], Config::general()));
+                $validation = (new Validator())->validate($draft, $data);
+                if ($validation['errors']) throw new ServiceError('missing_fields');
+                if ($validation['warnings']) throw new ServiceError('slot_unavailable');
+                $gateway = (string) ($data['gateway'] ?? '');
+                if (!in_array($gateway, [Gateways::FREE, Gateways::ONSITE, Gateways::WIRE_TRANSFER], true))
+                    throw new ServiceError('payment_method_unsupported');
+                $transaction = $this->transaction($draft, $gateway);
+                if ($gateway === Gateways::FREE && $transaction->getPayable() > 0)
+                    throw new ServiceError('payment_method_unsupported');
+                $revalidate($draft, $transaction);
+                return $transaction;
+            }, $operation);
+    }
+
+    /**
      * @param mixed[] $context
      * @return mixed[]
      */
@@ -131,7 +164,7 @@ class Creator
         return false;
     }
 
-    private function transaction(Draft $draft, string $gateway_key, int $order_id = 0): Transaction
+    public function transaction(Draft $draft, string $gateway_key, int $order_id = 0): Transaction
     {
         $pricing = $draft->getPricing(false, false);
         $gateway = PaymentGateway::get($gateway_key);

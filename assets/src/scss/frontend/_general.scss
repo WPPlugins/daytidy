@@ -83,10 +83,10 @@ body:not(.wp-admin) .wui.daytidy-ui a {
 // Smooth frontend text-link color changes on hover and keyboard focus.
 body:not(.wp-admin) .wui.daytidy-ui a:not(.wui-button, .daytidy-button, .daytidy-fe-button, .button, .submitdelete, .daytidy-fe-dashboard-tab, .daytidy-seg-link, .daytidy-dashboard-edit-link, [class*='daytidy-fe-heading'], [role='button']):not(:is(h1, h2, h3, h4, h5, h6) a) {
   transition: var(--daytidy-transition-colors);
-  color: color-mix(in srgb, var(--daytidy-primary-color) 70%, white);
+  color: var(--daytidy-primary-text-color);
 
   &:is(:hover, :focus-visible) {
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
   }
 }
 

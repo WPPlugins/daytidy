@@ -2,6 +2,8 @@
 
 namespace DayTidy\Payment;
 
+use DayTidy\Booking\CapacityLocks;
+use DayTidy\Booking\CheckoutReservation;
 use DayTidy\Booking\Booking;
 use DayTidy\Booking\Draft;
 use DayTidy\Booking\Form\Generator as BookingGenerator;
@@ -12,6 +14,7 @@ use DayTidy\Config;
 use DayTidy\Data\PaymentStatus;
 use DayTidy\Data\Statuses;
 use DayTidy\Db\CreateTables;
+use DayTidy\Entities\Booking as BookingEntity;
 use DayTidy\Interfaces\PaymentGateway\Gateway;
 use DayTidy\Modules\Booking\Coupons\Manager as CouponManager;
 use DayTidy\Options\Payment;
@@ -210,6 +213,22 @@ abstract class PaymentGateway implements Gateway
         delete_option($this->pricingSnapshotKey($draft));
     }
 
+    /** Reserve appointment capacity before capture; legacy checkout is unchanged. */
+    public function reserveAppointmentCheckout(Draft $draft, string $reference): Result
+    {
+        if (!$draft->usesAppointments()) return Result::success();
+        $pricing = $draft->getPricing();
+        $transaction = (new Transaction())->setGateway($this)->setGatewayRefId($reference)
+            ->setRefId($draft->getId())->setTotal((float) ($pricing['total'] ?? 0))
+            ->setPayable((float) ($pricing['payable'] ?? 0))->setPricing($pricing)
+            ->setCurrency($draft->getOffering()->getCurrency());
+        $result = (new CheckoutReservation())->reserve($draft, $transaction);
+        if (!$result->successful())
+            return Result::failure($result->message(), ['output' => (new BookingGenerator($draft))->getSteps()->session()]);
+        $draft->save();
+        return $result;
+    }
+
     protected function existingBookingId(Draft $draft): int
     {
         $booking_ids = get_posts([
@@ -271,7 +290,32 @@ abstract class PaymentGateway implements Gateway
         callable $reverse_payment
     ): Result
     {
+        $locks = new CapacityLocks();
+        $id = $this->existingBookingId($draft);
+        $agent = $id && CheckoutReservation::agent($id);
+        if (($draft->usesAppointments() || $agent) && !$locks->acquire($draft, 5, true))
+            return Result::failure(__('Appointments are being updated. Please try again.', 'daytidy'));
+        try
+        {
+            if ($agent) wp_cache_delete($id, 'post_meta');
+            return $this->completePaidBookingUnlocked($draft, $gateway_ref_id, $currency, $amount_matches, $reverse_payment);
+        }
+        finally { $locks->release(); }
+    }
+
+    private function completePaidBookingUnlocked(Draft $draft, string $gateway_ref_id, string $currency, callable $amount_matches, callable $reverse_payment): Result
+    {
         if ($gateway_ref_id === '') return Result::failure();
+
+        $existing = $this->existingBookingId($draft);
+        if (CheckoutReservation::agent($existing))
+            return Result::failure(__('This payment does not match the booking reservation.', 'daytidy'));
+        if ($draft->usesAppointments() && !(new CheckoutReservation())->paymentAllowed($draft, $this->key(), $gateway_ref_id))
+        {
+            $message = __('The appointment reservation expired or changed. Please choose your times again.', 'daytidy');
+            if ($reverse_payment()) $message .= ' ' . __('The payment has been reversed.', 'daytidy');
+            return Result::failure($message);
+        }
 
         $ledger = new PaymentTransactionLedger();
         if (!$this->ensurePaymentLedgerReady($ledger))

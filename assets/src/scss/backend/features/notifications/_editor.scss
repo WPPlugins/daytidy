@@ -174,13 +174,7 @@
       .daytidy-notification-editor-enabled-row {
         display: flex;
         align-items: center;
-        gap: var(--daytidy-space-4);
-        min-height: var(--daytidy-control-height);
-
-        label {
-          margin: 0;
-          white-space: nowrap;
-        }
+        min-block-size: var(--daytidy-control-height);
       }
 
       label:not([class*="daytidy-admin-title"]):not(.daytidy-admin-fields-label) {
@@ -224,6 +218,22 @@
       > .daytidy-vertical-tabs,
       > .daytidy-vertical-tab-contents-wrapper {
         margin-block-start: var(--daytidy-space-6);
+      }
+
+      .daytidy-vertical-tab-contents {
+        padding: 0;
+      }
+
+      .daytidy-notification-tab-label {
+        flex: 1;
+      }
+
+      .daytidy-notification-tab-enabled {
+        flex-shrink: 0;
+
+        > .wui-icon {
+          color: var(--daytidy-success-text-color);
+        }
       }
     }
 

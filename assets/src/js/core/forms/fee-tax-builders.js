@@ -57,11 +57,41 @@ const initBuilder = (
     {
         const $builder = $(this)
         const name = $builder.data('name')
-        const $addButton = $builder.find($(addSelector))
-        const $poolList = $builder.find($('.daytidy-pool'))
-        const template = $builder.find($(templateSelector)).html()
+        const $addButton = $builder.find(addSelector)
+        const $poolList = $builder.find('.daytidy-pool')
+        const template = $builder.find(templateSelector).html()
+        const hasSortable = typeof $.fn.sortable !== 'undefined'
+        const toggleSelector = `.${selector.substring(1)}-toggle-options`
 
-        bindBuilder()
+        $builder.find(itemSelector).each(function()
+        {
+            refreshHeader($(this))
+        })
+
+        $builder
+            .off(`input.${namespace} change.${namespace}`, watchedFieldsSelector)
+            .on(`input.${namespace} change.${namespace}`, watchedFieldsSelector, function()
+            {
+                refreshHeader($(this).closest(itemSelector))
+            })
+            .off(`click.${namespace}`, toggleSelector)
+            .on(`click.${namespace}`, toggleSelector, function()
+            {
+                $(this).closest(itemSelector)
+                    .find('.daytidy-pool-options').toggleClass('daytidy-is-hidden')
+            })
+            .off(`click.${namespace}`, '.daytidy-pool-trash')
+            .on(`click.${namespace}`, '.daytidy-pool-trash', function()
+            {
+                $(this).closest(itemSelector).remove()
+            })
+
+        if (hasSortable && !$poolList.sortable('instance'))
+        {
+            $poolList.sortable({
+                handle: '.daytidy-sortable-handle'
+            })
+        }
 
         $addButton.off(`click.${namespace}`).on(`click.${namespace}`, () =>
         {
@@ -70,41 +100,15 @@ const initBuilder = (
                 .replace(/:n:/g, name)
                 .replace(/:d:/g, parseInt(itemId, 10))
 
-            $poolList.append(html)
-            bindBuilder()
-            $builder.data(counterKey, parseInt(itemId, 10) + 1)
-        })
-
-        function bindBuilder()
-        {
-            $builder.find(itemSelector).each(function()
+            const $item = $(html)
+            $poolList.append($item)
+            $item.filter(itemSelector).each(function()
             {
                 refreshHeader($(this))
             })
-
-            $builder.find(watchedFieldsSelector).off(`input.${namespace} change.${namespace}`).on(`input.${namespace} change.${namespace}`, function()
-            {
-                refreshHeader($(this).closest(itemSelector))
-            })
-
-            $builder.find($(`.${selector.substring(1)}-toggle-options`)).off(`click.${namespace}`).on(`click.${namespace}`, function()
-            {
-                $(this).closest(itemSelector)
-                    .find('.daytidy-pool-options').toggleClass('daytidy-is-hidden')
-            })
-
-            $builder.find($('.daytidy-pool-trash')).off(`click.${namespace}`).on(`click.${namespace}`, function()
-            {
-                $(this).closest(itemSelector).remove()
-            })
-
-            if (typeof $.fn.sortable !== 'undefined')
-            {
-                $poolList.sortable({
-                    handle: '.daytidy-sortable-handle'
-                })
-            }
-        }
+            if (hasSortable) $poolList.sortable('refresh')
+            $builder.data(counterKey, parseInt(itemId, 10) + 1)
+        })
     })
 }
 

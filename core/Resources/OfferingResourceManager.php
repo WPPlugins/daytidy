@@ -1,6 +1,9 @@
 <?php
 namespace DayTidy\Resources;
 
+use DayTidy\Application\Configuration\WriteLock;
+use DayTidy\Application\ServiceError;
+
 use DayTidy\Capabilities;
 use DayTidy\Data\ResourceExceptionTypes;
 use DayTidy\Data\ResourceScopes;
@@ -124,6 +127,16 @@ class OfferingResourceManager
         if (!$this->enabled() || $offering_id <= 0) return false;
         if (!$this->canManageOffering($offering_id)) return false;
 
+        try
+        {
+            return (new WriteLock())->run(fn(): bool => $this->saveRows($offering_id, $rows));
+        }
+        catch (ServiceError $error) { return false; }
+    }
+
+    /** @param array<mixed> $rows */
+    private function saveRows(int $offering_id, array $rows): bool
+    {
         return $this->repository->saveResourceBatch(function() use ($offering_id, $rows): bool
         {
             $owner_user_id = $this->ownerUserId($offering_id);
@@ -151,6 +164,7 @@ class OfferingResourceManager
 
                 $name = trim((string) ($row['name'] ?? ''));
                 if ($name === '') continue;
+                if ($this->hasIncompleteScheduleRows($row)) return false;
 
                 $saves[] = [$resource_id, $resource, $row, $name];
                 $effective_rows[] = $row;
@@ -417,10 +431,10 @@ class OfferingResourceManager
         foreach ($rows as $availability_row)
         {
             if (!is_array($availability_row)) continue;
+            if ($this->scheduleRowUnused($availability_row, false)) continue;
 
             $starts_at = trim((string) ($availability_row['starts_at'] ?? ''));
             $ends_at = trim((string) ($availability_row['ends_at'] ?? ''));
-            if ($starts_at === '' && $ends_at === '') continue;
 
             $availability[] = [
                 'weekday' => $availability_row['weekday'] ?? Weekdays::MONDAY,
@@ -446,10 +460,10 @@ class OfferingResourceManager
         foreach ($rows as $exception_row)
         {
             if (!is_array($exception_row)) continue;
+            if ($this->scheduleRowUnused($exception_row, true)) continue;
 
             $starts_at = trim((string) ($exception_row['starts_at'] ?? ''));
             $ends_at = trim((string) ($exception_row['ends_at'] ?? ''));
-            if ($starts_at === '' && $ends_at === '') continue;
 
             $exceptions[] = [
                 'starts_at' => $starts_at,
@@ -464,17 +478,54 @@ class OfferingResourceManager
         return $exceptions;
     }
 
+    /** @param array<string, mixed> $row */
+    private function hasIncompleteScheduleRows(array $row): bool
+    {
+        foreach (['availability' => false, 'exceptions' => true] as $key => $exception)
+        {
+            if (!isset($row[$key]) || !is_array($row[$key])) continue;
+
+            foreach ($row[$key] as $schedule_row)
+            {
+                if (!is_array($schedule_row) || $this->scheduleRowUnused($schedule_row, $exception)) continue;
+
+                if (trim((string) ($schedule_row['starts_at'] ?? '')) === ''
+                    || trim((string) ($schedule_row['ends_at'] ?? '')) === '') return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param array<string, mixed> $row */
+    private function scheduleRowUnused(array $row, bool $exception): bool
+    {
+        if (trim((string) ($row['starts_at'] ?? '')) !== ''
+            || trim((string) ($row['ends_at'] ?? '')) !== ''
+            || trim((string) ($row['capacity'] ?? '')) !== ''
+            || (array_key_exists('active', $row) && empty($row['active']))) return false;
+
+        return !$exception || (
+            ($row['type'] ?? ResourceExceptionTypes::UNAVAILABLE) === ResourceExceptionTypes::UNAVAILABLE
+            && trim((string) ($row['reason'] ?? '')) === ''
+        );
+    }
+
     private function canManageAllResources(int $offering_id): bool
     {
-        $user_id = get_current_user_id();
+        return $this->userCanManageAllResources(get_current_user_id(), $offering_id);
+    }
+
+    public function userCanManageAllResources(int $user_id, int $offering_id): bool
+    {
         if (!$this->enabled() || $offering_id <= 0 || $user_id <= 0) return false;
 
         $post = get_post($offering_id);
         if (!$post || $post->post_type !== Offering::PT) return false;
 
-        if (Capabilities::canManageAllResources()) return true;
+        if (user_can($user_id, Capabilities::MANAGE_RESOURCES)) return true;
 
-        if (absint($post->post_author) === $user_id && Capabilities::canManageOwnResources()) return true;
+        if (absint($post->post_author) === $user_id && user_can($user_id, Capabilities::MANAGE_OWN_RESOURCES)) return true;
 
         $allowed = (bool) apply_filters(
             'DayTidy/F__DayTidy/Resources/OfferingResourceManager__canManageOffering/status',

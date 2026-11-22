@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Booking\Core\ManualBooking;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\Booking\Draft;
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\Gateways;
@@ -40,7 +41,11 @@ class Validator
         $offering = $draft->getOffering();
         $method = $draft->getBookingMethod();
 
-        if ($method === BookingMethods::DATE_TIME_OPTION)
+        if ($draft->usesAppointments())
+        {
+            $errors = array_merge($errors, (new Appointments($draft))->errors());
+        }
+        else if ($method === BookingMethods::DATE_TIME_OPTION)
         {
             if (!$draft->getDate()) $errors[] = esc_html__('Please select a booking date.', 'daytidy');
             if (!$draft->getTime()) $errors[] = esc_html__('Please select a booking time.', 'daytidy');
@@ -70,18 +75,19 @@ class Validator
             $draft->lockResourceAssignments(false);
         }
 
-        if ($allow_conflicts)
+        if ($allow_conflicts && !$draft->usesAppointments())
         {
             $errors = array_merge($errors, $this->overrideResourceErrors($draft));
         }
 
-        $errors = array_merge($errors, $allow_conflicts ? $this->structuralOptionErrors($draft, $data) : $draft->getOptionErrors());
+        $errors = array_merge($errors, $allow_conflicts && !$draft->usesAppointments() ? $this->structuralOptionErrors($draft, $data) : $draft->getOptionErrors());
 
         foreach ($draft->getOptions() as $option_id => $quantity)
         {
             $option = OfferingOption::getById($offering, (int) $option_id);
             if (!$option) continue;
 
+            if ($draft->usesAppointments()) continue;
             $option->setSessions($draft->sessionsForOption((int) $option_id));
             if ($option->isUnavailable((int) $quantity))
             {

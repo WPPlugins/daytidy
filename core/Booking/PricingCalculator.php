@@ -19,6 +19,17 @@ class PricingCalculator
     public function subtotal(): float
     {
         $total = 0;
+        if ($this->draft->usesAppointments())
+        {
+            foreach ($this->draft->getAppointments() as $item)
+            {
+                $option = OfferingOption::getById($this->draft->getOffering(), $item['option_id']);
+                if ($option) $total += $option->price();
+            }
+
+            return Price::normalize($total);
+        }
+
         foreach ($this->draft->getOptions() as $id => $count)
         {
             if (!$count) continue;
@@ -38,14 +49,14 @@ class PricingCalculator
     public function calculate(bool $check_coupon_usage = true, bool $validate_coupon = true): array
     {
         $subtotal = $this->subtotal();
-        $discount_total = Price::normalize((new CouponManager())->discount($this->draft->getCoupon(), $subtotal, $validate_coupon, $check_coupon_usage));
+        $discount_total = Price::normalize((new CouponManager())->discount($this->draft->getCoupon(), $subtotal, $validate_coupon, $check_coupon_usage, $this->draft->usesAppointments() ? $this->draft->availabilityExcludedBookingId() : 0));
         $discounted_subtotal = Price::normalize($subtotal - $discount_total);
 
         $config = (new BookingForm())->get();
         $fees = $config['booking']['fees'] ?? [];
         $taxes = $config['booking']['taxes'] ?? [];
 
-        $sessions_count = count($this->draft->getAllSessions());
+        $sessions_count = $this->draft->usesAppointments() ? count($this->draft->getAppointments()) : count($this->draft->getAllSessions());
         $options_count = $this->optionSessionQuantity();
 
         [$fees_total_before, $taxable_fees_before] = $this->feeTotals($fees, $subtotal, $options_count, $sessions_count);
@@ -176,6 +187,7 @@ class PricingCalculator
 
     private function optionSessionQuantity(): int
     {
+        if ($this->draft->usesAppointments()) return count($this->draft->getAppointments());
         $total = 0;
         foreach ($this->draft->getOptions() as $option_id => $quantity)
         {

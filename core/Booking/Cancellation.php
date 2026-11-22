@@ -2,8 +2,11 @@
 
 namespace DayTidy\Booking;
 
+use Closure;
+use DayTidy\Application\ServiceError;
 use DayTidy\Data\BookingStatus;
 use DayTidy\Data\PaymentStatus;
+use DayTidy\Db;
 use DayTidy\Posts\Booking as BookingPost;
 use WP_Post;
 
@@ -14,6 +17,7 @@ class Cancellation
     const META_CANCELLED_BY = 'daytidy_cancelled_by';
     const META_ACTOR = 'daytidy_cancellation_actor';
     const META_SOURCE = 'daytidy_cancellation_source';
+    const META_OPERATION = 'daytidy_cancellation_operation';
     const CONTEXT_RECORDS_SYNC_OWNER = '_daytidy_records_sync_owner';
     const RECORDS_SYNC_OWNER = 'cancellation_workflow';
 
@@ -45,9 +49,30 @@ class Cancellation
     }
 
     /**
-     * @param mixed[] $context
+     * @template T
+     * @param callable(): T $work
+     * @return T
      */
-    public function cancel(int $booking_id, array $context = []): bool
+    public function withBookingLock(Db $db, int $booking_id, callable $work)
+    {
+        if ($booking_id < 1) return $work();
+        $key = hash('sha256', $db->wpdb()->posts . ':booking-cancellation:' . $booking_id);
+        if ((int) $db->getVar($db->prepare('SELECT GET_LOCK(%s, 5)', $key)) !== 1)
+            throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        try
+        {
+            wp_cache_delete($booking_id, 'posts');
+            wp_cache_delete($booking_id, 'post_meta');
+            return $work();
+        }
+        finally { $db->getVar($db->prepare('SELECT RELEASE_LOCK(%s)', $key)); }
+    }
+
+    /**
+     * @param mixed[] $context
+     * @param (callable(Closure): void)|null $defer
+     */
+    public function cancel(int $booking_id, array $context = [], ?callable $defer = null): bool
     {
         $booking_id = absint($booking_id);
         $post = $this->bookingPost($booking_id);
@@ -65,32 +90,51 @@ class Cancellation
         $context[self::CONTEXT_RECORDS_SYNC_OWNER] = self::RECORDS_SYNC_OWNER;
         $this->last_context = $context;
 
-        $dry_run_context = array_merge($context, ['dry_run' => true]);
-        if (!$this->states->cancel($booking_id, $dry_run_context))
+        if ($defer === null && !$this->states->cancel($booking_id, array_merge($context, ['dry_run' => true])))
         {
             return $this->reject($booking_id, $this->states->lastError(), $context, $state);
         }
 
-        if (!$this->states->cancel($booking_id, $context))
+        $changed = $defer === null ? $this->states->cancel($booking_id, $context)
+            : $this->states->transition($booking_id, StateService::DIMENSION_BOOKING, BookingStatus::CANCELLED, $context, $defer);
+        if (!$changed)
         {
             return $this->reject($booking_id, $this->states->lastError(), $context, $state);
         }
 
-        $this->storeMetadata($booking_id, $context);
-        $this->records->cancel($booking_id);
+        $this->storeMetadata($booking_id, $context, $defer !== null);
+        if ($this->records->cancel($booking_id) === false && $defer !== null)
+            throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
 
-        do_action('DayTidy/A__DayTidy/Booking/Cancellation__capacity_released/after', $booking_id, $context);
-
-        if (in_array($payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true))
+        $after = static function () use ($booking_id, $context, $payment_status): void
         {
-            do_action('DayTidy/A__DayTidy/Booking/Cancellation__payment_refund/after', $booking_id, $context, $payment_status);
-        }
-
-        do_action('DayTidy/A__DayTidy/Booking/Cancellation__cancel/after', $booking_id, $context);
+            do_action('DayTidy/A__DayTidy/Booking/Cancellation__capacity_released/after', $booking_id, $context);
+            if (!in_array($context['source'], ['agent', 'owner_ability'], true) && in_array($payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true))
+                do_action('DayTidy/A__DayTidy/Booking/Cancellation__payment_refund/after', $booking_id, $context, $payment_status);
+            do_action('DayTidy/A__DayTidy/Booking/Cancellation__cancel/after', $booking_id, $context);
+        };
+        if ($defer) $defer($after);
+        else $after();
 
         $this->last_error = '';
 
         return true;
+    }
+
+    /**
+     * Canonical administrator eligibility, without recording errors or firing write hooks.
+     * @param array<mixed> $context
+     */
+    public function eligibility(int $booking_id, array $context = []): string
+    {
+        $post = get_post($booking_id);
+        if (!$post || $post->post_type !== BookingPost::PT) return 'booking_not_found';
+        $state = $this->states->state($booking_id);
+        if (in_array($state[StateService::DIMENSION_BOOKING], BookingStatus::terminal(), true)) return 'invalid_state';
+        if (CheckoutReservation::hasCheckoutHold($booking_id)) return 'payment_held';
+        if (!(bool) apply_filters('DayTidy/F__DayTidy/Booking/Cancellation__can_cancel/allowed',
+            true, $booking_id, $state, $this->context($context))) return 'cancellation_not_allowed';
+        return '';
     }
 
     private function bookingPost(int $booking_id): ?WP_Post
@@ -171,13 +215,18 @@ class Cancellation
     /**
      * @param mixed[] $context
      */
-    private function storeMetadata(int $booking_id, array $context): void
+    private function storeMetadata(int $booking_id, array $context, bool $strict): void
     {
-        update_post_meta($booking_id, self::META_REASON, wp_slash($context['reason']));
-        update_post_meta($booking_id, self::META_CANCELLED_AT, $context['cancelled_at']);
-        update_post_meta($booking_id, self::META_CANCELLED_BY, $context['user_id']);
-        update_post_meta($booking_id, self::META_ACTOR, $context['actor']);
-        update_post_meta($booking_id, self::META_SOURCE, $context['source']);
+        $values = [self::META_REASON => $context['reason'], self::META_CANCELLED_AT => $context['cancelled_at'],
+            self::META_CANCELLED_BY => $context['user_id'], self::META_ACTOR => $context['actor'],
+            self::META_SOURCE => $context['source']];
+        if ($strict) $values[self::META_OPERATION] = $context['operation_id'];
+        foreach ($values as $key => $value)
+        {
+            if (!update_post_meta($booking_id, $key, wp_slash($value)) && $strict
+                && (!metadata_exists('post', $booking_id, $key) || get_post_meta($booking_id, $key, true) !== (string) $value))
+                throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        }
     }
 
     /**

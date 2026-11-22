@@ -22,6 +22,8 @@ class Registry
     const TRIGGER_BOOKING_RESCHEDULED = 'booking_rescheduled';
     const TRIGGER_BOOKING_REMINDER_BEFORE_START = 'booking_reminder_before_start';
     const TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE = 'customer_portal_verification_code';
+    const TRIGGER_GUEST_BOOKING_VERIFICATION_CODE = 'guest_booking_verification_code';
+    const TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE = 'guest_cancellation_verification_code';
 
     /**
      * @return mixed[]
@@ -141,24 +143,45 @@ class Registry
             ],
             self::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE => [
                 'label' => esc_html__('Customer Portal Verification Code', 'daytidy'),
+                'required_recipient' => self::CONTEXT_PRIMARY_BOOKER,
                 'contexts' => [
                     self::CONTEXT_PRIMARY_BOOKER,
                 ],
+            ],
+            self::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE => [
+                'label' => esc_html__('AI Guest Booking Verification Code', 'daytidy'),
+                'required_recipient' => self::CONTEXT_PRIMARY_BOOKER,
+                'contexts' => [self::CONTEXT_PRIMARY_BOOKER],
+            ],
+            self::TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE => [
+                'label' => esc_html__('AI Guest Cancellation Verification Code', 'daytidy'),
+                'required_recipient' => self::CONTEXT_PRIMARY_BOOKER,
+                'contexts' => [self::CONTEXT_PRIMARY_BOOKER],
             ],
         ];
 
         return apply_filters('DayTidy/F__DayTidy/Notifications__triggers/triggers', $all);
     }
 
+    public static function requiredRecipient(string $trigger): ?string
+    {
+        return self::triggers()[$trigger]['required_recipient'] ?? null;
+    }
+
     public static function allowsExtraRecipients(string $trigger): bool
     {
-        $allowed = $trigger !== self::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE;
+        $allowed = $trigger !== self::TRIGGER_CUSTOMER_PORTAL_VERIFICATION_CODE && !self::isGuestVerification($trigger);
 
         return (bool) apply_filters(
             'DayTidy/F__DayTidy/Notifications__allows_extra_recipients/allowed',
             $allowed,
             $trigger
         );
+    }
+
+    public static function isGuestVerification(string $trigger): bool
+    {
+        return in_array($trigger, [self::TRIGGER_GUEST_BOOKING_VERIFICATION_CODE, self::TRIGGER_GUEST_CANCELLATION_VERIFICATION_CODE], true);
     }
 
     /**
@@ -257,6 +280,9 @@ class Registry
                 'recipient_email' => esc_html__('Current recipient email', 'daytidy'),
                 'recipient_name' => esc_html__('Current recipient name', 'daytidy'),
                 'recipient_context' => esc_html__('Current recipient type', 'daytidy'),
+            ],
+            esc_html__('AI Guest Verification', 'daytidy') => [
+                'guest_verification_code' => esc_html__('One-time code for an AI guest booking or cancellation', 'daytidy'),
             ],
             esc_html__('Collections', 'daytidy') => [
                 'participant_list' => esc_html__('Rendered participant list', 'daytidy'),

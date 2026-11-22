@@ -43,7 +43,7 @@ class FullCalendarView extends AbstractView
 
         return [
             'id' => (string) $item['id'],
-            'title' => html_entity_decode((string) $item['title'], ENT_QUOTES, get_bloginfo('charset')),
+            'title' => html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_HTML5, get_bloginfo('charset') ?: 'UTF-8'),
             'start' => $item['start']->format(DateTime::ATOM),
             'end' => $item['end']->format(DateTime::ATOM),
             'url' => $item['url'],

@@ -54,7 +54,7 @@
   input:checked + label
   {
     background-color: var(--daytidy-primary-color);
-    color: var(--daytidy-white-color);
+    color: var(--daytidy-on-primary-color);
     border-color: var(--daytidy-primary-color);
     z-index: var(--daytidy-z-raised);
   }

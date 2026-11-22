@@ -31,6 +31,16 @@ class Transaction
      */
     private array $coupon = [];
 
+    public static function forDraft(Draft $draft, Gateway $gateway): self
+    {
+        $pricing = $draft->getPricing();
+
+        return (new self())->setGateway($gateway)->setRefId($draft->getId())
+            ->setTotal($pricing['total'])->setPayable($pricing['payable'])
+            ->setCurrency($draft->getOffering()->getCurrency())->setPricing($pricing)
+            ->setCoupon(['codes' => $draft->getCoupon() ? [$draft->getCoupon()] : []]);
+    }
+
     public function __toString(): string
     {
         return json_encode([
@@ -55,7 +65,8 @@ class Transaction
         $object = new stdClass();
 
         // Data
-        $data = json_decode(stripslashes($JSON), true);
+        $data = json_decode($JSON, true);
+        if (!is_array($data)) $data = json_decode(stripslashes($JSON), true);
 
         // Not Valid Array
         if (Arr::not($data)) return $this;

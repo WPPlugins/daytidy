@@ -5,6 +5,7 @@
     data-daytidy-dashboard-editor-nonce="{{ esc_attr(wp_create_nonce('daytidy-dashboard-offering-editor')) }}"
 >
     <input type="hidden" name="daytidy[id]" value="{!! esc_attr($post->ID) !!}" id="daytidy-dashboard-id">
+    <input type="hidden" name="daytidy[daytidy_configuration_revision]" value="{{ esc_attr($configuration_revision) }}">
     <input type="hidden" name="action" value="daytidy-dashboard-offering-save">
     {!! \DayTidy\Forms\Fields\Nonce::html([
         'action' => 'daytidy-dashboard-offering-save',

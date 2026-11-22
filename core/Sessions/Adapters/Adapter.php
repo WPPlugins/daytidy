@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Sessions\Adapters;
 
+use DayTidy\Application\ServiceError;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\Db\SessionScheduler;
 use DayTidy\Entities\Offering;
@@ -11,6 +12,7 @@ use DayTidy\Slug;
 use DayTidy\Utils;
 use DateInterval;
 use DateTime;
+use DateTimeImmutable;
 use DayTidy\Interfaces\Advent as AdventInterface;
 use DateTimeZone;
 use Exception;
@@ -28,6 +30,8 @@ abstract class Adapter implements SessionsAdapter
     const SCHEDULE_APPEND_ATTEMPTS = 8;
 
     protected AdventInterface $offering;
+    private bool $search_schedule_exhausted = false;
+    private int $search_schedule_appends = 0;
 
     /**
      * Constructor
@@ -44,9 +48,9 @@ abstract class Adapter implements SessionsAdapter
      * Get Session Adapter
      *
      * @param AdventInterface $offering
-     * @return SessionsAdapter
+     * @return self
      */
-    public static function get(AdventInterface $offering): SessionsAdapter
+    public static function get(AdventInterface $offering): self
     {
         // Offering Frequency
         $frequency = $offering->meta_get('daytidy_freq', 'custom');
@@ -142,7 +146,7 @@ abstract class Adapter implements SessionsAdapter
 
         // SQL
         $sql = $db->prepare(
-            "SELECT `starts_at`, `ends_at`
+            "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
             FROM `#__daytidy_sessions`
             WHERE `offering_id` = %d
             ORDER BY `starts_at_utc` " . ($tail ? 'ASC' : 'DESC') . "
@@ -155,8 +159,8 @@ abstract class Adapter implements SessionsAdapter
 
         if (!$session) throw new Exception('No sessions found for this offering.');
 
-        $start = new DateTime($session->starts_at, $this->offering->getTimeZone());
-        $end = new DateTime($session->ends_at, $this->offering->getTimeZone());
+        $start = Session::recordTime($session, 'starts_at', $this->offering->getTimeZone());
+        $end = Session::recordTime($session, 'ends_at', $this->offering->getTimeZone());
 
         return (new Session($start, $this->offering))->setEnd($end);
     }
@@ -295,7 +299,7 @@ abstract class Adapter implements SessionsAdapter
 
         $db = new Db();
         $sql = $db->prepare(
-            "SELECT `starts_at`, `ends_at`
+            "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
             FROM `#__daytidy_sessions`
             WHERE `offering_id` = %d
             AND `starts_at_utc` >= %s
@@ -309,6 +313,59 @@ abstract class Adapter implements SessionsAdapter
         $sessions = $this->collection($this->convert($db->select($sql, 'loadObjectList')));
 
         return $available_only ? $this->availableSessions($sessions) : $sessions;
+    }
+
+    /**
+     * A bounded public search may only advance through materialized recurrence.
+     * Returns the first possibly unmaterialized instant, or the requested upper bound.
+     */
+    public function searchCoverage(DateTimeImmutable $from, DateTimeImmutable $until, float $deadline): DateTimeImmutable
+    {
+        $frequency = (string) $this->offering->meta_get('daytidy_freq', RepeatTypes::CUSTOM);
+        if ($frequency === RepeatTypes::CUSTOM || $this->search_schedule_exhausted
+            || trim((string) $this->offering->meta_get('daytidy_recurrence_rule', '')) === '') return $until;
+
+        $schedule_until = $this->scheduleUntil();
+        $target = $schedule_until && $schedule_until < $until ? $schedule_until : $until;
+        $scheduled = $this->scheduledUntil();
+        while (!$scheduled || $scheduled < $target)
+        {
+            if ($scheduled && $scheduled >= $from)
+                return DateTimeImmutable::createFromMutable($scheduled)->modify('+1 second');
+            if ($this->search_schedule_appends >= self::SCHEDULE_APPEND_ATTEMPTS || microtime(true) >= $deadline)
+                return $from;
+
+            $this->search_schedule_appends++;
+            $generated = (new SessionScheduler())->extend($this->offering, SessionScheduler::getMaximum($frequency));
+            if ($generated === false)
+            {
+                $this->search_schedule_exhausted = true;
+                return $until;
+            }
+
+            $updated = $this->scheduledUntil();
+            if ($generated === null || !$updated || ($scheduled && $updated <= $scheduled))
+                throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+            $scheduled = $updated;
+        }
+
+        return $until;
+    }
+
+    /** @return Session[] */
+    public function searchBatch(DateTimeImmutable $from, DateTimeImmutable $until, int $limit): array
+    {
+        $db = new Db();
+        $records = $db->getResults($db->prepare(
+            "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
+            FROM `#__daytidy_sessions`
+            WHERE `offering_id` = %d AND `visible` = 1 AND `starts_at_utc` >= %s AND `starts_at_utc` < %s
+            ORDER BY `starts_at_utc` ASC, `id` ASC LIMIT %d",
+            $this->offering->id(), $from->format('Y-m-d H:i:s'), $until->format('Y-m-d H:i:s'), $limit
+        ));
+        if ($db->wpdb()->last_error) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+
+        return $this->collection($this->convert($records));
     }
 
     /**
@@ -408,7 +465,7 @@ abstract class Adapter implements SessionsAdapter
         if ($type === self::PAST)
         {
             $sql = $db->prepare(
-                "SELECT `starts_at`, `ends_at`
+                "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
                 FROM `#__daytidy_sessions`
                 WHERE `offering_id` = %d
                 AND `ends_at_utc` < %s
@@ -424,7 +481,7 @@ abstract class Adapter implements SessionsAdapter
         else if ($type === self::ONGOING)
         {
             $sql = $db->prepare(
-                "SELECT `starts_at`, `ends_at`
+                "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
                 FROM `#__daytidy_sessions`
                 WHERE `offering_id` = %d
                 AND `starts_at_utc` <= %s
@@ -442,7 +499,7 @@ abstract class Adapter implements SessionsAdapter
         else if ($type === self::ONGOING_OR_UPCOMING)
         {
             $sql = $db->prepare(
-                "SELECT `starts_at`, `ends_at`
+                "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
                 FROM `#__daytidy_sessions`
                 WHERE `offering_id` = %d
                 AND (
@@ -465,7 +522,7 @@ abstract class Adapter implements SessionsAdapter
         else if ($type === self::DAY)
         {
             $sql = $db->prepare(
-                "SELECT `starts_at`, `ends_at`
+                "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
                 FROM `#__daytidy_sessions`
                 WHERE `offering_id` = %d
                 AND `starts_at` >= %s
@@ -482,7 +539,7 @@ abstract class Adapter implements SessionsAdapter
         else
         {
             $sql = $db->prepare(
-                "SELECT `starts_at`, `ends_at`
+                "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
                 FROM `#__daytidy_sessions`
                 WHERE `offering_id` = %d
                 AND `starts_at_utc` > %s

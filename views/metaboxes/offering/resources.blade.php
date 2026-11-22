@@ -1,6 +1,6 @@
 <?php defined('ABSPATH') || exit; ?>
 
-<div class="wui daytidy-ui daytidy-metabox-offering-resources" data-offering-id="{{ esc_attr($post_id) }}" data-daytidy-resource-modal-id="daytidy-new-resource-{{ esc_attr($post_id) }}" data-daytidy-resource-next-index="{{ esc_attr(count($resource_rows) - 1) }}" data-daytidy-resource-required-error="{{ esc_attr__('Please complete the required resource fields.', 'daytidy') }}" data-daytidy-resource-duplicate-error="{{ esc_attr__('A resource with this name already exists in this offering.', 'daytidy') }}" data-daytidy-resource-hours-error="{{ esc_attr__('Enter both a start and end time for each availability or exception row you use.', 'daytidy') }}" data-daytidy-resource-edit-title="{{ esc_attr__('Edit Resource', 'daytidy') }}" data-daytidy-resource-update-label="{{ esc_attr__('Update resource', 'daytidy') }}">
+<div class="wui daytidy-ui daytidy-metabox-offering-resources" data-offering-id="{{ esc_attr($post_id) }}" data-daytidy-resource-modal-id="daytidy-new-resource-{{ esc_attr($post_id) }}" data-daytidy-resource-next-index="{{ esc_attr(count($resource_rows) - 1) }}" data-daytidy-resource-required-error="{{ esc_attr__('Please complete the required resource fields.', 'daytidy') }}" data-daytidy-resource-duplicate-error="{{ esc_attr__('A resource with this name already exists in this offering.', 'daytidy') }}" data-daytidy-resource-hours-error="{{ esc_attr__('Enter both Starts and Ends for any availability or exception row with settings.', 'daytidy') }}" data-daytidy-resource-edit-title="{{ esc_attr__('Edit Resource', 'daytidy') }}" data-daytidy-resource-update-label="{{ esc_attr__('Update resource', 'daytidy') }}">
     <div class="daytidy-vertical-tab-intro {{ \DayTidy\Html::get_daytidy_class('vertical-tab-intro') }}">
         <h3 class="{{ $form_id ? 'daytidy-fe-heading-2' : \DayTidy\Html::get_daytidy_class('title--lg') }}">{{ $form_id ? esc_html__('Resources for this offering', 'daytidy') : esc_html__('Resources', 'daytidy') }}</h3>
         <p class="{{ $form_id ? 'daytidy-fe-body-md daytidy-text-muted' : \DayTidy\Html::get_daytidy_class('description--sm') }}">
@@ -304,7 +304,7 @@
                             </summary>
                             <div class="daytidy-offering-resource-step-body">
                                 <div class="daytidy-scrollable-content daytidy-scrollable-content-horizontal {{ \DayTidy\Html::get_daytidy_class(['scrollable-content', 'scrollable-content-horizontal']) }}">
-                                    <table class="{{ \DayTidy\Html::get_daytidy_class('table') }} daytidy-resource-schedule-table daytidy-resource-exceptions-table">
+                                    <table class="{{ \DayTidy\Html::get_daytidy_class('table') }} daytidy-resource-schedule-table daytidy-resource-exceptions-table" data-daytidy-resource-default-type="{{ esc_attr(\DayTidy\Data\ResourceExceptionTypes::UNAVAILABLE) }}">
                                         <thead>
                                         <tr>
                                             <th scope="col">{{ esc_html__('Starts', 'daytidy') }}</th>

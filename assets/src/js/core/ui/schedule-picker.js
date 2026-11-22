@@ -1,6 +1,7 @@
 const { setBusy } = window.WebiliaUI.busy
 import DayTidy from '../daytidy'
 import { notice } from './notices'
+import { mountBusyFeedback } from './busy-feedback'
 
 const namespace = '.daytidySchedulePicker'
 
@@ -186,11 +187,11 @@ const renderSlots = ($root, date) =>
         : days[date].label
     const titleClass = $root.attr('data-daytidy-schedule-picker-title-class') || window.daytidy.fe_classes.title
     $slots.append(jQuery('<h4>', {'class': `daytidy-schedule-picker-slots-title ${titleClass}`}).text(heading || date))
-    const $list = jQuery('<div>', {'class': 'daytidy-cluster'})
+    const $list = jQuery('<div>', {'class': 'daytidy-cluster daytidy-schedule-picker-slot-list'})
     sessions.forEach((session) =>
     {
         const isSelected = picked.indexOf(session.value) !== -1
-        $list.append(jQuery('<button>', {
+        const $button = jQuery('<button>', {
             type: 'button',
             'class': `daytidy-schedule-picker-slot${isSelected ? ' daytidy-is-selected' : ''}`,
             'data-daytidy-schedule-picker-slot': session.value,
@@ -199,7 +200,8 @@ const renderSlots = ($root, date) =>
             'aria-pressed': isSelected ? 'true' : 'false',
             'aria-label': session.label
         }).append(jQuery('<span>', {'class': 'daytidy-schedule-picker-checkbox', 'aria-hidden': 'true'}))
-            .append(jQuery('<span>', {'class': 'daytidy-schedule-picker-slot-label'}).text($root.attr('data-daytidy-schedule-picker-compact-time-labels') === '1' ? session.time_label : session.label)))
+            .append(jQuery('<span>', {'class': 'daytidy-schedule-picker-slot-label'}).text($root.attr('data-daytidy-schedule-picker-compact-time-labels') === '1' ? session.time_label : session.label))
+        $list.append(jQuery('<div>', {'class': 'daytidy-schedule-picker-slot-item'}).append($button))
     })
     $slots.append($list)
 }
@@ -210,7 +212,7 @@ const replaceMonth = ($root, html) =>
 
     const $replacement = jQuery(html)
     $root.replaceWith($replacement)
-    $replacement.trigger('daytidy:schedule-picker:change', [selected($replacement)])
+    $replacement.trigger('daytidy:schedule-picker:change', [selected($replacement), { reason: 'month' }])
 }
 
 const loadMonth = ($root, month, daytidy) =>
@@ -237,6 +239,7 @@ const loadMonth = ($root, month, daytidy) =>
     request.set('daytidy[schedule_picker_options]', JSON.stringify(pickerData($root).options || {}))
     request.set('daytidy[schedule_picker_multiple]', $root.attr('data-daytidy-schedule-picker-multiple') || '0')
 
+    if ($root.closest('.daytidy-booking-module').length) mountBusyFeedback($root[0])
     setBusy($root[0], true, { controls: $root.find(':input').add($root.filter(':input')).get() })
     jQuery.ajax({
         type: 'POST',
@@ -299,7 +302,7 @@ export default function initSchedulePicker($)
             if (selectionChanged)
             {
                 $root.trigger('daytidy:schedule-picker:change', [[]])
-                notifyInputChange($root)
+                if (!$root.closest('[data-daytidy-appointments]').length) notifyInputChange($root)
             }
         })
         .off(`click${namespace}`, '[data-daytidy-schedule-picker-slot]')

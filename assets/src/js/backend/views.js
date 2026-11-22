@@ -5,19 +5,32 @@ const initViewBuilder = ($) =>
         const type = $builder.find('[data-daytidy-view-type]').val()
         const $style = $builder.find('[data-daytidy-view-style]')
         const $options = $style.find('option')
+        const selected = $style.val()
+        const $available = $options.filter((_, option) => option.dataset.daytidyViewStyleType === type)
 
-        $options.each(function()
+        $options.not($available).prop({ disabled: true, hidden: true })
+        $available.prop({ disabled: false, hidden: false })
+
+        if (!$available.filter(':selected').length)
         {
-            const $option = $(this)
-            const matches = $option.data('daytidyViewStyleType') === type
-
-            $option.prop('disabled', !matches).toggleClass('daytidy-is-hidden', !matches)
-        })
-
-        if ($style.find('option:selected').prop('disabled'))
-        {
-            $style.val($style.find(`option[data-daytidy-view-style-type="${type}"]`).first().val())
+            const match = $available.get().find(option => option.value === selected)
+            $style.prop('selectedIndex', (match || $available.get(0))?.index ?? -1)
         }
+    }
+
+    const updateEditorSections = ($builder) =>
+    {
+        const type = $builder.find('[data-daytidy-view-type]').val()
+        const style = $builder.find('[data-daytidy-view-style]').val()
+        const rules = $builder.data('daytidyViewSections')?.[type]
+        const sections = rules?.[style] ?? rules?.default ?? []
+
+        $builder.find('[data-daytidy-view-section]').each(function()
+        {
+            const visible = this.dataset.daytidyViewSection.split(' ').some(section => sections.includes(section))
+
+            $(this).toggleClass('daytidy-is-hidden', !visible).prop('hidden', !visible)
+        })
     }
 
     const updateTypePanels = ($builder) =>
@@ -103,6 +116,7 @@ const initViewBuilder = ($) =>
     {
         updateStyleOptions($builder)
         updateTypePanels($builder)
+        updateEditorSections($builder)
         updateDateFormat($builder)
         updateDateRange($builder)
         updateSessionHelp($builder)
@@ -119,6 +133,11 @@ const initViewBuilder = ($) =>
         .on('change.daytidyViews', '[data-daytidy-view-builder] [data-daytidy-view-type]', function()
         {
             refresh($(this).closest('[data-daytidy-view-builder]'))
+        })
+        .off('change.daytidyViewsStyle', '[data-daytidy-view-builder] [data-daytidy-view-style]')
+        .on('change.daytidyViewsStyle', '[data-daytidy-view-builder] [data-daytidy-view-style]', function()
+        {
+            updateEditorSections($(this).closest('[data-daytidy-view-builder]'))
         })
         .off('click.daytidyViewsTypeCard', '[data-daytidy-view-builder] [data-daytidy-view-type-card]')
         .on('click.daytidyViewsTypeCard', '[data-daytidy-view-builder] [data-daytidy-view-type-card]', function()

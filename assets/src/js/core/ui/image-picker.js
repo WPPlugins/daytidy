@@ -16,7 +16,12 @@ export default function initImagePicker($)
                 const attachment = frame.state().get('selection').first()
                 const target = $button.data('for')
 
-                $scope.find(`${target}_img`).html(`<img src="${attachment.attributes.url}" alt="${attachment.attributes.alt}" />`).removeClass('daytidy-is-hidden')
+                const $image = $('<img/>', {
+                    src: attachment.attributes.url,
+                    alt: attachment.attributes.alt || ''
+                })
+
+                $scope.find(`${target}_img`).empty().append($image).removeClass('daytidy-is-hidden')
                 $scope.find(target).val(attachment.id)
 
                 $parent.find('.daytidy-select-image-button').addClass('daytidy-is-hidden')

@@ -46,6 +46,7 @@ abstract class Taxonomy implements TaxonomyInterface
         add_action('add_meta_boxes', [$this, 'metaboxes'], 5);
 
         add_action($this->TAX.'_add_form_fields', [$this, 'add']);
+        add_action($this->TAX.'_term_edit_form_top', [$this, 'renderNonce'], 10, 0);
         add_action($this->TAX.'_edit_form_fields', [$this, 'edit']);
         add_action('created_'.$this->TAX, [$this, 'save']);
         add_action('edited_'.$this->TAX, [$this, 'save']);
@@ -97,11 +98,10 @@ abstract class Taxonomy implements TaxonomyInterface
      */
     public function add(): void
     {
+        $this->renderNonce();
+
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DayTidy Kses sanitizes the generated form markup.
-        echo Kses::form(
-            wp_nonce_field($this->nonceAction(), 'daytidy_taxonomy_nonce', false, false)
-            . $this->form()->generator(new TaxAdd())->display()
-        );
+        echo Kses::form($this->form()->generator(new TaxAdd())->display());
     }
 
     /**
@@ -113,10 +113,13 @@ abstract class Taxonomy implements TaxonomyInterface
     public function edit(WP_Term $term): void
     {
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DayTidy Kses sanitizes the generated form markup.
-        echo Kses::form(
-            wp_nonce_field($this->nonceAction(), 'daytidy_taxonomy_nonce', false, false)
-            . $this->form()->generator(new TaxEdit())->display(new Term($term->term_id))
-        );
+        echo Kses::form($this->form()->generator(new TaxEdit())->display(new Term($term->term_id)));
+    }
+
+    public function renderNonce(): void
+    {
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DayTidy Kses sanitizes the nonce markup.
+        echo Kses::form(wp_nonce_field($this->nonceAction(), 'daytidy_taxonomy_nonce', false, false));
     }
 
     /**

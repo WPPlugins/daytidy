@@ -575,11 +575,7 @@ class OfferingOption
         // Resource Unavailable
         if ($reason === self::RESOURCE_UNAVAILABLE)
         {
-            return sprintf(
-                // translators: Placeholder values.
-                esc_html__('No eligible resource is available for the %s option at this time. Please choose another date, time, or option.', 'daytidy'),
-                '<strong class="daytidy-booking-option-title">' . $this->title() . '</strong>'
-            );
+            return esc_html__('This service is unavailable at the selected time. Please choose another time or service.', 'daytidy');
         }
 
         // Not Available

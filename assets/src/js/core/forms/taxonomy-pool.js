@@ -6,20 +6,20 @@ export default function initTaxonomyPool($, daytidy, { root = document } = {})
     $(root).find('.daytidy-taxonomy-pool').addBack('.daytidy-taxonomy-pool').each(function()
     {
         const $pool = $(this)
-        const $addButton = $pool.find($('.daytidy-taxonomy-pool-add-new-button'))
-        const $submitButton = $pool.find($('.daytidy-taxonomy-pool-add-new-submit-button'))
-        const $cancelButton = $pool.find($('.daytidy-taxonomy-pool-add-new-cancel-button'))
-        const $addWrapper = $pool.find($('.daytidy-taxonomy-pool-add-new-wrapper'))
-        const $dropdownWrapper = $pool.find($('.daytidy-taxonomy-pool-dropdown-wrapper'))
-        const $selectWrapper = $pool.find($('.daytidy-taxonomy-pool-select-wrapper'))
-        const $emptyState = $pool.find($('.daytidy-taxonomy-pool-empty-state-wrapper'))
-        const $addInputs = $addWrapper.find($(':input'))
+        const $addButton = $pool.find('.daytidy-taxonomy-pool-add-new-button')
+        const $submitButton = $pool.find('.daytidy-taxonomy-pool-add-new-submit-button')
+        const $cancelButton = $pool.find('.daytidy-taxonomy-pool-add-new-cancel-button')
+        const $addWrapper = $pool.find('.daytidy-taxonomy-pool-add-new-wrapper')
+        const $dropdownWrapper = $pool.find('.daytidy-taxonomy-pool-dropdown-wrapper')
+        const $selectWrapper = $pool.find('.daytidy-taxonomy-pool-select-wrapper')
+        const $emptyState = $pool.find('.daytidy-taxonomy-pool-empty-state-wrapper')
+        const $addInputs = $addWrapper.find(':input')
         const $editableAddInputs = $addInputs.not('[type="hidden"]')
-        const $nameField = $addWrapper.find($('[name=daytidy_name]'))
+        const $nameField = $addWrapper.find('[name=daytidy_name]')
         const $message = $pool.find($pool.data('message'))
         const $successMessage = $pool.find($pool.data('success-message'))
-        const $selectButton = $pool.find($('.daytidy-taxonomy-pool-select-button'))
-        const $poolList = $pool.find($('.daytidy-taxonomy-pool-list'))
+        const $selectButton = $pool.find('.daytidy-taxonomy-pool-select-button')
+        const $poolList = $pool.find('.daytidy-taxonomy-pool-list')
         const emptySelectedMessage = $pool.data('emptySelectedMessage')
         const isExpandablePool = true
 
@@ -46,7 +46,7 @@ export default function initTaxonomyPool($, daytidy, { root = document } = {})
         $cancelButton.off('click.daytidyTaxonomyPool').on('click.daytidyTaxonomyPool', () =>
         {
             $editableAddInputs.val(null)
-            $addWrapper.find($('.daytidy-remove-image-button')).trigger('click')
+            $addWrapper.find('.daytidy-remove-image-button').trigger('click')
 
             if (isExpandablePool)
             {
@@ -107,6 +107,18 @@ export default function initTaxonomyPool($, daytidy, { root = document } = {})
                     $dropdownWrapper.find('.daytidy-decorated-select select').replaceWith(response.data.dropdown)
                     $dropdownWrapper.removeClass('daytidy-is-hidden')
                     $selectWrapper.removeClass('daytidy-is-hidden')
+
+                    const termId = String(response.data.term_id || '')
+                    const $dropdown = $dropdownWrapper.find('select')
+                    if (/^[1-9]\d*$/.test(termId) && $dropdown.find('option').filter(function() { return this.value === termId }).length)
+                    {
+                        $dropdown.val(termId).trigger('change')
+                        $selectButton.trigger('click')
+
+                        const hasPrimary = $poolList.find('input[name$="[primary]"]').toArray().some(input => input.value === '1')
+                        if (!hasPrimary) $poolList.children(`li[data-id="${termId}"]`).find('.daytidy-taxonomy-pool-primary').trigger('click')
+                    }
+
                     if (isExpandablePool)
                     {
                         const hasSelectedTerms = $poolList.children('li').length > 0
@@ -132,9 +144,9 @@ export default function initTaxonomyPool($, daytidy, { root = document } = {})
 
         $selectButton.off('click.daytidyTaxonomyPool').on('click.daytidyTaxonomyPool', () =>
         {
-            const $dropdown = $dropdownWrapper.find($('select'))
+            const $dropdown = $dropdownWrapper.find('select')
             const termId = $dropdown.val()
-            const term = $dropdown.find($('option:selected')).text().trim()
+            const term = $('<span>').text($dropdown.find('option:selected').text().trim()).html()
             const name = $pool.data('field-name')
             const primaryText = $pool.data('text-primary')
 
@@ -171,25 +183,25 @@ export default function initTaxonomyPool($, daytidy, { root = document } = {})
             $poolList.find('.daytidy-taxonomy-pool-primary').off('click.daytidyTaxonomyPool').on('click.daytidyTaxonomyPool', function()
             {
                 const id = $(this).data('id')
-                const $currentItem = $poolList.find($(`li[data-id=${id}]`))
+                const $currentItem = $poolList.find(`li[data-id=${id}]`)
 
                 $poolList.find('li').each(function()
                 {
                     $(this).removeClass('daytidy-taxonomy-pool-item-primary')
-                    $(this).find($('input[name$="[primary]"]')).val(0)
-                    $(this).find($('.daytidy-taxonomy-pool-primary')).html(`<span class="wui daytidy-icon-scope"><span class="wui-icon ${iconClass()} wui-icon--checkmark-circle" aria-hidden="true"></span></span>`)
+                    $(this).find('input[name$="[primary]"]').val(0)
+                    $(this).find('.daytidy-taxonomy-pool-primary').html(`<span class="wui daytidy-icon-scope"><span class="wui-icon ${iconClass()} wui-icon--checkmark-circle" aria-hidden="true"></span></span>`)
                 })
 
                 $currentItem.addClass('daytidy-taxonomy-pool-item-primary')
-                $currentItem.find($('input[name$="[primary]"]')).val(1)
-                $currentItem.find($('.daytidy-taxonomy-pool-primary')).html(`<span class="wui daytidy-icon-scope"><span class="wui-icon ${iconClass()} wui-icon--checkmark-circle" aria-hidden="true"></span></span>`)
+                $currentItem.find('input[name$="[primary]"]').val(1)
+                $currentItem.find('.daytidy-taxonomy-pool-primary').html(`<span class="wui daytidy-icon-scope"><span class="wui-icon ${iconClass()} wui-icon--checkmark-circle" aria-hidden="true"></span></span>`)
             })
 
             $poolList.find('.daytidy-taxonomy-pool-trash').off('click.daytidyTaxonomyPool').on('click.daytidyTaxonomyPool', function()
             {
                 const id = $(this).data('id')
 
-                $poolList.find($(`li[data-id=${id}]`)).remove()
+                $poolList.find(`li[data-id=${id}]`).remove()
 
                 if (isExpandablePool && !$poolList.children().length)
                 {

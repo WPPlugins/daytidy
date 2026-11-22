@@ -39,6 +39,12 @@ class Draft
 
     private string $method;
 
+    private int $appointments_version = 0;
+    /** @var array<string, mixed[]> */
+    private array $appointments = [];
+    private string $appointment_mode = 'separate';
+
+
     private string $id;
 
     /**
@@ -127,19 +133,27 @@ class Draft
 
     public function __toString(): string
     {
+        return $this->toJson();
+    }
+
+    public function toJson(bool $expand_participants = true): string
+    {
         return json_encode([
             'id' => $this->id,
-            'sessions' => $this->sessions,
-            'option_sessions' => $this->option_sessions,
+            'sessions' => $this->usesAppointments() ? $this->getAllSessions() : $this->sessions,
+            'option_sessions' => $this->getOptionSessions(),
             'date' => $this->date,
             'time' => $this->time,
             'options' => $this->options,
             'resources' => $this->getResources(),
             'form' => $this->form,
-            'participants' => $this->getParticipantRows(),
+            'participants' => $expand_participants ? $this->getParticipantRows() : $this->getParticipants(),
             'registration' => $this->registration,
             'offering' => $this->offering->id(),
             'method' => $this->method,
+            'appointments_version' => $this->appointments_version,
+            'appointments' => $this->getAppointments(),
+            'appointment_mode' => $this->appointment_mode,
             'skippable' => $this->skippable,
             'coupon' => $this->coupon,
         ]);
@@ -165,6 +179,7 @@ class Draft
         // Session Step
         if ($step === 'session')
         {
+            if ($this->usesAppointments()) return !count((new Appointments($this))->errors($this->resource_assignments_locked));
             // Sessions are already set
             if ($this->method === BookingMethods::OPTION_SESSION)
             {
@@ -324,7 +339,8 @@ class Draft
         $JSON = get_option($id, null);
         if (!is_string($JSON) || $JSON === '') return null;
 
-        $data = json_decode(stripslashes($JSON), true);
+        $data = json_decode($JSON, true);
+        if (!is_array($data)) $data = json_decode(stripslashes($JSON), true);
         if (!is_array($data) || !isset($data['id']) || !is_string($data['id'])) return null;
         if (!hash_equals($id, $data['id'])) return null;
 
@@ -341,7 +357,8 @@ class Draft
         $request = new stdClass();
 
         // Data
-        $data = json_decode(stripslashes($JSON), true);
+        $data = json_decode($JSON, true);
+        if (!is_array($data)) $data = json_decode(stripslashes($JSON), true);
 
         // Not Valid Array
         if (Arr::not($data)) return $this;
@@ -378,6 +395,16 @@ class Draft
             else if ($key === 'registration') $this->setRegistration($value);
             else if ($key === 'skippable') $this->setSkippable($value);
             else if ($key === 'coupon') $this->setCoupon($value);
+        }
+
+        $appointment_flow = $is_submitted_request
+            ? (Appointments::enabled($this->offering, $this->method) || $this->hasStoredAppointments())
+            : (int) ($data->appointments_version ?? 0) === 1;
+        if ($appointment_flow && $this->method === BookingMethods::OPTION_SESSION)
+        {
+            $this->appointments_version = 1;
+            $this->setAppointments(is_array($data->appointments ?? null) ? $data->appointments : []);
+            $this->setAppointmentMode((string) ($data->appointment_mode ?? 'separate'));
         }
 
         if ($is_submitted_request) $this->sanitizeSubmittedFields();
@@ -462,6 +489,13 @@ class Draft
      */
     public function getRawParticipants(): array
     {
+        if ($this->usesAppointments())
+        {
+            $raw = [];
+            foreach ($this->getAppointments() as $id => $item) $raw[$id] = ['option_id' => $item['option_id'], 'appointment_id' => $id];
+            return $raw;
+        }
+
         $raw = [];
         foreach ($this->options as $option_id => $count)
         {
@@ -481,6 +515,13 @@ class Draft
      */
     public function getAllSessions(): array
     {
+        if ($this->usesAppointments())
+        {
+            $sessions = array_values(array_unique(array_filter(array_column($this->getAppointments(), 'start'))));
+            sort($sessions);
+            return $sessions;
+        }
+
         if ($this->usesOptionSessions())
         {
             return $this->uniqueSessions($this->optionSessionUnion());
@@ -568,6 +609,14 @@ class Draft
      */
     public function getOptionSessions(): array
     {
+        if ($this->usesAppointments())
+        {
+            $groups = [];
+            foreach ($this->getAppointments() as $item)
+                if ($item['start'] !== '') $groups[$item['option_id']][$item['start']] = $item['start'];
+            return array_map('array_values', $groups);
+        }
+
         return $this->option_sessions;
     }
 
@@ -581,6 +630,7 @@ class Draft
      */
     public function sessionsForOption(int $option_id): array
     {
+        if ($this->usesAppointments()) return array_values(array_unique(array_filter(array_column(array_filter($this->getAppointments(), static fn(array $item): bool => $item['option_id'] === $option_id), 'start'))));
         $option_id = absint($option_id);
         if ($option_id <= 0) return [];
 
@@ -687,17 +737,115 @@ class Draft
         return $this;
     }
 
+    public function hasOffering(): bool
+    {
+        return isset($this->offering);
+    }
+
     public function getOffering(): Offering
     {
         return $this->offering;
     }
 
+    private function hasStoredAppointments(): bool
+    {
+        $stored = get_option($this->storageKey($this->id), '');
+        $data = is_string($stored) ? json_decode($stored, true) : null;
+        return is_array($data) && (int) ($data['appointments_version'] ?? 0) === 1
+            && (int) ($data['offering'] ?? 0) === $this->offering->id();
+    }
+
+    public function enableAppointments(): self
+    {
+        if (Appointments::enabled($this->offering, $this->method)) $this->appointments_version = 1;
+        return $this;
+    }
+
+    public function usesAppointments(): bool
+    {
+        return $this->appointments_version === 1 && $this->method === BookingMethods::OPTION_SESSION;
+    }
+
+    public function getAppointmentMode(): string
+    {
+        return $this->appointment_mode;
+    }
+
+    public function setAppointmentMode(string $mode): self
+    {
+        $this->appointment_mode = in_array($mode, ['separate', 'same_time', 'back_to_back'], true) ? $mode : 'separate';
+        return $this;
+    }
+
+    /** @param mixed[] $items */
+    public function setAppointments(array $items): self
+    {
+        $clean = [];
+        foreach ($items as $id => $item)
+        {
+            if (!is_array($item) || !preg_match('/^\d+_\d+$/', (string) $id)) continue;
+            $clean[(string) $id] = [
+                'id' => (string) $id,
+                'option_id' => absint($item['option_id'] ?? explode('_', (string) $id)[0]),
+                'start' => is_string($item['start'] ?? null) ? sanitize_text_field($item['start']) : '',
+                'preferred_resource_id' => absint($item['preferred_resource_id'] ?? 0),
+                'resource_id' => absint($item['resource_id'] ?? 0),
+            ];
+        }
+
+        $this->appointments = $clean;
+        return $this;
+    }
+
+    /** @return array<string, array{id: string, option_id: int, start: string, preferred_resource_id: int, resource_id: int}> */
+    public function storedAppointments(): array
+    {
+        return $this->appointments;
+    }
+
     /**
-     * Set Booking Method
+     * Stable service/ordinal keys survive quantity changes and reordering.
      *
-     * @param string $method
-     * @return self
+     * @return array<string, mixed[]>
      */
+    public function getAppointments(): array
+    {
+        if (!$this->usesAppointments()) return [];
+        $expected = [];
+        foreach ($this->getOptions() as $id => $quantity)
+        {
+            $option = $this->offering->getOptions()->get((int) $id);
+            if (!$option) continue;
+            $existing_count = count(array_filter($this->appointments, static fn(array $item): bool => $item['option_id'] === (int) $id));
+            $limit = $existing_count;
+            if ($quantity > $limit) $limit = max($limit, Appointments::quantityLimit($this->offering, $option));
+            for ($i = 1; $i <= min($quantity, $limit); $i++)
+            {
+                $key = $id . '_' . $i;
+                $expected[$key] = ['id' => $key, 'option_id' => (int) $id, 'start' => '', 'preferred_resource_id' => 0, 'resource_id' => 0];
+            }
+        }
+
+        $items = [];
+        foreach ($this->appointments as $id => $item)
+            if (isset($expected[$id]) && $item['option_id'] === $expected[$id]['option_id']) $items[$id] = $item;
+        $changed = count($this->appointments) && array_keys($items + $expected) !== array_keys($this->appointments);
+        $this->appointments = $items + $expected;
+        if ($changed && $this->appointment_mode !== 'separate')
+        {
+            foreach ($this->appointments as &$item)
+            {
+                $item['start'] = '';
+                $item['resource_id'] = 0;
+            }
+
+            unset($item);
+        }
+
+        if (count($this->appointments) === 1) $this->appointment_mode = 'separate';
+        return $this->appointments;
+    }
+
     public function setBookingMethod(string $method): self
     {
         $this->method = $method;
@@ -731,6 +879,12 @@ class Draft
 
         $this->options = $clean;
         return $this;
+    }
+
+    /** @return array<int, int> */
+    public function storedOptions(): array
+    {
+        return $this->options;
     }
 
     /**
@@ -777,6 +931,7 @@ class Draft
      */
     public function getResources(): array
     {
+        if ($this->usesAppointments()) return array_column($this->getAppointments(), 'resource_id', 'id');
         if (isset($this->offering)) $this->assignAutomaticResources();
 
         return $this->resources;
@@ -784,6 +939,21 @@ class Draft
 
     public function lockResourceAssignments(bool $refresh_assignments = true): self
     {
+        if ($this->usesAppointments())
+        {
+            // Resolve missing allocations before locking; keep allocations already shown to the customer.
+            $missing = false;
+            foreach ($this->getAppointments() as $item)
+            {
+                $option = $this->offering->getOptions()->get($item['option_id']);
+                if ($option && $option->requiresResource() && !$item['resource_id']) $missing = true;
+            }
+
+            if ($refresh_assignments) (new Appointments($this))->errors(!$missing);
+            $this->resource_assignments_locked = true;
+            return $this;
+        }
+
         if ($refresh_assignments && isset($this->offering)) $this->assignAutomaticResources();
 
         $this->resource_assignments_locked = true;
@@ -816,6 +986,7 @@ class Draft
      */
     public function getResourceRequirements(?AvailabilityEngine $engine = null): array
     {
+        if ($this->usesAppointments()) return [];
         $engine = $engine ?? AvailabilityEngine::snapshot();
         $this->assignAutomaticResources($engine);
 
@@ -866,6 +1037,11 @@ class Draft
      */
     public function getOptionErrors(): array
     {
+        if ($this->usesAppointments())
+        {
+            return (new Appointments($this))->quantityErrors();
+        }
+
         // Errors
         $errors = [];
         $invalid_option_ids = $this->invalidSelectedOptionIds();
@@ -973,6 +1149,14 @@ class Draft
      */
     public function getParticipantRows(): array
     {
+        if ($this->usesAppointments())
+        {
+            $rows = [];
+            foreach ($this->getRawParticipants() as $id => $expected)
+                $rows[$id] = $expected + ($this->participants[$id] ?? []);
+            return $rows;
+        }
+
         return count($this->participants) ? $this->participants : $this->getRawParticipants();
     }
 
@@ -1205,6 +1389,7 @@ class Draft
      */
     public function getResourceConflictErrors(): array
     {
+        if ($this->usesAppointments()) return (new Appointments($this))->errors($this->resource_assignments_locked);
         $errors = [];
         $engine = AvailabilityEngine::snapshot();
         $requirements = $this->getResourceRequirements($engine);
@@ -1403,7 +1588,7 @@ class Draft
     /**
      * @return int[]
      */
-    private function invalidSelectedOptionIds(): array
+    public function invalidSelectedOptionIds(): array
     {
         if (!isset($this->offering)) return [];
 
@@ -1904,6 +2089,14 @@ class Draft
         return $previous;
     }
 
+    public function getNextStep(string $current): string
+    {
+        $steps = $this->steps();
+        $index = array_search($current, $steps, true);
+
+        return $index === false ? '' : ($steps[$index + 1] ?? '');
+    }
+
     /**
      * @param string $step
      * @param string $requested
@@ -1938,6 +2131,16 @@ class Draft
         $current = $finished ? '' : $this->getStepToPerform(Request::get());
         $passed = true;
 
+        $icons = [
+            'option' => 'ticket',
+            'session' => 'clipboard-clock',
+            'date' => 'clipboard-clock',
+            'time' => 'time-half-pass',
+            'form' => 'user-circle',
+            'payment' => 'payment',
+            'thankyou' => 'checkmark-circle',
+        ];
+
         $s = 1;
         foreach ($steps as $step)
         {
@@ -1955,7 +2158,15 @@ class Draft
             if ($passed) $classes[] = 'daytidy-booking-progress-bar-active';
 
             $progress_bar .= sprintf(
-                '<li class="%1$s" data-step="%2$s" data-state="%3$s"%4$s aria-label="%5$s"><span class="daytidy-booking-progress-bar-step-number" aria-hidden="true"><span class="daytidy-booking-progress-bar-step-count">%6$d</span><span class="wui daytidy-icon-scope daytidy-booking-progress-bar-step-complete-icon"><span class="wui-icon daytidy-fe-icon wui-icon--checkmark-circle"></span></span></span><span class="daytidy-booking-progress-bar-step-label">%7$s</span></li>',
+                <<<'HTML'
+                <li class="%1$s" data-step="%2$s" data-state="%3$s"%4$s aria-label="%5$s">
+                    <span class="daytidy-booking-progress-bar-step-number" aria-hidden="true">
+                        <span class="wui daytidy-icon-scope daytidy-booking-progress-bar-step-marker-icon"><span class="wui-icon daytidy-fe-icon wui-icon--%7$s"></span></span>
+                        <span class="wui daytidy-icon-scope daytidy-booking-progress-bar-step-complete-icon"><span class="wui-icon daytidy-fe-icon wui-icon--checkmark-circle"></span></span>
+                    </span>
+                    <span class="daytidy-booking-progress-bar-step-label">%6$s</span>
+                </li>
+                HTML,
                 esc_attr(implode(' ', $classes)),
                 esc_attr($step),
                 esc_attr($state),
@@ -1968,8 +2179,8 @@ class Draft
                     wp_strip_all_tags($label),
                     $state_label
                 )),
-                $s,
-                $label
+                $label,
+                esc_attr($icons[$step] ?? 'ticket')
             );
 
             if ($passed) $passed = $current !== $step;

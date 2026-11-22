@@ -4,7 +4,8 @@ namespace DayTidy\Menu;
 use DayTidy\Interfaces\Menu;
 use DayTidy\Menu\Menus\Notifications;
 use DayTidy\Menu\Menus\Dashboard;
-use DayTidy\Menu\Menus\Onboarding;
+use DayTidy\Onboarding\Module as OnboardingModule;
+use DayTidy\Posts\Offering;
 use DayTidy\Menu\Menus\Resources;
 use DayTidy\Plugin\Engagement;
 use DayTidy\Plugin\Profile;
@@ -45,8 +46,13 @@ final class Header
                 $url = admin_url('edit.php?post_type=' . $screen->post_type);
                 if (!$creating && current_user_can($object->cap->create_posts ?? 'edit_posts'))
                 {
-                    $title_actions[] = ['label' => $object->labels->add_new_item, 'url' => admin_url('post-new.php?post_type=' . $screen->post_type)];
+                    $title_actions[] = ['label' => $object->labels->add_new_item, 'url' => admin_url('post-new.php?post_type=' . $screen->post_type), 'variant' => 'primary'];
                 }
+            }
+
+            if ($screen->base === 'edit' && $screen->post_type === Offering::PT && OnboardingModule::canUse())
+            {
+                $title_actions[] = ['type' => 'button', 'label' => __('Offering Wizard', 'daytidy'), 'target' => OnboardingModule::MODAL_ID, 'variant' => 'secondary'];
             }
 
             $submenus = (array) apply_filters('DayTidy/F__DayTidy/Menu/Header__post_type_submenus/submenus', [], $screen);
@@ -60,7 +66,7 @@ final class Header
             $submenus = (array) apply_filters('DayTidy/F__DayTidy/Menu/Header__taxonomy_submenus/submenus', [], $screen);
         }
 
-        $section = $menu instanceof Onboarding ? [] : Navigation::section($screen, $menu);
+        $section = Navigation::section($screen, $menu);
         if ($section) $submenus = array_merge($section, $submenus);
         $submenus = (array) apply_filters('DayTidy/F__DayTidy/Menu/Header__submenus/submenus', $submenus, $title, $url);
         $nav = [];
@@ -98,7 +104,17 @@ final class Header
     {
         $items = (array) ($props['nav'] ?? []);
         $props['nav'] = [];
+        $title_actions = (array) ($props['title_actions'] ?? []);
+        $props['title_actions'] = [];
         $header = SharedHeader::render($props);
+        // The shared release only supports links in this slot; the product also needs modal buttons.
+        $heading_end = strpos($header, '</h1>');
+        if ($heading_end !== false)
+        {
+            $offset = $heading_end + strlen('</h1>');
+            $header = substr($header, 0, $offset) . self::titleActions($title_actions) . substr($header, $offset);
+        }
+
         $links = '';
 
         foreach ($items as $item)
@@ -122,5 +138,32 @@ final class Header
         $end = strrpos($header, '</header>');
 
         return $end === false ? $header : substr($header, 0, $end) . $nav . substr($header, $end);
+    }
+
+    /** @param array<mixed> $actions */
+    private static function titleActions(array $actions): string
+    {
+        $html = '';
+        foreach ($actions as $action)
+        {
+            if (!is_array($action)) continue;
+            $variant = (string) ($action['variant'] ?? 'primary');
+            if (!in_array($variant, ['primary', 'secondary', 'tertiary', 'danger'], true)) $variant = 'primary';
+            $class = 'wui-button wui-button--' . $variant;
+            $label = esc_html($action['label'] ?? '');
+            if (($action['type'] ?? '') === 'button')
+            {
+                $target = (string) ($action['target'] ?? '');
+                if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*$/', $target)) continue;
+                $html .= '<button type="button" class="' . esc_attr($class) . '" data-wui-modal-open="#' . esc_attr($target)
+                    . '" aria-controls="' . esc_attr($target) . '" aria-expanded="false" aria-haspopup="dialog">' . $label . '</button>';
+                continue;
+            }
+
+            $url = esc_url($action['url'] ?? '');
+            if ($url !== '') $html .= '<a class="' . esc_attr($class) . '" href="' . $url . '">' . $label . '</a>';
+        }
+
+        return $html;
     }
 }

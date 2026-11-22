@@ -3,6 +3,8 @@ namespace DayTidy\Calendar;
 
 class AdminActions
 {
+    use QueryInput;
+
     private Access $access;
     private TokenService $tokens;
 
@@ -48,20 +50,6 @@ class AdminActions
             '<div class="notice notice-success is-dismissible"><p>%s</p></div>',
             esc_html__('Calendar feed URL regenerated.', 'daytidy')
         );
-    }
-
-    private function queryString(string $key): string
-    {
-        $value = $_GET[$key] ?? '';
-
-        return is_scalar($value) ? sanitize_text_field(wp_unslash((string) $value)) : '';
-    }
-
-    private function queryId(string $key): int
-    {
-        $value = $_GET[$key] ?? 0;
-
-        return is_scalar($value) ? absint(wp_unslash((string) $value)) : 0;
     }
 
     private function queryUrl(string $key): string

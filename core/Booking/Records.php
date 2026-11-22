@@ -2,6 +2,7 @@
 
 namespace DayTidy\Booking;
 
+use DayTidy\Data\BookingMethods;
 use DayTidy\Data\BookingStatus;
 use DayTidy\Customer;
 use DayTidy\Db;
@@ -14,12 +15,16 @@ use DateTimeZone;
 use Webilia\WP\Formats\DateTime as DateTimeFormat;
 use WP_Post;
 use DayTidy\Entities\Booking as BookingEntity;
+use DayTidy\Posts\Booking as BookingPost;
 
 /**
  * Booking Records
  */
 class Records
 {
+    public const ACTIVE_CAPACITY = "(`status` IN ('publish', 'pending', 'draft', 'future', 'private')
+        OR (`status` = '" . BookingPost::PENDING_REGISTRATION . "' AND `hold_until` > UNIX_TIMESTAMP())) AND `reserves_capacity` = 1";
+
     /**
      * @var array<string, string>
      */
@@ -41,7 +46,7 @@ class Records
      * @param WP_Post|int $id
      * @return int[]
      */
-    public function insert($id): array
+    public function insert($id, ?Draft $draft = null, int $hold_until = 0): array
     {
         // Get Booking by ID
         $post = get_post($id);
@@ -50,17 +55,37 @@ class Records
         if (!($post instanceof WP_Post)) return [];
 
         $ids = [];
-        foreach ($this->linePayloads($post, (new BookingEntity($post->ID))->getData()) as $payload)
+        foreach ($this->linePayloads($post, $draft ?? (new BookingEntity($post->ID))->getData()) as $payload)
         {
-            $exists = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at']);
+            $exists = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at'], $payload['appointment_id'] ?? null);
             if ($exists) continue;
 
-            $inserted = $this->db->insert('daytidy_booking_lines', $payload, $this->linePayloadFormats());
+            if ($hold_until > 0) $payload['hold_until'] = $hold_until;
+            $formats = $this->linePayloadFormats();
+            if ($hold_until > 0) $formats[] = '%d';
+            $inserted = $this->db->insert('daytidy_booking_lines', $payload, $formats);
 
             if ($inserted) $ids[] = $this->db->insertId();
         }
 
         return $ids;
+    }
+
+    /** @return int|false */
+    public function finishRegistration(int $booking, int $customer, string $state, int $until = 0)
+    {
+        $data = $this->lineState($state) + ['hold_until' => 0];
+        if ($customer > 0) $data += ['customer_id' => $customer, 'status' => 'publish'];
+        $where = ['booking_post_id' => $booking, 'status' => BookingPost::PENDING_REGISTRATION];
+        if ($until > 0) $where['hold_until'] = $until;
+
+        return $this->db->update('daytidy_booking_lines', $data, $where);
+    }
+
+    public function syncPostStatus(int $booking_id): void
+    {
+        $status = get_post_status($booking_id);
+        if ($status) $this->db->update('daytidy_booking_lines', ['status' => $status], ['booking_post_id' => $booking_id]);
     }
 
     public function replaceWithDraft(int $booking_id, Draft $draft, ?bool $reserve_capacity = null): bool
@@ -74,7 +99,7 @@ class Records
         $keep_ids = [];
         foreach ($payloads as $payload)
         {
-            $line_id = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at']);
+            $line_id = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at'], $payload['appointment_id'] ?? null);
 
             if ($line_id > 0)
             {
@@ -292,13 +317,13 @@ class Records
             $args[] = $exclude_booking_id;
         }
 
+        $capacity = self::ACTIVE_CAPACITY;
         return $this->db->getResults($this->db->prepare(
             "SELECT *
             FROM `#__daytidy_booking_lines`
             WHERE `offering_id` = %d
             AND `option_id` = %d
-            AND `status` IN ('publish', 'pending', 'draft', 'future', 'private')
-            AND `reserves_capacity` = 1
+            AND $capacity
             AND `session_starts_at` = %s
             $where",
             $args
@@ -341,6 +366,25 @@ class Records
         $options = $this->selectedOptions($data->getOptions());
         if (!count($options)) return [];
 
+        if ($data->usesAppointments())
+        {
+            $payloads = [];
+            foreach ($data->getAppointments() as $item)
+            {
+                $unit = (new Draft())->setOffering($offering)->setBookingMethod(BookingMethods::SESSION_OPTION)
+                    ->setOptions([$item['option_id'] => 1])->setSessions([$item['start']])->setResources([$item['option_id'] => $item['resource_id']]);
+                $unit->lockResourceAssignments(false);
+                foreach ($this->linePayloads($post, $unit, $reserve_capacity) as $row)
+                {
+                    $row['resource_id'] = $item['resource_id'] ?: null;
+                    $row['appointment_id'] = $item['id'];
+                    $payloads[] = $row;
+                }
+            }
+
+            return $payloads;
+        }
+
         $payloads = [];
         $utc = new DateTimeZone('UTC');
 
@@ -370,6 +414,7 @@ class Records
                     'booking_status' => $booking_status,
                     'payment_status' => $payment_status,
                     'reserves_capacity' => $reserves_capacity,
+                    'appointment_id' => null,
                 ];
             }
         }
@@ -399,17 +444,21 @@ class Records
             '%s',
             '%s',
             '%d',
+            '%s',
         ];
     }
 
-    private function existingLineId(int $booking_id, int $option_id, string $session_starts_at): int
+    private function existingLineId(int $booking_id, int $option_id, string $session_starts_at, ?string $appointment_id = null): int
     {
+        if ($appointment_id !== null)
+            return absint($this->db->getVar($this->db->prepare('SELECT id FROM `#__daytidy_booking_lines` WHERE booking_post_id = %d AND appointment_id = %s LIMIT 1', $booking_id, $appointment_id)));
         return absint($this->db->getVar($this->db->prepare(
             "SELECT `id`
             FROM `#__daytidy_booking_lines`
             WHERE `booking_post_id` = %d
             AND `session_starts_at` = %s
             AND `option_id` = %d
+            AND `appointment_id` IS NULL
             LIMIT 1",
             $booking_id,
             $session_starts_at,

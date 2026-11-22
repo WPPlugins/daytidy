@@ -23,6 +23,8 @@ class Availability
     private bool $available_only;
     private AvailabilityEngine $engine;
     private DateTime $now;
+    /** @var callable|null */
+    private $candidate_filter;
     /** @var array<string, Session|null> */
     private array $first_sessions = [];
 
@@ -33,9 +35,11 @@ class Availability
         Offering $offering,
         array $options = [],
         bool $available_only = true,
-        ?AvailabilityEngine $engine = null
+        ?AvailabilityEngine $engine = null,
+        ?callable $candidate_filter = null
     )
     {
+        $this->candidate_filter = $candidate_filter;
         $this->offering = $offering;
         $this->options = $options;
         $this->available_only = $available_only;
@@ -177,7 +181,7 @@ class Availability
 
         $db = new Db();
         $sql = $db->prepare(
-            "SELECT `id`, `starts_at`, `ends_at`, `starts_at_utc`
+            "SELECT `id`, `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
             FROM `#__daytidy_sessions`
             WHERE " . implode(' AND ', $where) . "
             ORDER BY `starts_at_utc` ASC, `id` ASC
@@ -199,8 +203,8 @@ class Availability
 
         foreach ($records as $record)
         {
-            $start = new DateTime((string) ($record->starts_at ?? ''), $timezone);
-            $end = new DateTime((string) ($record->ends_at ?? ''), $timezone);
+            $start = Session::recordTime($record, 'starts_at', $timezone);
+            $end = Session::recordTime($record, 'ends_at', $timezone);
             $sessions[] = (new Session($start, $this->offering))->setEnd($end);
         }
 
@@ -213,7 +217,7 @@ class Availability
      */
     private function filterSessions(array $sessions, ?int $limit = null): array
     {
-        if (!$this->available_only && !count($this->options)) return $limit === null ? $sessions : array_slice($sessions, 0, $limit);
+        if (!$this->candidate_filter && !$this->available_only && !count($this->options)) return $limit === null ? $sessions : array_slice($sessions, 0, $limit);
         $this->engine->primeSessions($this->offering, $sessions);
         $UTC = new DateTimeZone('UTC');
         $available = [];
@@ -230,8 +234,9 @@ class Availability
                     if ($option->isUnavailable((int) $quantity)) continue 2;
                 }
             }
-            else if (!$this->engine->sessionHasAvailableOption($this->offering, $session)) continue;
+            else if ($this->available_only && !$this->engine->sessionHasAvailableOption($this->offering, $session)) continue;
 
+            if ($this->candidate_filter && !($this->candidate_filter)($session)) continue;
             $available[] = $session;
             if ($limit !== null && count($available) >= $limit) break;
         }

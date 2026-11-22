@@ -158,6 +158,7 @@ export default function initBookingReschedule($, context = {})
         .on(`change${namespace}`, '[data-daytidy-booking-reschedule-content] :input', function()
         {
             const $input = $(this)
+            if ($input.is('[data-appointment-mode], [data-appointment-staff], [data-appointment-common-staff]')) return
             const name = $input.attr('name') || ''
 
             syncResourceOverride($input)

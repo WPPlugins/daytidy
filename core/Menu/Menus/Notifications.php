@@ -18,6 +18,8 @@ class Notifications extends Base implements Initiable
     const TAB_OVERVIEW = 'overview';
     const TAB_DELIVERY_LOGS = 'delivery-logs';
     const TAB_REMINDER_JOBS = 'reminder-jobs';
+    const BULK_NONCE_ACTION = 'bulk-daytidy-notification-delivery-logs';
+    const BULK_NONCE_FIELD = 'daytidy_delivery_log_bulk_nonce';
 
     public string $tab;
 
@@ -88,6 +90,8 @@ class Notifications extends Base implements Initiable
     {
         if ($this->operationsEnabled() && $this->tab === self::TAB_OVERVIEW)
         {
+            $this->processBulkAction();
+
             add_screen_option('per_page', [
                 'default' => 20,
                 'label' => esc_html__('Delivery logs', 'daytidy'),
@@ -103,6 +107,47 @@ class Notifications extends Base implements Initiable
                 'option' => 'daytidy_notification_reminder_jobs_per_page',
             ]);
         }
+    }
+
+    private function processBulkAction(): void
+    {
+        if (isset($_GET['filter_action'])) return;
+
+        $action = $this->queryValue('action', true);
+        if ($action === '' || $action === '-1') $action = $this->queryValue('action2', true);
+        if ($action !== 'delete') return;
+
+        if (!current_user_can(Capabilities::MANAGE_SETTINGS)) wp_die(esc_html__('You are not allowed to delete notification delivery logs.', 'daytidy'), '', ['response' => 403]);
+        check_admin_referer(self::BULK_NONCE_ACTION, self::BULK_NONCE_FIELD);
+
+        $selected = isset($_GET['delivery_log']) && is_array($_GET['delivery_log'])
+            ? wp_unslash($_GET['delivery_log'])
+            : [];
+        $ids = [];
+        foreach ($selected as $id)
+        {
+            if (is_scalar($id) && absint($id) > 0) $ids[] = absint($id);
+        }
+
+        $ids = array_unique($ids);
+        $repository = new DeliveryLogRepository();
+        $deleted = 0;
+        foreach ($ids as $id)
+        {
+            if ($repository->delete($id)) $deleted++;
+        }
+
+        $redirect = array_merge($this->logFilters(), [
+            'page' => self::PAGE,
+            'paged' => max(1, absint($this->queryValue('paged'))),
+            'orderby' => $this->queryValue('orderby', true),
+            'order' => $this->queryValue('order', true),
+            'daytidy_notice' => !$ids ? 'logs-not-selected' : ($deleted ? 'logs-deleted' : 'logs-delete-failed'),
+            'daytidy_deleted' => $deleted,
+        ]);
+
+        wp_safe_redirect(add_query_arg($redirect, admin_url('admin.php')));
+        exit;
     }
 
     /**
@@ -213,6 +258,19 @@ class Notifications extends Base implements Initiable
         if ($notice === 'retry-sent') return Notice::render(['tone' => 'success', 'message' => __('Notification retry sent.', 'daytidy')]);
         if ($notice === 'retry-failed') return Notice::render(['tone' => 'danger', 'message' => __('Notification retry failed.', 'daytidy')]);
         if ($notice === 'reminder-ran') return Notice::render(['tone' => 'success', 'message' => __('Reminder job processed.', 'daytidy')]);
+        if ($notice === 'logs-deleted')
+        {
+            $deleted = absint($this->queryValue('daytidy_deleted'));
+
+            return Notice::render([
+                'tone' => 'success',
+                // translators: %d: Number of deleted delivery logs.
+                'message' => sprintf(_n('%d delivery log deleted.', '%d delivery logs deleted.', $deleted, 'daytidy'), $deleted),
+            ]);
+        }
+
+        if ($notice === 'logs-not-selected') return Notice::render(['tone' => 'warning', 'message' => __('Select at least one delivery log to delete.', 'daytidy')]);
+        if ($notice === 'logs-delete-failed') return Notice::render(['tone' => 'danger', 'message' => __('No delivery logs could be deleted.', 'daytidy')]);
 
         return '';
     }

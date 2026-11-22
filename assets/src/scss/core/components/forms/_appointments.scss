@@ -1,0 +1,167 @@
+// Keep scheduling choices readable in both wide forms and narrow booking columns.
+.daytidy-appointment-modes,
+.daytidy-resource-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--daytidy-space-6);
+
+  .daytidy-choice-card-body {
+    height: 100%;
+  }
+}
+
+.daytidy-appointment-list {
+  gap: var(--daytidy-space-12);
+  padding-block: var(--daytidy-space-6);
+}
+
+.daytidy-appointment-item > .daytidy-appointment-heading {
+  width: 100%;
+  padding: 0;
+  padding-block-end: var(--daytidy-space-8);
+}
+
+.daytidy-appointment-item + .daytidy-appointment-item > .daytidy-appointment-heading {
+  border-block-start: 1px solid var(--daytidy-content-separator-color);
+  padding-block-start: var(--daytidy-space-12);
+}
+
+.daytidy-appointment-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--daytidy-space-6);
+}
+
+.daytidy-appointment-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--daytidy-space-2);
+}
+
+.wui.daytidy-ui .daytidy-appointment-actions .wui-button:disabled {
+  // Native disabled buttons remain inert while allowing the blocked cursor.
+  pointer-events: auto;
+  cursor: not-allowed;
+
+  .daytidy-icon-scope,
+  .wui-icon {
+    color: var(--daytidy-disabled-text-color);
+    cursor: inherit;
+  }
+}
+
+.daytidy-choice-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--daytidy-space-4);
+
+  .daytidy-icon-scope {
+    flex-shrink: 0;
+    color: var(--daytidy-primary-text-color);
+  }
+
+  .daytidy-resource-choice-image {
+    flex-shrink: 0;
+    inline-size: var(--daytidy-space-12);
+    block-size: var(--daytidy-space-12);
+    border-radius: var(--daytidy-radius-full);
+    object-fit: cover;
+  }
+}
+
+.daytidy-resource-choice-field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  > legend {
+    padding: 0;
+    padding-block-end: var(--daytidy-space-4);
+  }
+}
+
+.daytidy-appointment-summary.wui-card {
+  display: grid;
+  gap: var(--daytidy-space-8);
+  padding: var(--daytidy-space-8);
+  border-color: var(--daytidy-content-separator-color);
+  border-radius: var(--daytidy-radius-lg);
+  background: var(--daytidy-white-color);
+  box-shadow: none;
+}
+
+.daytidy-appointment-summary-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--daytidy-space-4);
+
+  .daytidy-icon-scope {
+    color: var(--daytidy-primary-text-color);
+  }
+}
+
+.daytidy-appointment-summary-list {
+  display: grid;
+  gap: 0;
+}
+
+.daytidy-appointment-summary-item {
+  display: grid;
+  grid-template-columns: var(--daytidy-space-16) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--daytidy-space-6);
+  padding-block: var(--daytidy-space-6);
+
+  + .daytidy-appointment-summary-item {
+    border-block-start: 1px solid var(--daytidy-content-separator-color);
+  }
+
+  &:first-child {
+    padding-block-start: 0;
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+  }
+}
+
+.daytidy-appointment-summary-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--daytidy-space-16);
+  block-size: var(--daytidy-space-16);
+  border-radius: var(--daytidy-radius-full);
+  background: var(--daytidy-primary-100);
+  color: var(--daytidy-primary-text-color);
+  font-size: var(--daytidy-font-size-sm);
+  font-weight: var(--daytidy-font-weight-semibold);
+}
+
+.daytidy-appointment-summary-content {
+  display: grid;
+  gap: var(--daytidy-space-4);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--daytidy-font-size-sm);
+  line-height: var(--daytidy-line-height-20);
+}
+
+.daytidy-appointment-summary-title {
+  color: var(--daytidy-content-heading-color);
+  font-weight: var(--daytidy-font-weight-semibold);
+}
+
+.daytidy-appointment-summary-detail {
+  display: flex;
+  align-items: start;
+  gap: var(--daytidy-space-4);
+  color: var(--daytidy-content-muted-color);
+
+  .daytidy-icon-scope {
+    flex-shrink: 0;
+    color: inherit;
+  }
+}

@@ -10,7 +10,7 @@
     outline: none !important;
   }
 
-  &.wui-admin-header .wui-header :is(.wui-header__page) .wui-button {
+  &.wui-admin-header .wui-header :is(.wui-header__page) .wui-button--primary {
     @include daytidy-button-theme;
     @include daytidy-primary-button-theme;
   }
@@ -26,14 +26,19 @@
 
     align-items: center;
     gap: var(--daytidy-space-6);
+    min-block-size: var(--daytidy-space-24);
     padding: var(--daytidy-space-6) var(--daytidy-space-8);
     border-inline-start-width: 3px;
     border-color: var(--daytidy-notice-accent);
     border-radius: var(--daytidy-radius-lg);
     background: var(--daytidy-feedback-info-50);
 
+    :where(body.wp-admin) & > :is(.wui-notice__icon, .wui-notice__dismiss) {
+      align-self: center;
+    }
+
     a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
-      body.wp-admin & {
+      :where(body.wp-admin) & {
         @include daytidy-text-link-theme;
       }
     }
@@ -100,6 +105,7 @@
 
   .wui-badge {
     box-sizing: border-box;
+    min-block-size: var(--daytidy-space-10);
     block-size: var(--daytidy-space-10);
     padding: var(--daytidy-space-1) var(--daytidy-space-4);
     border-radius: var(--daytidy-radius-sm);
@@ -155,9 +161,11 @@
     }
 
     &.wui-button--danger {
+      color: var(--daytidy-white-color);
       background: var(--wui-color-danger);
 
       &:is(:hover, :active):not(:disabled, [aria-disabled='true'], .daytidy-is-disabled, .disabled) {
+        color: var(--daytidy-white-color);
         background: var(--daytidy-danger-hover-color);
       }
     }
@@ -167,11 +175,14 @@
       inline-size: var(--daytidy-button-height);
       block-size: var(--daytidy-button-height);
       padding: 0;
-      color: var(--wui-color-text);
+      &:is(.wui-button--tertiary, .wui-button--ghost, .wui-button--neutral, .wui-button--link),
+      :where(body.wp-admin) & {
+        color: var(--wui-color-text);
 
-      &:hover:not(:disabled, [aria-disabled="true"], .daytidy-is-disabled, .disabled) {
-        color: var(--daytidy-primary-color);
-        background: var(--daytidy-surface-subtle-color);
+        &:hover:not(:disabled, [aria-disabled="true"], .daytidy-is-disabled, .disabled) {
+          color: var(--daytidy-primary-text-color);
+          background: var(--daytidy-surface-subtle-color);
+        }
       }
 
       &.daytidy-copyable-code-button-copied {
@@ -198,7 +209,7 @@
     cursor: progress;
 
     &:not(.daytidy-fe-button--secondary, .wui-button--secondary, .wui-button--danger) {
-      color: var(--daytidy-white-color);
+      color: var(--daytidy-on-primary-color);
       background: var(--daytidy-primary-color);
       border-color: transparent;
     }
@@ -257,7 +268,7 @@
     line-height: 1;
 
     &:is(:hover, :active):not(:disabled) {
-      color: var(--daytidy-primary-color);
+      color: var(--daytidy-primary-text-color);
       background: transparent;
     }
 

@@ -1,10 +1,10 @@
 const selector = '[data-daytidy-offering-type-select]'
 
-const parseLabels = ($select) =>
+const parseLabels = ($select, attribute = 'data-daytidy-offering-type-labels') =>
 {
     try
     {
-        return JSON.parse($select.attr('data-daytidy-offering-type-labels') || '{}')
+        return JSON.parse($select.attr(attribute) || '{}')
     }
     catch
     {
@@ -67,6 +67,20 @@ const refreshAttributeLabels = ($scope, labels) =>
             attribute,
             applyTemplate($target.attr('data-daytidy-offering-label-attr-template'), value, $target)
         )
+    })
+}
+
+const refreshBookingMethodLabels = ($scope, type) =>
+{
+    $scope.find('[data-daytidy-booking-method-labels]').each(function()
+    {
+        const $select = jQuery(this)
+        const methods = parseLabels($select, 'data-daytidy-booking-method-labels')[type] || {}
+
+        $select.find('option').each(function()
+        {
+            if (typeof methods[this.value] === 'string') jQuery(this).text(methods[this.value])
+        })
     })
 }
 
@@ -170,6 +184,7 @@ const refreshSelect = ($, $select) =>
 
     refreshTextLabels($scope, labels)
     refreshAttributeLabels($scope, labels)
+    refreshBookingMethodLabels($scope, type)
     refreshVisibility($scope, type)
     refreshVerticalTabs($scope)
 }

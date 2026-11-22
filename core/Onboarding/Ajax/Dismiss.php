@@ -33,6 +33,6 @@ class Dismiss extends AjaxHandler implements AjaxHandlerInterface
     {
         (new State())->dismiss();
 
-        return AjaxResult::success(esc_html__('DayTidy setup reminder dismissed.', 'daytidy'));
+        return AjaxResult::success(esc_html__('Offering Wizard reminder dismissed.', 'daytidy'));
     }
 }

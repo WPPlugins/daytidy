@@ -17,7 +17,9 @@ defined('ABSPATH') || exit;
         </div>
         <p class="{{ \DayTidy\Html::get_daytidy_class('description--md-relaxed') }}">{{ esc_html__('Create an offering, choose how customers book, and publish a booking experience on your website. Your activity overview will grow as bookings arrive.', 'daytidy') }}</p>
         <div class="daytidy-dashboard-get-started-actions">
-            <a class="wui-button daytidy-button" href="{{ esc_url(admin_url('admin.php?page=' . \DayTidy\Menu\Menus\Onboarding::PAGE)) }}">{{ esc_html__('Open Setup Wizard', 'daytidy') }}</a>
+            @if (\DayTidy\Onboarding\Module::canUse())
+            <a class="wui-button daytidy-button" href="{{ esc_url(\DayTidy\Onboarding\Module::url()) }}">{{ esc_html__('Open Offering Wizard', 'daytidy') }}</a>
+            @endif
             <a class="wui-button wui-button--secondary daytidy-button daytidy-button--secondary" href="{{ esc_url(admin_url('post-new.php?post_type=' . \DayTidy\Posts\Offering::PT)) }}">{{ esc_html__('New Offering', 'daytidy') }}</a>
         </div>
     </div>

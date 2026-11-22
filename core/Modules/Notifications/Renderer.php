@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Modules\Notifications;
 
+use DayTidy\Booking\Appointments;
 use DayTidy\DateTime as DayTidyDateTime;
 use DayTidy\Entities\Booking;
 use DayTidy\Modules\Booking\CustomerPortal\UrlService as CustomerPortalUrlService;
@@ -15,7 +16,7 @@ class Renderer
      * @param mixed[] $recipient
      * @param mixed[] $extra
      */
-    public function render(array $template, Booking $booking, array $recipient = [], string $field = 'content', array $extra = []): string
+    public function render(array $template, ?Booking $booking, array $recipient = [], string $field = 'content', array $extra = []): string
     {
         $content = (string) ($template[$field] ?? '');
         $content = $this->renderCollections($content, $template, $booking, $recipient);
@@ -35,7 +36,7 @@ class Renderer
      * @param mixed[] $template
      * @param mixed[] $recipient
      */
-    private function renderCollections(string $content, array $template, Booking $booking, array $recipient): string
+    private function renderCollections(string $content, array $template, ?Booking $booking, array $recipient): string
     {
         $collections = [
             'participant_list' => 'participantList',
@@ -47,7 +48,7 @@ class Renderer
         {
             if (strpos($content, '{' . $key . '}') === false) continue;
 
-            $content = str_replace('{' . $key . '}', $this->{$method}($template, $booking, $recipient), $content);
+            $content = str_replace('{' . $key . '}', $booking ? $this->{$method}($template, $booking, $recipient) : '', $content);
         }
 
         return $content;
@@ -57,7 +58,7 @@ class Renderer
      * @param mixed[] $recipient
      * @param mixed[] $extra
      */
-    private function replaceScalars(string $content, Booking $booking, array $recipient = [], array $extra = []): string
+    private function replaceScalars(string $content, ?Booking $booking, array $recipient = [], array $extra = []): string
     {
         $values = array_merge($this->basePlaceholders($booking, $recipient), $extra);
 
@@ -74,7 +75,27 @@ class Renderer
      * @param mixed[] $recipient
      * @return string[]
      */
-    private function basePlaceholders(Booking $booking, array $recipient): array
+    private function basePlaceholders(?Booking $booking, array $recipient): array
+    {
+        $values = [
+            'site_name' => esc_html(get_bloginfo('name')),
+            'site_url' => esc_url(home_url('/')),
+            'admin_email' => esc_html((string) get_option('admin_email')),
+            'date' => esc_html(wp_date(Date::wp())),
+            'time' => esc_html(wp_date(Time::wp())),
+            'datetime' => esc_html(wp_date(DateTime::wp())),
+            'recipient_email' => esc_html((string) ($recipient['email'] ?? '')),
+            'recipient_name' => esc_html((string) ($recipient['name'] ?? '')),
+            'recipient_context' => esc_html((string) ($recipient['context'] ?? '')),
+            'guest_verification_code' => '',
+        ];
+        if ($booking) $values += $this->bookingPlaceholders($booking);
+
+        return apply_filters('DayTidy/F__DayTidy/Notifications/Renderer__placeholders/values', $values, $booking, $recipient);
+    }
+
+    /** @return string[] */
+    private function bookingPlaceholders(Booking $booking): array
     {
         $offering = $booking->offering();
         $offering_post = $offering ? $offering->get() : null;
@@ -132,13 +153,7 @@ class Renderer
         $offering_id = $offering ? $offering->id() : 0;
         $booking_status = esc_html($booking->bookingStatus());
 
-        return apply_filters('DayTidy/F__DayTidy/Notifications/Renderer__placeholders/values', [
-            'site_name' => esc_html(get_bloginfo('name')),
-            'site_url' => esc_url(home_url('/')),
-            'admin_email' => esc_html((string) get_option('admin_email')),
-            'date' => esc_html(wp_date(Date::wp())),
-            'time' => esc_html(wp_date(Time::wp())),
-            'datetime' => esc_html(wp_date(DateTime::wp())),
+        return [
             'booking_id' => (string) $booking->id(),
             'booking_ref' => esc_html($booking->refId()),
             'booking_email' => esc_html($email),
@@ -160,10 +175,7 @@ class Renderer
             'offering_title' => esc_html($offering_post ? $offering_post->post_title : ''),
             'offering_link' => $offering_id ? esc_url(get_permalink($offering_id)) : '',
             'offering_admin_link' => $offering_id ? esc_url((string) get_edit_post_link($offering_id, '')) : '',
-            'recipient_email' => esc_html((string) ($recipient['email'] ?? '')),
-            'recipient_name' => esc_html((string) ($recipient['name'] ?? '')),
-            'recipient_context' => esc_html((string) ($recipient['context'] ?? '')),
-        ], $booking, $recipient);
+        ];
     }
 
     /**
@@ -234,6 +246,16 @@ class Renderer
         $tz = $offering ? $offering->getTimeZone() : null;
         $item_template = $this->collectionTemplate($template, 'session_list');
         $output = '';
+
+        $draft = $booking->getData();
+        if ($draft->usesAppointments())
+        {
+            foreach ((new Appointments($draft))->labels() as $label)
+                $output .= $this->replaceScalars($item_template, $booking, $recipient, [
+                    'session_item' => esc_html($label), 'date_item' => esc_html($label), 'time_item' => esc_html($label),
+                ]);
+            return $output;
+        }
 
         foreach ($booking->getData()->getAllSessions() as $session)
         {

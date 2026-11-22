@@ -33,22 +33,13 @@
                         ? $requirement['choices']
                         : [];
                 @endphp
-                <li class="daytidy-field-row">
-                    <label class="daytidy-field-label {{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="daytidy_booking_resource_{{ $option_id }}">
-                        {{ sprintf(esc_html__('Resource for %s', 'daytidy'), $option->title()) }}
-                    </label>
-                    <div class="daytidy-field-control">
-                        <select @unless (\DayTidy\Html::is_admin_context()) data-enhanced="0" @endunless class="wui-select {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}"
-                            id="daytidy_booking_resource_{{ $option_id }}"
-                            name="daytidy[resources][{{ $option_id }}]"
-                            required
-                        >
-                            <option value="">{!! esc_html__('Select a resource', 'daytidy') !!}</option>
-                            @foreach ($choices as $resource_id => $label)
-                                <option value="{!! esc_attr($resource_id) !!}" {{ selected($selected, (int) $resource_id, false) }}>{!! esc_html($label) !!}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                <li>
+                    @include('booking.module.fields.resource-choices', [
+                        'resource_choices' => $choices, 'selected_resource' => $selected,
+                        'resource_legend' => sprintf(__('Resource for %s', 'daytidy'), $option->title()),
+                        'resource_input_name' => 'daytidy[resources][' . $option_id . ']',
+                        'resource_required' => true, 'resource_context' => 'fe', 'resource_icon' => 'group-items',
+                    ])
                 </li>
             @endforeach
         </ul>

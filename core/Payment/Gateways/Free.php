@@ -4,7 +4,6 @@ namespace DayTidy\Payment\Gateways;
 
 use DayTidy\Booking\Booking;
 use DayTidy\Booking\Draft;
-use DayTidy\Booking\Transaction;
 use DayTidy\Config;
 use DayTidy\Interfaces\PaymentGateway\Free as FreeGateway;
 use DayTidy\Modules\Booking\Coupons\Manager as CouponManager;
@@ -37,21 +36,6 @@ class Free extends PaymentGateway implements FreeGateway
         [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($draft);
         if (!$coupon_valid) return Result::failure($coupon_message);
 
-        // Pricing
-        $pricing = $draft->getPricing();
-
-        // Transaction
-        $transaction = (new Transaction())
-            ->setGateway($this)
-            ->setRefId($draft->getId())
-            ->setTotal($pricing['total'])
-            ->setPayable($pricing['payable'])
-            ->setCurrency($draft->getOffering()->getCurrency())
-            ->setPricing($pricing)
-            ->setCoupon([
-                'codes' => $draft->getCoupon() ? [$draft->getCoupon()] : [],
-            ]);
-
         // General Settings
         $settings = Config::general();
 
@@ -59,7 +43,7 @@ class Free extends PaymentGateway implements FreeGateway
         $booking = new Booking($settings);
 
         // Actual Booking
-        $id = $booking->add($draft, $transaction);
+        $id = $booking->addForGateway($draft, $this);
         if (!$id) return Result::failure($booking->lastError() ?: esc_html__('Booking could not be completed.', 'daytidy'));
 
         // Mark as Paid

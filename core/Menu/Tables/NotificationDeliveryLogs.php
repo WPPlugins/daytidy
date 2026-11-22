@@ -74,6 +74,7 @@ class NotificationDeliveryLogs extends WP_List_Table
     public function get_columns(): array
     {
         return [
+            'cb' => '<input type="checkbox" class="daytidy-checkbox ' . Html::get_daytidy_class('fields', 'admin') . '" />',
             'created_at' => esc_html__('Date', 'daytidy'),
             'subject' => esc_html__('Subject', 'daytidy'),
             'recipient' => esc_html__('Recipient', 'daytidy'),
@@ -104,6 +105,29 @@ class NotificationDeliveryLogs extends WP_List_Table
     public function no_items(): void
     {
         esc_html_e('No notification delivery logs found.', 'daytidy');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function get_bulk_actions(): array
+    {
+        return ['delete' => esc_html__('Delete', 'daytidy')];
+    }
+
+    /**
+     * @param object $item
+     */
+    public function column_cb($item): string
+    {
+        $id = absint($item->id ?? 0);
+
+        return sprintf(
+            '<input type="checkbox" class="daytidy-checkbox ' . Html::get_daytidy_class('fields', 'admin') . '" name="delivery_log[]" value="%1$d" aria-label="%2$s" />',
+            $id,
+            // translators: %d: Delivery log ID.
+            esc_attr(sprintf(__('Select delivery log #%d', 'daytidy'), $id))
+        );
     }
 
     protected function extra_tablenav($which): void

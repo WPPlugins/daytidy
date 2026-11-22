@@ -50,6 +50,12 @@ body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sort
     border-radius: 0 0 calc(var(--daytidy-radius-10) - 1px) calc(var(--daytidy-radius-10) - 1px);
     background: var(--daytidy-surface-color);
 
+    // The native publishing footer paints its own background flush with the frame.
+    > .submitbox,
+    > .submitbox > #major-publishing-actions {
+      border-radius: inherit;
+    }
+
     a:not(.wui-button, .daytidy-button, .button, .submitdelete) {
       @include daytidy-text-link-theme;
     }
@@ -71,19 +77,93 @@ body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sort
   border-radius: calc(var(--daytidy-radius-10) - 1px);
 }
 
-// Style the native Classic Editor frame without overriding WordPress editor layout.
-body.daytidy-admin-screen:is(.post-php, .post-new-php) #post-body-content > #postdivrich {
-  @include daytidy-core-classic-editor-theme;
+// Keep the native compact permalink button geometry while applying product styling.
+body.daytidy-admin-screen:is(.post-php, .post-new-php) #edit-slug-box .edit-slug.button {
+  border-radius: var(--daytidy-control-radius);
+  color: var(--daytidy-button-secondary-color);
+  background: var(--daytidy-button-secondary-background);
+  border-color: var(--daytidy-button-secondary-border);
+  box-shadow: none;
+  transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-fast);
 
-  #wp-content-editor-container {
-    border-radius: var(--daytidy-radius-10) var(--daytidy-radius-10) 0 0;
+  &:is(:hover, :active):not(:disabled, [aria-disabled='true']) {
+    color: var(--daytidy-button-secondary-hover-color);
+    background: var(--daytidy-button-secondary-hover-background);
+    border-color: var(--daytidy-button-secondary-hover-border);
   }
 
-  #post-status-info {
-    border-radius: 0 0 var(--daytidy-radius-10) var(--daytidy-radius-10);
-    border: none;
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--daytidy-shadow-focus);
   }
 
+  &:is(:disabled, [aria-disabled='true']) {
+    color: var(--daytidy-disabled-text-color);
+    background: var(--daytidy-disabled-background-color);
+    border-color: var(--daytidy-control-disabled-border-color);
+    opacity: var(--daytidy-button-disabled-opacity);
+  }
+}
+
+// Theme editor controls without changing the geometry measured by editor-expand.
+// Keep native floats, margins, padding, dimensions and toolbar positioning intact.
+body.daytidy-admin-screen:is(.post-php, .post-new-php) #postdivrich {
+  // Native tabs sit 1px below their flow position. Lift them by the same 4px
+  // gap as Add Media without changing the toolbar height used when pinning.
+  .wp-editor-tools .wp-switch-editor {
+    top: calc(1px - var(--daytidy-space-2));
+  }
+
+  :is(.wp-editor-tools .button, .wp-switch-editor, .quicktags-toolbar .ed_button) {
+    color: var(--daytidy-content-text-color);
+    background: var(--daytidy-white-color);
+    border-color: var(--daytidy-neutral-200);
+    border-radius: var(--daytidy-radius-md);
+    box-shadow: none;
+    transition: var(--daytidy-transition-colors);
+
+    &:is(:hover, :active):not(:disabled, [aria-disabled='true']) {
+      color: var(--daytidy-content-text-color);
+      background: var(--daytidy-disabled-background-color);
+      border-color: var(--daytidy-neutral-200);
+    }
+
+    &:focus-visible {
+      outline: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      outline-offset: var(--daytidy-space-2);
+      box-shadow: none;
+    }
+
+    &:is(:disabled, [aria-disabled='true']) {
+      color: var(--daytidy-disabled-text-color);
+      background: var(--daytidy-disabled-background-color);
+      opacity: var(--daytidy-button-disabled-opacity);
+    }
+  }
+
+  :is(.html-active .switch-html, .tmce-active .switch-tmce) {
+    color: var(--daytidy-primary-color);
+    background: var(--daytidy-primary-50);
+    border-color: var(--daytidy-primary-color);
+  }
+
+  .mce-btn {
+    border-radius: var(--daytidy-radius-sm);
+
+    &:is(:hover, :focus) {
+      background: var(--daytidy-disabled-background-color);
+      border-color: var(--daytidy-neutral-200);
+    }
+
+    &.mce-active {
+      background: var(--daytidy-primary-50);
+      border-color: var(--daytidy-primary-color);
+
+      :is(button, .mce-ico, .mce-txt) {
+        color: var(--daytidy-primary-color);
+      }
+    }
+  }
 }
 
 // Match the placed Calendar Feed panel while retaining the shared copy action.

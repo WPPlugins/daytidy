@@ -7,6 +7,7 @@ use DayTidy\AjaxValidationResult;
 use DayTidy\Booking\Draft as DraftBooking;
 use DayTidy\Booking\Form\Generator as BookingGenerator;
 use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
+use DayTidy\Interfaces\PaymentGateway\Offline;
 use DayTidy\Modules\Booking\Coupons\Manager as CouponManager;
 use DayTidy\Data\Gateways;
 use Exception;
@@ -40,6 +41,20 @@ class Ajax extends AjaxHandler implements AjaxHandlerInterface
 
         // Booking
         $booking = (new DraftBooking())->setRequest();
+        $requested_step = $request->step ?? '';
+        $gateway = $request->gateway ?? '';
+        $gateways = $requested_step === 'payment' ? Gateways::enabled() : [];
+
+        if ($booking->usesAppointments()
+            && ($requested_step !== 'payment' || !empty($request->prev) || ($gateways[$gateway] ?? null) instanceof Offline))
+            (new CheckoutReservation())->releaseDraft($booking);
+
+        if ($booking->usesAppointments() && $requested_step === 'session')
+        {
+            (new Appointments($booking))->calculate();
+            if (($request->appointment_action ?? '') === 'refresh')
+                return AjaxResult::success('', ['output' => (new BookingGenerator($booking))->getSteps()->session()]);
+        }
 
         // Next Step
         $step = $booking->getStepToPerform($request);
@@ -52,11 +67,6 @@ class Ajax extends AjaxHandler implements AjaxHandlerInterface
         {
             [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($booking);
             if (!$coupon_valid) return AjaxResult::failure($coupon_message);
-
-            // Gateway
-            $gateway = $request && isset($request->gateway) ? $request->gateway : '';
-            $gateways = Gateways::enabled();
-            $requested_step = $request && isset($request->step) ? $request->step : '';
 
             if ($requested_step !== 'payment')
             {

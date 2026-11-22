@@ -4,7 +4,7 @@
 .wui.daytidy-engagement {
   --wui-color-primary: var(--daytidy-primary-color);
   --wui-color-primary-hover: var(--daytidy-primary-hover-color);
-  --wui-color-on-primary: var(--daytidy-white-color);
+  --wui-color-on-primary: var(--daytidy-on-primary-color);
   --wui-color-text: var(--daytidy-content-text-color);
   --wui-color-muted: var(--daytidy-content-muted-color);
   --wui-color-surface: var(--daytidy-surface-color);
@@ -121,7 +121,7 @@
       min-block-size: var(--daytidy-button-height);
       padding-block: var(--daytidy-button-padding-block);
       padding-inline: var(--daytidy-button-padding-inline);
-      border-radius: var(--daytidy-radius-md);
+      border-radius: var(--daytidy-control-radius);
       font-size: var(--daytidy-font-size-sm);
       font-weight: var(--daytidy-font-weight-medium);
       line-height: var(--daytidy-line-height-20);
@@ -155,14 +155,16 @@
   }
 
   .wui-header__nav-link {
+    box-sizing: border-box;
     gap: var(--daytidy-space-2);
     min-block-size: 32px;
-    padding-block: var(--daytidy-space-4);
+    padding-block: var(--daytidy-space-2);
     padding-inline: var(--daytidy-space-4);
+    border: 1px solid transparent;
     border-radius: var(--daytidy-radius-sm);
     color: var(--daytidy-neutral-500);
     font-size: var(--daytidy-font-size-sm);
-    font-weight: var(--daytidy-font-weight-medium);
+    font-weight: var(--daytidy-font-weight-normal);
     line-height: var(--daytidy-line-height-20);
     outline: none;
     box-shadow: unset;
@@ -176,17 +178,21 @@
       font-size: var(--daytidy-font-size-base);
     }
 
-    &:hover,
-    &.is-active {
+    &:hover {
       color: var(--daytidy-horizontal-tab-color-active);
-      border-block-end-color: transparent;
-      border-radius: var(--daytidy-radius-sm);
       background: var(--daytidy-horizontal-tab-bg-active);
     }
 
+    &.is-active {
+      color: var(--daytidy-horizontal-tab-color-active);
+      border-color: var(--daytidy-primary-color);
+      background: var(--daytidy-primary-100);
+    }
+
     &:focus-visible {
-      border: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color);
+      border-color: var(--daytidy-focus-ring-color);
       outline: none;
+      box-shadow: var(--daytidy-shadow-focus);
     }
   }
 

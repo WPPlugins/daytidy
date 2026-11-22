@@ -3,6 +3,8 @@ namespace DayTidy\Calendar;
 
 class FeedEndpoint
 {
+    use QueryInput;
+
     private TokenService $tokens;
     private FeedQuery $query;
     private IcsRenderer $renderer;
@@ -50,20 +52,6 @@ class FeedEndpoint
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Calendar feeds must be served as raw RFC 5545 content, not HTML.
         echo $ics;
         exit;
-    }
-
-    private function queryString(string $key): string
-    {
-        $value = $_GET[$key] ?? '';
-
-        return is_scalar($value) ? sanitize_text_field(wp_unslash((string) $value)) : '';
-    }
-
-    private function queryId(string $key): int
-    {
-        $value = $_GET[$key] ?? 0;
-
-        return is_scalar($value) ? absint(wp_unslash((string) $value)) : 0;
     }
 
     private function calendarName(string $scope, int $id): string

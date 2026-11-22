@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Connect;
 
+use DayTidy\Admin\CampaignBanners;
 use DayTidy\Html;
 use DayTidy\Licensing\License;
 use DayTidy\Vendor\Webilia\Connect\WordPress\ConnectionStatus;
@@ -27,7 +28,7 @@ final class Hub
         catch (Throwable $e) { $connected = false; }
 
         $authorization = Authorization::resolve();
-        $html = '<div class="wui daytidy-ui daytidy-connect"><div class="wui-stack">';
+        $html = '<hr class="wp-header-end"><div class="wrap wui daytidy-ui daytidy-connect"><div class="wui-stack">';
         $key = 'daytidy_connect_notice_' . get_current_user_id();
         $notice = get_transient($key);
         if (is_array($notice))
@@ -38,6 +39,7 @@ final class Hub
 
         if (!Connection::available()) $html .= Notice::render(['tone' => 'warning', 'message' => Connection::requirementMessage()]);
         if ($connected && (($connection && $connection->error() !== '') || in_array($authorization['verification'], ['unavailable', 'cached'], true))) $html .= Notice::render(['tone' => 'warning', 'message' => __('Verification is temporarily unavailable. Only unexpired previously verified access is retained.', 'daytidy')]);
+        $html .= CampaignBanners::render($tab === 'licenses' ? 'licenses-top' : 'connect-top');
         if ($tab === 'connect')
         {
             $html .= '<section class="wui-card"><div class="wui-stack"><div class="daytidy-connect-card-heading"><div class="wui-inline"><h2 class="' . Html::get_daytidy_class('title--lg', 'admin') . ' daytidy-leading-normal">' . esc_html__('Website connection', 'daytidy') . '</h2>';
@@ -67,7 +69,7 @@ final class Hub
             $html .= '<a class="wui-button daytidy-button wui-button--primary" href="https://my.webilia.com/" target="_blank" rel="noopener noreferrer">' . esc_html__('Download DayTidy Pro', 'daytidy') . '</a>';
         }
 
-        if (!$authorization['use']) $html .= '<p class="' . Html::get_daytidy_class('description--sm', 'admin') . ' daytidy-leading-21 daytidy-text-content-muted">' . esc_html__('A website connection alone does not grant Pro access. Use an eligible account or a valid license code.', 'daytidy') . '</p><a class="wui-button daytidy-button wui-button--secondary daytidy-button--secondary" href="https://daytidy.com/pro">' . esc_html__('View DayTidy Pro', 'daytidy') . '</a>';
+        if (!$authorization['use']) $html .= '<p class="' . Html::get_daytidy_class('description--sm', 'admin') . ' daytidy-leading-21 daytidy-text-content-muted">' . esc_html__('A website connection alone does not grant Pro access. Use an eligible account or a valid license code.', 'daytidy') . '</p><a class="wui-button daytidy-button wui-button--secondary daytidy-button--secondary" href="https://api.webilia.com/go/daytidy-pro">' . esc_html__('View DayTidy Pro', 'daytidy') . '</a>';
         if ($tab !== 'licenses') $html .= '<a class="wui-button daytidy-button wui-button--link daytidy-button--link" href="' . esc_url(Connection::url('licenses')) . '">' . esc_html__('Use a license code instead', 'daytidy') . '</a>';
         $html .= '</div></section>';
         if ($tab === 'licenses')
@@ -85,6 +87,7 @@ final class Hub
             }
 
             $html .= '</div></section>';
+            $html .= CampaignBanners::render('licenses-bottom');
         }
 
         $html .= Modal::render(['id' => 'daytidy-connect-disconnect', 'class' => 'daytidy-ui', 'title' => __('Disconnect website from Webilia', 'daytidy'), 'body_html' => '<p class="' . Html::get_daytidy_class('description--sm', 'admin') . ' daytidy-leading-21 daytidy-text-content-muted">' . esc_html__('This disconnect affects other Webilia products using this website connection. Independent license codes are retained.', 'daytidy') . '</p>', 'footer_html' => self::operation('disconnect', __('Disconnect website from Webilia', 'daytidy')), 'close_label' => __('Close', 'daytidy')]);

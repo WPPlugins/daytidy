@@ -181,11 +181,13 @@ class FeedQuery
             $end = (string) ($record->session_ends_at ?? '');
             if ($booking_id <= 0 || $start === '' || $end === '') continue;
 
-            $key = $booking_id . '|' . $start . '|' . $end;
+            $appointment_id = (string) ($record->appointment_id ?? '');
+            $key = $booking_id . '|' . $start . '|' . $end . '|' . $appointment_id;
             if (!isset($groups[$key]))
             {
                 $groups[$key] = [
                     'booking_id' => $booking_id,
+                    'appointment_id' => $appointment_id,
                     'start' => $start,
                     'end' => $end,
                     'offering_id' => absint($record->offering_id ?? 0),
@@ -232,7 +234,7 @@ class FeedQuery
         $display_window = $this->displayWindow($booking, $group);
 
         return [
-            'uid' => $this->uid($booking_id, (string) $group['start'], (string) $group['end'], $ref),
+            'uid' => $this->uid($booking_id, (string) $group['start'], (string) $group['end'], $ref . (string) ($group['appointment_id'] ?? '')),
             'start' => $this->utcDate($display_window['start']),
             'end' => $this->utcDate($display_window['end']),
             // translators: Placeholder values.

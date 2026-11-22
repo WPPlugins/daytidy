@@ -5,6 +5,8 @@ use DayTidy\Data\RepeatTypes;
 
 class Registry
 {
+    public const PAGINATION_DISABLED = 'disabled';
+
     /**
      * @return array<string, string>
      */
@@ -41,6 +43,25 @@ class Registry
         if ($type) return isset($styles[$type]) && is_array($styles[$type]) ? $styles[$type] : [];
 
         return $styles;
+    }
+
+    /**
+     * Map view types and optional style overrides to visible editor sections.
+     * The default entry also applies to styles without an override.
+     * Extension types inherit the shared sections until they declare their own.
+     * @param array<string, string> $types
+     * @return array<string, array<string, string[]>>
+     */
+    public static function editorSections(array $types): array
+    {
+        $common = ['display_options', 'pagination', 'link', 'date_formats'];
+        $sections = [
+            'list' => ['default' => array_merge($common, ['list_layout'])],
+            'grid' => ['default' => array_merge($common, ['grid_layout'])],
+            'full_calendar' => ['default' => ['calendar_layout', 'link']],
+        ] + array_fill_keys(array_keys($types), ['default' => $common]);
+
+        return (array) apply_filters('DayTidy/F__DayTidy/Views__editor_sections/sections', $sections);
     }
 
     /**
@@ -123,6 +144,7 @@ class Registry
         $methods = [
             'load_more' => esc_html__('Load More Button', 'daytidy'),
             'infinite_scroll' => esc_html__('Infinite Scroll', 'daytidy'),
+            self::PAGINATION_DISABLED => esc_html__('Disabled', 'daytidy'),
         ];
 
         return (array) apply_filters('DayTidy/F__DayTidy/Views__pagination_methods/methods', $methods);

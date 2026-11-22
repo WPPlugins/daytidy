@@ -6,9 +6,9 @@ export default function initFormBuilder($, { root = document } = {})
     {
         const $builder = $(this)
         const name = $builder.data('name')
-        const $addButton = $builder.find($('.daytidy-form-builder-add-button'))
-        const $dropdown = $builder.find($('.daytidy-form-builder-field-dropdown'))
-        const $poolList = $builder.find($('.daytidy-pool'))
+        const $addButton = $builder.find('.daytidy-form-builder-add-button')
+        const $dropdown = $builder.find('.daytidy-form-builder-field-dropdown')
+        const $poolList = $builder.find('.daytidy-pool')
         const template = $builder.find('.daytidy-form-builder-field-template').first().html()
         const transition = window.getComputedStyle($builder[0]).getPropertyValue('--daytidy-transition-base')
         const accordionDuration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -35,7 +35,7 @@ export default function initFormBuilder($, { root = document } = {})
 
         function bindFormBuilder()
         {
-            $builder.find($('.daytidy-form-builder-toggle-options')).off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
+            $builder.find('.daytidy-form-builder-toggle-options').off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
             {
                 const $field = $(this).closest('.daytidy-form-builder-field')
                 const $options = $field.children('.daytidy-pool-options')
@@ -66,15 +66,15 @@ export default function initFormBuilder($, { root = document } = {})
                 }
             })
 
-            $builder.find($('.daytidy-form-builder-field-trash')).off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
+            $builder.find('.daytidy-form-builder-field-trash').off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
             {
                 $(this).closest('.daytidy-form-builder-field').remove()
                 refreshConditions()
             })
 
-            $builder.find($('.daytidy-form-builder-option-button')).off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
+            $builder.find('.daytidy-form-builder-option-button').off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
             {
-                const $optionList = $(this).closest('.daytidy-form-builder-field').find($('.daytidy-form-builder-field-options-list'))
+                const $optionList = $(this).closest('.daytidy-form-builder-field').find('.daytidy-form-builder-field-options-list')
                 const optionTemplate = $builder.find('.daytidy-form-builder-option-template').first().html()
                 const nextOption = parseInt($optionList.data('next-option'))
                 const html = optionTemplate
@@ -94,19 +94,19 @@ export default function initFormBuilder($, { root = document } = {})
                     update: refreshConditions
                 })
 
-                $builder.find($('.daytidy-form-builder-field-options-list')).sortable({
+                $builder.find('.daytidy-form-builder-field-options-list').sortable({
                     handle: '.daytidy-option-sortable-handle',
                     update: refreshConditions
                 })
             }
 
-            $builder.find($('.daytidy-option-trash')).off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
+            $builder.find('.daytidy-option-trash').off('click.daytidyFormBuilder').on('click.daytidyFormBuilder', function()
             {
                 $(this).closest('.daytidy-form-builder-option').remove()
                 refreshConditions()
             })
 
-            $builder.find($('.daytidy-form-builder-condition-field')).off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', function()
+            $builder.find('.daytidy-form-builder-condition-field').off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', function()
             {
                 const $condition = $(this).closest('.daytidy-form-builder-condition')
 
@@ -115,14 +115,14 @@ export default function initFormBuilder($, { root = document } = {})
                 refreshConditions()
             })
 
-            $builder.find($('.daytidy-form-builder-condition-value')).off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', function()
+            $builder.find('.daytidy-form-builder-condition-value').off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', function()
             {
                 $(this).closest('.daytidy-form-builder-condition').data('condition-value', valueOrEmpty($(this).val()))
                 refreshConditions()
             })
 
-            $builder.find($('.daytidy-form-builder-field input[name$="[label]"], .daytidy-form-builder-option-value')).off('input.daytidyFormBuilder').on('input.daytidyFormBuilder', refreshConditions)
-            $builder.find($('.daytidy-form-builder-field input[type="checkbox"][name$="[required]"]')).off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', refreshFieldHeaders)
+            $builder.find('.daytidy-form-builder-field input[name$="[label]"], .daytidy-form-builder-option-value').off('input.daytidyFormBuilder').on('input.daytidyFormBuilder', refreshConditions)
+            $builder.find('.daytidy-form-builder-field input[type="checkbox"][name$="[required]"]').off('change.daytidyFormBuilder').on('change.daytidyFormBuilder', refreshFieldHeaders)
         }
 
         function refreshConditions()
@@ -130,15 +130,15 @@ export default function initFormBuilder($, { root = document } = {})
             fields().each(function()
             {
                 const $field = $(this)
-                const $condition = $field.find($('.daytidy-form-builder-condition')).first()
+                const $condition = $field.find('.daytidy-form-builder-condition').first()
 
                 if (!$condition.length)
                 {
                     return
                 }
 
-                const $conditionField = $condition.find($('.daytidy-form-builder-condition-field'))
-                const $conditionValue = $condition.find($('.daytidy-form-builder-condition-value'))
+                const $conditionField = $condition.find('.daytidy-form-builder-condition-field')
+                const $conditionValue = $condition.find('.daytidy-form-builder-condition-value')
                 const selectedField = firstFilledValue($conditionField.val(), $condition.data('condition-field'))
                 const selectedValue = firstFilledValue($conditionValue.val(), $condition.data('condition-value'))
                 const controllerFields = getControllerFields($field)
@@ -182,7 +182,7 @@ export default function initFormBuilder($, { root = document } = {})
                 $condition.find('.daytidy-form-builder-condition-feedback .wui-notice__message').text($condition.attr(feedback))
 
                 $field.toggleClass('daytidy-form-builder-field-conditional', isConditional)
-                $field.find($('.daytidy-form-builder-condition-indicator')).toggleClass('daytidy-is-hidden', !isConditional)
+                $field.find('.daytidy-form-builder-condition-indicator').toggleClass('daytidy-is-hidden', !isConditional)
             })
 
             refreshFieldHeaders()
@@ -194,8 +194,8 @@ export default function initFormBuilder($, { root = document } = {})
             {
                 const $field = $(this)
 
-                $field.find($('.daytidy-form-builder-field-label-text')).text(getFieldLabel($field))
-                $field.find($('.daytidy-form-builder-required-indicator')).toggleClass('daytidy-is-hidden', !fieldIsRequired($field))
+                $field.find('.daytidy-form-builder-field-label-text').text(getFieldLabel($field))
+                $field.find('.daytidy-form-builder-required-indicator').toggleClass('daytidy-is-hidden', !fieldIsRequired($field))
             })
         }
 
@@ -268,9 +268,9 @@ export default function initFormBuilder($, { root = document } = {})
                 return [{ value: '1', label: 'Accepted' }]
             }
 
-            return $field.find($('.daytidy-form-builder-option')).map(function()
+            return $field.find('.daytidy-form-builder-option').map(function()
             {
-                const $option = $(this).find($('.daytidy-form-builder-option-value')).first()
+                const $option = $(this).find('.daytidy-form-builder-option-value').first()
                 const value = getOptionId($option)
                 const label = valueOrEmpty($option.val()).trim()
 

@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Resources;
 
+use DayTidy\Application\ServiceError;
 use DayTidy\Booking\Records;
 use DayTidy\Data\ResourceExceptionTypes;
 use DayTidy\Data\OptionCapacityBehaviors;
@@ -19,12 +20,24 @@ use Webilia\WP\Formats\DateTime as DateTimeFormat;
 
 class AvailabilityEngine
 {
+    private const SEARCH_RESERVATION_GROUPS = 8192;
+
+    private ?int $search_resource_id = null;
     private Repository $repository;
     private Db $db;
     private bool $snapshot_enabled = false;
+    private bool $appointment_scan = false;
+
+    public function forAppointments(): self
+    {
+        $this->appointment_scan = true;
+        return $this;
+    }
 
     /** @var array<string, Resource[]> */
     private array $resource_pools = [];
+    /** @var array<int, Resource|null> */
+    private array $resources = [];
     /** @var array<int, AvailabilityWindow[]> */
     private array $availability = [];
     /** @var array<int, ExceptionPeriod[]> */
@@ -59,13 +72,34 @@ class AvailabilityEngine
         return $engine;
     }
 
+    public function restrictSearchResource(int $resource_id): void
+    {
+        $this->search_resource_id = $resource_id;
+    }
+
+    /** @param Session[] $sessions */
+    public function primeSearchBatch(Offering $offering, OfferingOption $option, array $sessions): bool
+    {
+        // Keep staff configuration cached. Inventory only needs the current batch.
+        $this->capacities = $this->option_records = $this->session_ends = [];
+        $this->resource_record_ranges = $this->resource_records = [];
+        $this->offering_record_ranges = $this->offering_records = [];
+        return $this->prime($offering, $sessions, $option);
+    }
+
     /** @param Session[] $sessions */
     public function primeSessions(Offering $offering, array $sessions): void
     {
-        if (!$this->snapshot_enabled || !count($sessions)) return;
+        $this->prime($offering, $sessions, null);
+    }
+
+    /** @param Session[] $sessions */
+    private function prime(Offering $offering, array $sessions, ?OfferingOption $search_option): bool
+    {
+        if (!$this->snapshot_enabled || !count($sessions)) return true;
 
         $UTC = new DateTimeZone('UTC');
-        $options = $offering->getOptions()->all();
+        $options = $search_option ? [$search_option] : $offering->getOptions()->all();
         $resource_ids = [];
         $needs_option_records = false;
         foreach ($options as $option)
@@ -74,21 +108,26 @@ class AvailabilityEngine
             {
                 $needs_option_records = true;
             }
+
             if (!$option->requiresResource()) continue;
             foreach ($this->eligibleResources($offering, $option) as $resource) $resource_ids[$resource->id()] = $resource->id();
         }
 
         $earliest = $latest = $latest_end = null;
+        $option_dates = [];
+        $buffer = $search_option ? new DateInterval('PT' . $search_option->bufferBeforeMinutes() . 'M') : null;
         foreach ($sessions as $session)
         {
             $datetime = $session->startDateTime(DateTimeFormat::tech(), $UTC);
             $session_end = $session->endDateTime(DateTimeFormat::tech(), $UTC);
             $this->session_ends[$offering->id() . ':' . $datetime] = $session_end;
+            if ($buffer) $option_dates[] = (new DateTime($datetime, $UTC))->sub($buffer)->format(DateTimeFormat::tech());
             $earliest = $earliest === null ? $datetime : min($earliest, $datetime);
             $latest = $latest === null ? $datetime : max($latest, $datetime);
             $latest_end = $latest_end === null ? $session_end : max($latest_end, $session_end);
         }
-        if ($earliest === null || $latest === null || $latest_end === null) return;
+
+        if ($earliest === null || $latest === null || $latest_end === null) return true;
 
         $start = $end = null;
         foreach ($options as $option)
@@ -103,41 +142,63 @@ class AvailabilityEngine
             $start = $start === null || $option_start < $start ? $option_start : $start;
             $end = $end === null || $option_end > $end ? $option_end : $end;
         }
-        if (!$start || !$end) return;
+
+        if (!$start || !$end) return true;
 
         $from = $start->format(DateTimeFormat::tech());
         $until = $end->format(DateTimeFormat::tech());
-        $this->primeResourceRecords(array_values($resource_ids), $from, $until);
+        if (!$this->primeResourceRecords(array_values($resource_ids), $from, $until, $search_option !== null))
+            return false;
 
-        if (!$needs_option_records) return;
+        if (!$needs_option_records) return true;
         $offering_id = $offering->id();
         $range = $this->offering_record_ranges[$offering_id] ?? null;
-        if ($range && $range[0] <= $from && $range[1] >= $until) return;
+        if ($range && $range[0] <= $from && $range[1] >= $until) return true;
         if ($range)
         {
             $from = min($from, $range[0]);
             $until = max($until, $range[1]);
         }
 
-        $records = $this->db->getResults($this->db->prepare(
-            "SELECT * FROM `#__daytidy_booking_lines`
-            WHERE `offering_id` = %d
-            AND `status` IN ('publish', 'pending', 'draft', 'future', 'private')
-            AND `reserves_capacity` = 1
-            AND `session_starts_at` >= %s AND `session_starts_at` <= %s",
-            $offering_id, $from, $until
-        ));
+        $capacity = Records::ACTIVE_CAPACITY;
+        if ($search_option)
+        {
+            $dates = implode(',', array_fill(0, count($option_dates), '%s'));
+            $records = $this->db->getResults($this->db->prepare(
+                "SELECT `option_id`, `session_starts_at`, SUM(ABS(`quantity`)) AS quantity,
+                        SUM(ABS(`capacity_units`)) AS capacity_units
+                FROM `#__daytidy_booking_lines`
+                WHERE `offering_id` = %d AND `option_id` = %d AND $capacity
+                AND `session_starts_at` IN ($dates)
+                GROUP BY `option_id`, `session_starts_at`",
+                array_merge([$offering_id, $search_option->id()], $option_dates)
+            ));
+            $this->requireSearchRead();
+        }
+        else
+        {
+            $records = $this->db->getResults($this->db->prepare(
+                "SELECT * FROM `#__daytidy_booking_lines`
+                WHERE `offering_id` = %d
+                AND $capacity
+                AND `session_starts_at` >= %s AND `session_starts_at` <= %s",
+                $offering_id, $from, $until
+            ));
+        }
+
         $this->offering_records[$offering_id] = [];
         foreach ($records as $record)
         {
             $key = $record->option_id . ':' . $record->session_starts_at;
             $this->offering_records[$offering_id][$key][] = $record;
         }
+
         $this->offering_record_ranges[$offering_id] = [$from, $until];
+        return true;
     }
 
     /** @param int[] $resource_ids */
-    private function primeResourceRecords(array $resource_ids, string $from, string $until): void
+    private function primeResourceRecords(array $resource_ids, string $from, string $until, bool $search): bool
     {
         $load_ids = [];
         foreach ($resource_ids as $resource_id)
@@ -146,7 +207,8 @@ class AvailabilityEngine
             if ($range && $range[0] <= $from && $range[1] >= $until) continue;
             $load_ids[] = $resource_id;
         }
-        if (!count($load_ids)) return;
+
+        if (!count($load_ids)) return true;
 
         foreach ($load_ids as $resource_id)
         {
@@ -157,22 +219,38 @@ class AvailabilityEngine
         }
 
         $placeholders = implode(',', array_fill(0, count($load_ids), '%d'));
+        $capacity = Records::ACTIVE_CAPACITY;
+        $columns = $search ? '0 AS booking_post_id, SUM(resource_units) AS resource_units' : 'booking_post_id, resource_units';
+        $group = $search ? 'GROUP BY resource_id, session_starts_at, session_ends_at' : '';
+        $limit = $search ? 'LIMIT ' . (self::SEARCH_RESERVATION_GROUPS + 1) : '';
         $records = $this->db->getResults($this->db->prepare(
-            "SELECT `resource_id`, `booking_post_id`, `resource_units`, `session_starts_at`, `session_ends_at`
+            "SELECT `resource_id`, $columns, `session_starts_at`, `session_ends_at`
             FROM `#__daytidy_booking_lines`
             WHERE `resource_id` IN ($placeholders)
-            AND `status` IN ('publish', 'pending', 'draft', 'future', 'private')
-            AND `reserves_capacity` = 1
+            AND $capacity
             AND `session_starts_at` < %s AND `session_ends_at` > %s
-            ORDER BY `session_starts_at` ASC",
+            $group ORDER BY `session_starts_at` ASC $limit",
             array_merge($load_ids, [$until, $from])
         ));
+        if ($search)
+        {
+            $this->requireSearchRead();
+            if (count($records) > self::SEARCH_RESERVATION_GROUPS) return false;
+        }
+
         foreach ($load_ids as $resource_id)
         {
             $this->resource_records[$resource_id] = [];
             $this->resource_record_ranges[$resource_id] = [$from, $until];
         }
+
         foreach ($records as $record) $this->resource_records[(int) $record->resource_id][] = $record;
+        return true;
+    }
+
+    private function requireSearchRead(): void
+    {
+        if ($this->db->wpdb()->last_error) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
     }
 
     /** @return mixed[] */
@@ -205,6 +283,59 @@ class AvailabilityEngine
         if ($this->snapshot_enabled) $this->option_records[$key] = $records;
 
         return $records;
+    }
+
+    /** @return Resource[] */
+    public function resourcesForOption(AdventInterface $offering, OfferingOption $option): array
+    {
+        return $this->eligibleResources($offering, $option);
+    }
+
+    /**
+     * Check the combined new occupancy, splitting at every appointment boundary.
+     *
+     * @param array<array-key, mixed[]> $items
+     */
+    public function appointmentAllocationsFit(Offering $offering, array $items, int $exclude_booking_id = 0): bool
+    {
+        $groups = [];
+        foreach ($items as $item)
+        {
+            $id = absint($item['resource_id'] ?? 0);
+            if (!$id) continue;
+            $item_offering = $item['offering'] ?? $offering;
+            $option = $item_offering->getOptions()->get(absint($item['option_id'] ?? 0));
+            if (!$option) return false;
+            [$start, $end] = $this->optionInterval($item_offering, $option, $item['start']);
+            $groups[$id][] = [$start, $end, max(1, (int) ($item['resource_units'] ?? 1)), $item_offering];
+        }
+
+        foreach ($groups as $id => $intervals)
+        {
+            $resource = $this->resource($id);
+            if (!$resource || !$resource->active()) return false;
+            $points = [];
+            foreach ($intervals as [$start, $end])
+            {
+                $points[$start->getTimestamp()] = $start;
+                $points[$end->getTimestamp()] = $end;
+            }
+
+            ksort($points);
+            $points = array_values($points);
+            for ($i = 0; $i < count($points) - 1; $i++)
+            {
+                $required = 0;
+                foreach ($intervals as [$start, $end, $units, $item_offering])
+                    if ($start < $points[$i + 1] && $end > $points[$i]) $required += $units;
+                // Resource-owned timezone wins; otherwise preserve each offering's timezone.
+                foreach ($intervals as [$start, $end, $units, $item_offering])
+                    if ($required && $start < $points[$i + 1] && $end > $points[$i]
+                        && $this->intervalCapacity($resource, $points[$i], $points[$i + 1], $this->timezone($item_offering, $resource), $exclude_booking_id) < $required) return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -240,16 +371,21 @@ class AvailabilityEngine
         AdventInterface $offering,
         OfferingOption $option,
         array $sessions,
-        int $exclude_booking_id = 0
+        int $exclude_booking_id = 0,
+        ?int $resource_id = null
     ): int
     {
         if (!$option->requiresResource() || !count($sessions)) return 0;
+
+        $resources = $this->eligibleResources($offering, $option);
+        if ($resource_id !== null)
+            $resources = array_filter($resources, static fn(Resource $resource): bool => $resource->id() === $resource_id);
 
         $capacity = null;
         foreach ($sessions as $session)
         {
             $session_capacity = 0;
-            foreach ($this->eligibleResources($offering, $option) as $resource)
+            foreach ($resources as $resource)
             {
                 $session_capacity = max(
                     $session_capacity,
@@ -263,24 +399,26 @@ class AvailabilityEngine
         return max(0, (int) ($capacity ?? 0));
     }
 
-    // A single booking uses one resource, so no session can exceed this bound.
-    public function capacityUpperBound(AdventInterface $offering, OfferingOption $option): int
+    // A shared session uses one resource. Independent appointments can use multiple resources.
+    public function capacityUpperBound(AdventInterface $offering, OfferingOption $option, bool $across_resources = false): int
     {
         $maximum = 0;
         foreach ($this->eligibleResources($offering, $option) as $resource)
         {
-            $maximum = max($maximum, $resource->capacity());
+            $resource_maximum = max(0, $resource->capacity());
 
             foreach ($this->resourceAvailability($resource->id()) as $window)
             {
-                $maximum = max($maximum, (int) $window->capacity());
+                $resource_maximum = max($resource_maximum, (int) $window->capacity());
             }
 
             foreach ($this->resourceExceptions($resource->id()) as $exception)
             {
                 if ($exception->type() !== ResourceExceptionTypes::AVAILABLE) continue;
-                $maximum = max($maximum, (int) $exception->capacity());
+                $resource_maximum = max($resource_maximum, (int) $exception->capacity());
             }
+
+            $maximum = $across_resources ? $maximum + $resource_maximum : max($maximum, $resource_maximum);
         }
 
         return $maximum;
@@ -344,6 +482,7 @@ class AvailabilityEngine
         {
             $this->session_ends[$offering->id() . ':' . $session_start] = $session->endDateTime(DateTimeFormat::tech(), $UTC);
         }
+
         $options = $offering->getOptions()
             ->setSessions([$session_start])
             ->all();
@@ -385,18 +524,30 @@ class AvailabilityEngine
     {
         $resources = $this->resourcePool(ResourceScopes::GLOBAL);
 
-        if (ResourceScopes::enabled(ResourceScopes::OFFERING))
+        if ($offering->id() > 0 && ResourceScopes::enabled(ResourceScopes::OFFERING))
         {
             $resources = array_merge($resources, $this->resourcePool(ResourceScopes::OFFERING, $offering->id()));
         }
 
         $eligible_ids = $option->eligibleResourceIds();
-        if (!count($eligible_ids)) return $resources;
+        $selected = $this->search_resource_id;
+        if (!$eligible_ids && $selected === null) return $resources;
 
-        return array_values(array_filter($resources, function(Resource $resource) use ($eligible_ids): bool
+        return array_values(array_filter($resources, static function(Resource $resource) use ($eligible_ids, $selected): bool
         {
-            return in_array($resource->id(), $eligible_ids, true);
+            return ($selected === null || $resource->id() === $selected)
+                && (!$eligible_ids || in_array($resource->id(), $eligible_ids, true));
         }));
+    }
+
+    private function resource(int $id): ?Resource
+    {
+        if ($this->snapshot_enabled && array_key_exists($id, $this->resources)) return $this->resources[$id];
+
+        $resource = $this->repository->resource($id);
+        if ($this->snapshot_enabled) $this->resources[$id] = $resource;
+
+        return $resource;
     }
 
     /** @return Resource[] */
@@ -408,7 +559,11 @@ class AvailabilityEngine
         $args = ['scope' => $scope, 'active' => true, 'limit' => 0];
         if ($offering_id > 0) $args['offering_id'] = $offering_id;
         $resources = $this->repository->resources($args);
-        if ($this->snapshot_enabled) $this->resource_pools[$key] = $resources;
+        if ($this->snapshot_enabled)
+        {
+            $this->resource_pools[$key] = $resources;
+            foreach ($resources as $resource) $this->resources[$resource->id()] = $resource;
+        }
 
         return $resources;
     }
@@ -448,16 +603,7 @@ class AvailabilityEngine
         [$start, $end] = $this->optionInterval($offering, $option, $session);
         if ($end <= $start) return 0;
 
-        $timezone = $this->timezone($offering, $resource);
-        $key = implode(':', [
-            $resource->id(), $timezone->getName(), $start->getTimestamp(), $end->getTimestamp(), $exclude_booking_id,
-        ]);
-        if ($this->snapshot_enabled && isset($this->capacities[$key])) return $this->capacities[$key];
-
-        $capacity = $this->intervalCapacity($resource, $start, $end, $timezone, $exclude_booking_id);
-        if ($this->snapshot_enabled) $this->capacities[$key] = $capacity;
-
-        return $capacity;
+        return $this->intervalCapacity($resource, $start, $end, $this->timezone($offering, $resource), $exclude_booking_id);
     }
 
     private function intervalCapacity(
@@ -468,32 +614,216 @@ class AvailabilityEngine
         int $exclude_booking_id
     ): int
     {
+        // Allocation matching and option filtering share the same interval reads.
+        // Include scan mode because exact appointment checks split capacity boundaries.
+        $key = implode(':', [
+            $resource->id(), $timezone->getName(), $start->getTimestamp(), $end->getTimestamp(),
+            $exclude_booking_id, (int) $this->appointment_scan,
+        ]);
+        if ($this->snapshot_enabled && isset($this->capacities[$key])) return $this->capacities[$key];
+
+        $capacity = $this->calculateIntervalCapacity($resource, $start, $end, $timezone, $exclude_booking_id);
+        if ($this->snapshot_enabled) $this->capacities[$key] = $capacity;
+
+        return $capacity;
+    }
+
+    private function calculateIntervalCapacity(
+        Resource $resource,
+        DateTime $start,
+        DateTime $end,
+        DateTimeZone $timezone,
+        int $exclude_booking_id
+    ): int
+    {
+        if ($this->appointment_scan) return $this->appointmentIntervalCapacity($resource, $start, $end, $timezone, $exclude_booking_id);
+
+        $capacity = $this->configuredIntervalCapacity($resource, $start, $end, $timezone,
+            $this->resourceAvailability($resource->id()), $this->resourceExceptions($resource->id()));
+        if (!$capacity) return 0;
+
+        return max(0, $capacity - $this->bookedCapacity($resource->id(), $start, $end, $exclude_booking_id));
+    }
+
+    /**
+     * Evaluate canonical windows and exceptions for persisted or proposed resource configuration.
+     * @param AvailabilityWindow[] $availability
+     * @param ExceptionPeriod[] $exceptions
+     */
+    public function configuredIntervalCapacity(
+        Resource $resource,
+        DateTime $start,
+        DateTime $end,
+        DateTimeZone $timezone,
+        array $availability,
+        array $exceptions
+    ): int
+    {
         $start_local = (clone $start)->setTimezone($timezone);
         $end_local = (clone $end)->setTimezone($timezone);
-
-        $availability = $this->resourceAvailability($resource->id());
-        $exceptions = $this->resourceExceptions($resource->id());
-
         $capacity = null;
-        foreach ($this->segments($start_local, $end_local) as $segment)
+        foreach ($this->segments($start_local, $end_local) as [$segment_start, $segment_end])
         {
-            [$segment_start, $segment_end] = $segment;
-            $segment_capacity = $this->segmentCapacity(
-                $resource,
-                $segment_start,
-                $segment_end,
-                $availability,
-                $exceptions,
-                $timezone
-            );
-
+            $segment_capacity = $this->segmentCapacity($resource, $segment_start, $segment_end, $availability, $exceptions, $timezone);
             $capacity = $capacity === null ? $segment_capacity : min($capacity, $segment_capacity);
             if ($capacity <= 0) return 0;
         }
 
-        $booked = $this->bookedCapacity($resource->id(), $start, $end, $exclude_booking_id);
+        return (int) ($capacity ?? 0);
+    }
 
-        return max(0, (int) ($capacity ?? 0) - $booked);
+    /** Exact occupancy for appointment intervals, including changes inside a long service. */
+    private function appointmentIntervalCapacity(Resource $resource, DateTime $start, DateTime $end, DateTimeZone $timezone, int $exclude_booking_id): int
+    {
+        $points = $this->appointmentBoundaries($start, $end, $timezone,
+            $this->resourceAvailability($resource->id()), $this->resourceExceptions($resource->id()));
+
+        $range = $this->resource_record_ranges[$resource->id()] ?? null;
+        if ($this->snapshot_enabled && $range && $range[0] <= $start->format(DateTimeFormat::tech()) && $range[1] >= $end->format(DateTimeFormat::tech()))
+            $records = $this->resource_records[$resource->id()];
+        else
+        {
+            $capacity = Records::ACTIVE_CAPACITY;
+            $records = $this->db->getResults($this->db->prepare(
+                "SELECT session_starts_at, session_ends_at FROM `#__daytidy_booking_lines`
+                 WHERE resource_id = %d AND $capacity
+                 AND session_starts_at < %s AND session_ends_at > %s AND booking_post_id <> %d",
+                $resource->id(), $end->format(DateTimeFormat::tech()), $start->format(DateTimeFormat::tech()), $exclude_booking_id
+            ));
+        }
+
+        foreach ($records as $record)
+        {
+            $this->addBoundary($points, new DateTime($record->session_starts_at, new DateTimeZone('UTC')), $start, $end);
+            $this->addBoundary($points, new DateTime($record->session_ends_at, new DateTimeZone('UTC')), $start, $end);
+        }
+
+        ksort($points);
+        $points = array_values($points);
+        $capacity = PHP_INT_MAX;
+        $this->appointment_scan = false;
+        try
+        {
+            for ($i = 0; $i < count($points) - 1; $i++)
+            {
+                $capacity = min($capacity, $this->intervalCapacity($resource, $points[$i], $points[$i + 1], $timezone, $exclude_booking_id));
+                if (!$capacity) break;
+            }
+        }
+        finally { $this->appointment_scan = true; }
+
+        return $capacity === PHP_INT_MAX ? 0 : $capacity;
+    }
+
+    /**
+     * @param AvailabilityWindow[] $windows
+     * @param ExceptionPeriod[] $exceptions
+     * @param list<array{int, int, int, DateTimeZone, bool}> $allocations UTC bounds, units, zone and appointment mode.
+     */
+    public function preservesAllocatedCapacity(Resource $resource, array $windows, array $exceptions, array $allocations): bool
+    {
+        $occupancy = new AllocationOccupancy($allocations);
+        $appointments = [];
+        foreach ($allocations as [$from, $until, , $zone, $appointment])
+        {
+            if ($appointment)
+            {
+                $appointments[$zone->getName()][] = [$from, $until];
+            }
+            else if ($this->configuredIntervalCapacity($resource, new DateTime('@' . $from), new DateTime('@' . $until),
+                $zone, $windows, $exceptions) < $occupancy->overlappingUnits($from, $until))
+            {
+                return false;
+            }
+        }
+
+        foreach ($appointments as $zoneName => $ranges)
+        {
+            $zone = new DateTimeZone((string) $zoneName);
+            $fits = function (int $from, int $until, int $units) use ($resource, $zone, $windows, $exceptions): bool
+            {
+                return $this->configuredIntervalCapacity($resource, new DateTime('@' . $from), new DateTime('@' . $until),
+                    $zone, $windows, $exceptions) >= $units;
+            };
+
+            // Whole bands have the same configured capacity for every appointment in this zone.
+            // Record each failing interior band once across the sorted union of appointment ranges.
+            sort($ranges);
+            $shortfalls = [];
+            $next = 0;
+            foreach ($ranges as [$from, $until])
+            {
+                [$first, $last] = $occupancy->bands($from, $until);
+                for ($band = max($first + 1, $next); $band < $last; $band++)
+                    if (!$fits($occupancy->point($band), $occupancy->point($band + 1), $occupancy->units($band)))
+                        $shortfalls[] = $band;
+                $next = max($next, $last);
+            }
+
+            foreach ($ranges as [$from, $until])
+            {
+                // Keep each appointment's canonical local boundaries. Only its clipped edge
+                // bands need separate evaluation. Its full interior bands use the index.
+                $points = $this->appointmentBoundaries(new DateTime('@' . $from), new DateTime('@' . $until), $zone, $windows, $exceptions);
+                ksort($points, SORT_NUMERIC);
+                $bounds = array_keys($points);
+                $end = count($bounds) - 1;
+                for ($index = 0; $index < $end; $index++)
+                {
+                    $left = $bounds[$index];
+                    $right = $bounds[$index + 1];
+                    [$first, $last] = $occupancy->bands($left, $right);
+                    if ($first === $last)
+                    {
+                        if (!$fits($left, $right, $occupancy->units($first))) return false;
+                        continue;
+                    }
+
+                    if (!$fits($left, $occupancy->point($first + 1), $occupancy->units($first))
+                        || !$fits($occupancy->point($last), $right, $occupancy->units($last)))
+                        return false;
+
+                    $shortfall = AllocationOccupancy::lowerBound($shortfalls, $first + 1);
+                    if (($shortfalls[$shortfall] ?? $last) < $last) return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<mixed> $exceptions
+     * @param array<mixed> $windows
+     * @return array<mixed>
+     */
+    private function appointmentBoundaries(DateTime $start, DateTime $end, DateTimeZone $zone, array $windows, array $exceptions): array
+    {
+        $points = [$start->getTimestamp() => clone $start, $end->getTimestamp() => clone $end];
+        $day = (clone $start)->setTimezone($zone)->setTime(0, 0);
+        while ($day < $end)
+        {
+            foreach ($windows as $window)
+            {
+                $date = $day->format('Y-m-d') . ' ';
+                $this->addBoundary($points, new DateTime($date . $window->startsAt(), $zone), $start, $end);
+                $this->addBoundary($points, new DateTime($date . $window->endsAt(), $zone), $start, $end);
+            }
+
+            $this->addBoundary($points, $day->modify('+1 day'), $start, $end);
+        }
+
+        foreach ($exceptions as $exception)
+            foreach ($this->exceptionInterval($exception, $zone) as $point)
+                $this->addBoundary($points, $point, $start, $end);
+        return $points;
+    }
+
+    /** @param array<mixed> $points */
+    private function addBoundary(array &$points, DateTime $point, DateTime $start, DateTime $end): void
+    {
+        if ($point > $start && $point < $end)
+            $points[$point->getTimestamp()] = (clone $point)->setTimezone(new DateTimeZone('UTC'));
     }
 
     /**
@@ -737,12 +1067,12 @@ class AvailabilityEngine
             $args[] = $exclude_booking_id;
         }
 
+        $capacity = Records::ACTIVE_CAPACITY;
         $query = $this->db->prepare(
             "SELECT COALESCE(SUM(`resource_units`), 0)
             FROM `#__daytidy_booking_lines`
             WHERE `resource_id` = %d
-            AND `status` IN ('publish', 'pending', 'draft', 'future', 'private')
-            AND `reserves_capacity` = 1
+            AND $capacity
             AND `session_starts_at` < %s
             AND `session_ends_at` > %s
             $where",

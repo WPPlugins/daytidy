@@ -96,12 +96,6 @@
 		min-width: 0;
 	}
 
-	// Keep WordPress's publishing footer inside the rounded postbox frame.
-	#submitdiv.postbox
-	{
-		overflow: hidden;
-	}
-
 	#titlediv #title
 	{
 		min-height: var(--daytidy-control-height);

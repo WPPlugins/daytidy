@@ -37,6 +37,7 @@
             $help_tab_intros = [
                 'overview' => [__('Overview', 'daytidy'), __('Find support resources and review your site at a glance.', 'daytidy')],
                 'faq' => [__('FAQ', 'daytidy'), __('Find answers to common setup and booking questions.', 'daytidy')],
+                'shortcodes' => [__('Shortcodes', 'daytidy'), __('Find and copy shortcodes for offering sections, saved views, and booking pages.', 'daytidy')],
                 'system-status' => [__('System Status', 'daytidy'), __('Review checks that help keep DayTidy working correctly.', 'daytidy')],
                 'debug-info' => [__('Debug Info', 'daytidy'), __('Copy diagnostic details to share with DayTidy support.', 'daytidy')],
                 'tools' => [__('Tools', 'daytidy'), __('Access support resources and copy site information.', 'daytidy')],

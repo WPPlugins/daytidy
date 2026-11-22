@@ -80,6 +80,7 @@
     background-color: var(--daytidy-primary-color);
 
     &::before {
+      background-color: var(--daytidy-on-primary-color);
       transform: translateX(var(--daytidy-toggle-thumb-translation));
     }
   }
@@ -90,6 +91,10 @@
 
   input[type="checkbox"]:checked:hover:not(:disabled) + .#{$class-prefix}-slider {
     background-color: var(--daytidy-primary-hover-color);
+
+    &::before {
+      background-color: var(--daytidy-on-primary-hover-color);
+    }
   }
 
   input[type="checkbox"]:focus-visible + .#{$class-prefix}-slider {
@@ -184,7 +189,7 @@
   label.daytidy-is-selected {
     border-color: var(--daytidy-primary-color);
     background: var(--daytidy-primary-50);
-    color: var(--daytidy-primary-color);
+    color: var(--daytidy-primary-text-color);
   }
 
   label:has(input:not(:checked)):hover {
@@ -354,6 +359,7 @@
   &:checked {
     border-color: var(--daytidy-choice-selected-color);
     background-color: var(--daytidy-choice-selected-color);
+
     background-image: url('../img/icons/checkbox-check.svg');
     background-origin: border-box;
     background-position: center;
@@ -361,10 +367,25 @@
     background-size: 100% 100%;
   }
 
+  body:not(.wp-admin) &:checked:not(:indeterminate) {
+    background-image: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      background-color: var(--daytidy-on-primary-color);
+      mask: url('../img/icons/checkbox-check.svg') center / contain no-repeat;
+    }
+  }
+
   &:indeterminate {
     border-color: var(--daytidy-choice-selected-color);
     background-color: var(--daytidy-choice-selected-color);
-    background-image: linear-gradient(var(--daytidy-white-color), var(--daytidy-white-color));
+    background-image: linear-gradient(var(--daytidy-on-primary-color), var(--daytidy-on-primary-color));
     background-position: center;
     background-repeat: no-repeat;
     background-size: 50% var(--daytidy-space-1);

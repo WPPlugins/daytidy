@@ -70,7 +70,7 @@ class Request
     private static function submittedValues(array $data): array
     {
         $values = [];
-        foreach (['id', 'step', 'offering', 'date', 'time', 'method', 'coupon', 'skippable', 'gateway', 'prev'] as $key)
+        foreach (['id', 'step', 'offering', 'date', 'time', 'method', 'coupon', 'skippable', 'gateway', 'prev', 'appointments_version', 'appointment_mode', 'appointment_action'] as $key)
         {
             if (!isset($data[$key]) || !is_scalar($data[$key])) continue;
 
@@ -79,7 +79,7 @@ class Request
 
         // Clean nested submitted/decoded values before they reach the Draft.
         // The Draft setters and CustomFields then apply field-specific rules.
-        foreach (['sessions', 'option_sessions', 'options', 'resources', 'form', 'participants', 'registration'] as $key)
+        foreach (['sessions', 'option_sessions', 'options', 'resources', 'form', 'participants', 'registration', 'appointments'] as $key)
         {
             if (isset($data[$key]) && is_array($data[$key])) $values[$key] = Input::sanitize($data[$key]);
         }

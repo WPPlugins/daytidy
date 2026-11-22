@@ -45,6 +45,7 @@ class Details extends BaseMetabox implements MetaboxInterface
         $type = $notification->type();
         $is_new = $this->isNewNotification($post_id);
         $enabled = $is_new ? false : $notification->enabled();
+        $required_recipient = $notification->requiredRecipient();
         $contexts = Registry::contexts($trigger);
         $templates = $this->templates($notification, $trigger, $is_new);
         $reminder_schedule = $notification->reminderSchedule();
@@ -58,6 +59,7 @@ class Details extends BaseMetabox implements MetaboxInterface
             'trigger',
             'type',
             'enabled',
+            'required_recipient',
             'contexts',
             'templates',
             'reminder_schedule',

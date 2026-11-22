@@ -50,19 +50,26 @@
                 @if (!$day['current'] || $day['hidden'])
                     <div class="daytidy-schedule-picker-day daytidy-schedule-picker-day-empty" role="gridcell" aria-hidden="true"></div>
                 @elseif (!$day['available'])
-                    <div class="daytidy-schedule-picker-day daytidy-schedule-picker-day-disabled" role="gridcell" aria-label="{{ esc_attr(sprintf(__('%s, no sessions available', 'daytidy'), $day['label'])) }}">
+                    <div class="daytidy-schedule-picker-day daytidy-schedule-picker-day-disabled{{ $day['today'] ? ' daytidy-is-today' : '' }}" @if ($day['today']) aria-current="date" @endif role="gridcell" aria-label="{{ esc_attr(sprintf(__('%s, no sessions available', 'daytidy'), $day['label'])) }}">
                         <span class="daytidy-schedule-picker-day-number">{{ esc_html($day['number']) }}</span>
+                        @if ($day['today'])
+                            <span class="daytidy-schedule-picker-today-label">{{ esc_html__('Today', 'daytidy') }}</span>
+                        @endif
                     </div>
                 @else
                     <button
                         type="button"
-                        class="daytidy-schedule-picker-day{{ $day['selected'] ? ' daytidy-is-selected' : '' }}"
+                        class="daytidy-schedule-picker-day{{ $day['selected'] ? ' daytidy-is-selected' : '' }}{{ $day['today'] ? ' daytidy-is-today' : '' }}"
+                        @if ($day['today']) aria-current="date" @endif
                         data-daytidy-schedule-picker-day="{{ esc_attr($day['date']) }}"
                         role="gridcell"
                         aria-pressed="{{ $day['selected'] ? 'true' : 'false' }}"
                         aria-label="{{ esc_attr(sprintf(_n('%1$s, %2$d session available', '%1$s, %2$d sessions available', $day['count'], 'daytidy'), $day['label'], $day['count'])) }}"
                     >
                         <span class="daytidy-schedule-picker-day-number">{{ esc_html($day['number']) }}</span>
+                        @if ($day['today'])
+                            <span class="daytidy-schedule-picker-today-label">{{ esc_html__('Today', 'daytidy') }}</span>
+                        @endif
                         <span class="daytidy-schedule-picker-dots" aria-hidden="true">
                             <i></i>
                         </span>
@@ -75,17 +82,19 @@
     <div class="daytidy-schedule-picker-slots" data-daytidy-schedule-picker-slots aria-live="polite">
         @if ($selected_date && isset($days[$selected_date]))
             <h4 class="daytidy-schedule-picker-slots-title {!! esc_attr($title_class) !!}">{{ esc_html($compact_time_labels ? $days[$selected_date]['time_heading'] : $days[$selected_date]['label']) }}</h4>
-            <div class="daytidy-cluster">
+            <div class="daytidy-cluster daytidy-schedule-picker-slot-list">
                 @foreach ($days[$selected_date]['sessions'] as $session)
-                    <button
-                        type="button"
-                        class="daytidy-schedule-picker-slot{{ $session['selected'] ? ' daytidy-is-selected' : '' }}"
-                        data-daytidy-schedule-picker-slot="{{ esc_attr($session['value']) }}"
-                        data-daytidy-schedule-picker-slot-date="{{ esc_attr($session['date']) }}"
-                        data-daytidy-schedule-picker-slot-time="{{ esc_attr($session['time']) }}"
-                        aria-pressed="{{ $session['selected'] ? 'true' : 'false' }}"
-                        aria-label="{{ esc_attr($session['label']) }}"
-                    ><span class="daytidy-schedule-picker-checkbox" aria-hidden="true"></span><span class="daytidy-schedule-picker-slot-label">{{ esc_html($compact_time_labels ? $session['time_label'] : $session['label']) }}</span></button>
+                    <div class="daytidy-schedule-picker-slot-item">
+                        <button
+                            type="button"
+                            class="daytidy-schedule-picker-slot{{ $session['selected'] ? ' daytidy-is-selected' : '' }}"
+                            data-daytidy-schedule-picker-slot="{{ esc_attr($session['value']) }}"
+                            data-daytidy-schedule-picker-slot-date="{{ esc_attr($session['date']) }}"
+                            data-daytidy-schedule-picker-slot-time="{{ esc_attr($session['time']) }}"
+                            aria-pressed="{{ $session['selected'] ? 'true' : 'false' }}"
+                            aria-label="{{ esc_attr($session['label']) }}"
+                        ><span class="daytidy-schedule-picker-checkbox" aria-hidden="true"></span><span class="daytidy-schedule-picker-slot-label">{{ esc_html($compact_time_labels ? $session['time_label'] : $session['label']) }}</span></button>
+                    </div>
                 @endforeach
             </div>
         @else

@@ -70,6 +70,13 @@
                             'placeholder' => $field['label'] ?? '',
                             'value' => $values && isset($values[$field_id]) ? $values[$field_id] : ''
                         ] + $render_field) !!}
+                    @elseif ($field['type'] === \DayTidy\Forms\Fields\Tel::TYPE)
+                        {!! \DayTidy\Forms\Fields\Tel::html([
+                            'id' => $id.'-field-'.$field_id,
+                            'name' => $name.'['.$field_id.']',
+                            'placeholder' => $field['label'] ?? '',
+                            'value' => $values && isset($values[$field_id]) ? $values[$field_id] : ''
+                        ] + $render_field) !!}
                     @elseif ($field['type'] === \DayTidy\Forms\Fields\Date::TYPE)
                         @if ($native_date_fields)
                             {!! \DayTidy\Form::input([

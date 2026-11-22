@@ -47,6 +47,23 @@ class VerificationService
         $notification_ids = $this->notificationIds();
         if (!count($notification_ids)) return null;
 
+        $context = Registry::CONTEXT_PRIMARY_BOOKER;
+        $custom = [];
+        $required = null;
+        foreach ($notification_ids as $notification_id)
+        {
+            $notification = new NotificationEntity($notification_id);
+            if (!$notification->enabled() || $notification->type() !== Registry::TYPE_EMAIL
+                || empty($notification->template($context)['active'])) continue;
+
+            if ($notification->requiredRecipient() !== null) $required = $required ?? $notification;
+            else $custom[] = $notification;
+        }
+
+        // A custom portal template takes precedence over the required default.
+        $notifications = $custom ?: ($required ? [$required] : []);
+        if (!$notifications) return null;
+
         $booking = new BookingEntity($booking_id);
         $sender = new EmailSender();
         $sent = false;
@@ -55,13 +72,9 @@ class VerificationService
             'booking_verification_code_expiry_minutes' => (string) (PortalSettings::CODE_TTL / MINUTE_IN_SECONDS),
         ];
 
-        foreach ($notification_ids as $notification_id)
+        foreach ($notifications as $notification)
         {
-            $notification = new NotificationEntity($notification_id);
-            if (!$notification->enabled()) continue;
-            if ($notification->type() !== Registry::TYPE_EMAIL) continue;
-
-            $results = $sender->send($notification, $booking, Registry::CONTEXT_PRIMARY_BOOKER, [
+            $results = $sender->send($notification, $booking, $context, [
                 'test_to' => [$email],
                 'suppress_extra_recipients' => true,
                 'placeholders' => $placeholders,

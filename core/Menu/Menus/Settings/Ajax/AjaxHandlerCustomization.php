@@ -35,7 +35,7 @@ class AjaxHandlerCustomization extends AjaxHandler implements AjaxHandlerInterfa
         $valid = is_string($color) && ($color === '' || GeneralSettings::isValidPrimaryColor($color));
 
         return AjaxValidationResult::fromState($valid, $valid ? [] : [
-            esc_html__('Choose a dark hex color with readable contrast against white, or clear the field to use the default.', 'daytidy'),
+            esc_html__('Choose a valid hex color, or clear the field to use the default.', 'daytidy'),
         ]);
     }
 }

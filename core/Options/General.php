@@ -16,6 +16,17 @@ class General extends Option implements OptionInterface
      */
     public function merge($value): bool
     {
+        return (new \DayTidy\Application\Configuration\WriteLock())->run(function () use ($value): bool
+        {
+            return $this->mergeLocked($value);
+        });
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private function mergeLocked($value): bool
+    {
         if (!is_array($value))
         {
             return parent::merge($value);

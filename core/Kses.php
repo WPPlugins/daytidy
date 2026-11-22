@@ -28,6 +28,8 @@ class Kses extends CoreKses implements Initiable
             {
                 $tags[$tag]['form'] = true;
                 $tags[$tag]['autofocus'] = true;
+                // WordPress supports data-* wildcards, but ARIA names must be explicit on generated controls.
+                $tags[$tag]['aria-label'] = true;
             }
         }
 

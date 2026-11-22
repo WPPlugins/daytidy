@@ -34,7 +34,9 @@
         <section class="daytidy-manual-booking-section daytidy-manual-booking-section--date-time">
             <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--md', 'admin') }}">{{ esc_html__('Date and Time', 'daytidy') }}</h3>
 
-            @if ($method === \DayTidy\Data\BookingMethods::DATE_TIME_OPTION)
+            @if ($draft->usesAppointments())
+                {!! (new \DayTidy\Booking\Form\Fields($draft, \DayTidy\Config::general()))->appointments('daytidy_manual', $schedule_month) !!}
+            @elseif ($method === \DayTidy\Data\BookingMethods::DATE_TIME_OPTION)
                 {!! (new \DayTidy\SchedulePicker\Renderer())->render([
                     'offering' => $offering,
                     'month' => $schedule_month,
@@ -260,7 +262,7 @@
                 </div>
                 <div class="daytidy-info-row-compact {{ \DayTidy\Html::get_daytidy_class('info-row-compact', 'admin') }}">
                     <dt class="daytidy-manual-booking-summary-label">{{ esc_html__('Selected Times', 'daytidy') }}</dt>
-                    <dd class="daytidy-manual-booking-summary-value">{{ count($draft->getAllSessions()) }}</dd>
+                    <dd class="daytidy-manual-booking-summary-value">{{ ($draft->usesAppointments() ? count($draft->getAppointments()) : count($draft->getAllSessions())) }}</dd>
                 </div>
                 <div class="daytidy-info-row-compact {{ \DayTidy\Html::get_daytidy_class('info-row-compact', 'admin') }}">
                     <dt class="daytidy-manual-booking-summary-label">{{ esc_html__('Selected Options', 'daytidy') }}</dt>

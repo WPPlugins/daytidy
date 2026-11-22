@@ -1,5 +1,21 @@
 // Defines the shared data-table mixin.
 
+// Native list labels cover the entire cell. Keep that click target and table
+// layout while centering the control, including WordPress's mobile flex rows.
+@mixin daytidy-native-table-checkboxes {
+  .check-column {
+    text-align: center;
+    line-height: 0;
+    vertical-align: middle;
+    align-content: center;
+
+    > input[type='checkbox'] {
+      margin: 0;
+      vertical-align: middle;
+    }
+  }
+}
+
 // Shared visual frame for native WordPress tables and DayTidy-owned tables.
 @mixin daytidy-data-table-theme {
   overflow: hidden;

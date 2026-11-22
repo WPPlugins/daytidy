@@ -40,6 +40,9 @@
         <form action="{!! esc_url(admin_url('admin-post.php')) !!}" method="post" id="post" class="daytidy-resource-edit-form">
         <input type="hidden" name="action" value="daytidy_resource_save">
         <input type="hidden" name="id" value="{!! esc_attr($resource_id) !!}">
+        @if ($resource_id)
+            <input type="hidden" name="daytidy_configuration_revision" value="{!! esc_attr($configuration_revision) !!}">
+        @endif
         @if (!$show_scopes)
             <input type="hidden" name="daytidy_resource[scope]" value="{!! esc_attr(\DayTidy\Data\ResourceScopes::GLOBAL) !!}">
         @endif

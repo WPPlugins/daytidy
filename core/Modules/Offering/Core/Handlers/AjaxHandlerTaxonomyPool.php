@@ -5,6 +5,7 @@ use DayTidy\AjaxHandler;
 use DayTidy\AjaxResult;
 use DayTidy\AjaxValidationResult;
 use DayTidy\Capabilities;
+use DayTidy\Forms\Fields\Taxonomy as TaxonomyField;
 use DayTidy\Taxonomies\Offering\Host;
 use DayTidy\Taxonomies\Offering\Location;
 use DayTidy\Taxonomy;
@@ -43,22 +44,26 @@ class AjaxHandlerTaxonomyPool extends AjaxHandler implements AjaxHandlerInterfac
         $data['name'] = $data['daytidy_name'];
 
         // Create New Term
-        $tax->create($data);
+        $term_id = $tax->create($data);
+        if (!$term_id) return AjaxResult::failure(esc_html__('Unable to create the term. Please try again.', 'daytidy'));
 
         // Message
-        // translators: Placeholder values.
-        $message = sprintf(esc_html__('New %s created successfully.', 'daytidy'), strtolower($tax->singular()));
+        $singular_label = $tax->singular();
+        $singular_label_lower = function_exists('mb_strtolower') ? mb_strtolower($singular_label, 'UTF-8') : strtolower($singular_label);
+        // translators: %s is the lowercase singular taxonomy label, such as host or location.
+        $message = sprintf(esc_html__('New %s created successfully.', 'daytidy'), $singular_label_lower);
 
         // Dropdown
-        $dropdown = \DayTidy\Forms\Fields\Taxonomy::html([
+        $dropdown = TaxonomyField::html([
             'for' => $tax->TAX.'-add-dropdown',
             'title' => $tax->plural(),
             'taxonomy' => $tax->TAX,
             'class' => 'wui-select daytidy-select',
+            'value' => $term_id,
         ]);
 
         // Response
-        $result = AjaxResult::success($message, ['dropdown' => $dropdown]);
+        $result = AjaxResult::success($message, ['dropdown' => $dropdown, 'term_id' => $term_id]);
 
         return AjaxResult::from(apply_filters('DayTidy/F__DayTidy/Modules/Offering/Core/Handlers/AjaxHandlerTaxonomyPool__perform/results', $result, $data));
     }

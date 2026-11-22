@@ -3,6 +3,7 @@ namespace DayTidy\Entities;
 
 use DayTidy\Config;
 use DayTidy\Data\BookingMethods;
+use DayTidy\Data\BookingProgressStyles;
 use DayTidy\Data\GeneralSettings;
 use DayTidy\Data\NotBookableReasons;
 use DayTidy\Data\OfferingTypes;
@@ -216,6 +217,17 @@ class Offering extends Advent implements AdventInterface
         if (!in_array($bookingMethod, BookingMethods::types())) $bookingMethod = 'date_time_option';
 
         return (string) apply_filters('DayTidy/F__DayTidy/Entities/Offering__getBookingMethod/bookingMethod', $bookingMethod);
+    }
+
+    public function getBookingProgressStyle(): string
+    {
+        $options = $this->meta_get('daytidy_booking', []);
+        $style = BookingProgressStyles::normalize($options['progress_style'] ?? null);
+        if ($style !== null) return $style;
+
+        $booking = Config::module('booking');
+
+        return BookingProgressStyles::normalize($booking['progress_style'] ?? null) ?? BookingProgressStyles::HORIZONTAL_1;
     }
 
     /**

@@ -117,15 +117,15 @@ export default function initWidgets($, { root = document } = {})
         .off('click.daytidyDetailsMotion', accordionSummarySelector)
         .on('click.daytidyDetailsMotion', accordionSummarySelector, function(event)
         {
-            event.preventDefault()
-
             const $summary = $(this)
             const $details = $summary.parent()
-            const $content = $details.children('.daytidy-fe-accordion-body, .daytidy-offering-resource-body, .daytidy-offering-resource-step-body, p').first()
-            const shouldOpen = !($details.data('daytidyAccordionOpen') ?? $details.prop('open'))
+            const $content = $details.children('.daytidy-admin-accordion-body, .daytidy-fe-accordion-body, .daytidy-offering-resource-body, .daytidy-offering-resource-step-body, p').first()
 
             if (!$content.length) return
 
+            event.preventDefault()
+
+            const shouldOpen = !($details.data('daytidyAccordionOpen') ?? $details.prop('open'))
             $details.data('daytidyAccordionOpen', shouldOpen)
 
             $content.stop(true, false)

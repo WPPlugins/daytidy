@@ -7,6 +7,62 @@ export default function initVerticalTabs($)
         return $link.data('daytidyVerticalTabLink') !== 'page' && !$link.closest('li').is('[hidden], .daytidy-is-hidden')
     })
 
+    // URL-backed panels opt in; legacy hash-only panels keep their existing behavior.
+    const urlLinks = '[data-daytidy-vertical-tab-link="url"]'
+    const activateUrlPanel = ($link) =>
+    {
+        const $tabs = $link.closest('.daytidy-vertical-tabs')
+        const $contents = $tabs.siblings('.daytidy-vertical-tab-contents-wrapper')
+        const target = document.getElementById($link.attr('aria-controls'))
+        if (!target || !$contents.has(target).length) return
+
+        $tabs.find(urlLinks).removeClass('daytidy-is-active').attr('aria-selected', 'false').attr('tabindex', '-1')
+        $link.addClass('daytidy-is-active').attr('aria-selected', 'true').attr('tabindex', '0')
+        $contents.find('.daytidy-vertical-tab-contents').removeClass('daytidy-is-active').attr('aria-hidden', 'true')
+        $(target).addClass('daytidy-is-active').attr('aria-hidden', 'false')
+    }
+    const syncUrlPanels = () =>
+    {
+        const current = new URL(window.location.href)
+        $('.daytidy-vertical-tabs').each(function()
+        {
+            const $links = $(this).find(urlLinks)
+            if (!$links.length) return
+            const section = current.searchParams.get(this.dataset.daytidySectionParameter || 'section')
+            const $selected = $links.filter(function() { return this.dataset.daytidySection === section })
+            activateUrlPanel($selected.length ? $selected.first() : $links.first())
+        })
+    }
+    $(window).off('popstate.daytidyVerticalTabs hashchange.daytidyVerticalTabs')
+        .on('popstate.daytidyVerticalTabs hashchange.daytidyVerticalTabs', syncUrlPanels)
+    $(document).off('daytidy:vertical-tabs:refresh').on('daytidy:vertical-tabs:refresh', syncUrlPanels)
+    $(document).off('click.daytidyUrlPanels').on('click.daytidyUrlPanels', 'a', function(event)
+    {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button && event.button !== 0)
+            || this.target === '_blank' || this.hasAttribute('download')) return
+        const destination = new URL(this.href, window.location.href)
+        const current = new URL(window.location.href)
+        const $available = $(urlLinks)
+        if (!$available.length) return
+        const canonical = new URL($available.first().prop('href'))
+        if (destination.origin !== current.origin || destination.pathname !== current.pathname
+            || ['page', 'tab'].some(key => destination.searchParams.get(key) !== canonical.searchParams.get(key)
+                || current.searchParams.get(key) !== canonical.searchParams.get(key))) return
+        const section = destination.searchParams.get('section') || 'overview'
+        const $link = $(urlLinks).filter(function() { return this.dataset.daytidySection === section }).first()
+        if (!$link.length) return
+        event.preventDefault()
+        if (destination.href !== current.href) window.history.pushState(null, '', destination.href)
+        activateUrlPanel($link)
+        if (destination.hash)
+        {
+            const target = document.getElementById(destination.hash.slice(1))
+            target?.scrollIntoView({ block: 'nearest' })
+        }
+        if (!$(this).is(urlLinks)) document.getElementById($link.attr('aria-controls'))?.focus({ preventScroll: true })
+    })
+    syncUrlPanels()
+
     $(document).off('click.daytidyVerticalTabs', '.daytidy-vertical-tabs li a').on('click.daytidyVerticalTabs', '.daytidy-vertical-tabs li a', function(e)
     {
         const $link = $(this)
@@ -14,7 +70,7 @@ export default function initVerticalTabs($)
         const $contents = $tabs.siblings('.daytidy-vertical-tab-contents-wrapper')
         const href = $link.attr('href')
 
-        if ($link.data('daytidyVerticalTabLink') === 'page') return
+        if (['page', 'url'].includes($link.data('daytidyVerticalTabLink'))) return
         if (!href || href.charAt(0) !== '#') return
 
         const $target = $contents.find(href)

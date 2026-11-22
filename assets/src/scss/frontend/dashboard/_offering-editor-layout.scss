@@ -728,7 +728,7 @@
         &, &:is(:hover, :active) {
           border-color: var(--daytidy-primary-color);
           background: var(--daytidy-primary-50);
-          color: var(--daytidy-primary-color);
+          color: var(--daytidy-primary-text-color);
         }
       }
     }
@@ -882,7 +882,7 @@ body:not(.wp-admin) .wui.daytidy-ui {
   }
 }
 
-@media (max-width: 1050px) {
+@container daytidy-dashboard (max-width: 980px) {
   .wui.daytidy-ui.daytidy-fe-dashboard-wrap .daytidy-fe-dashboard-editor-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -893,7 +893,7 @@ body:not(.wp-admin) .wui.daytidy-ui {
   }
 }
 
-@media (max-width: 767px) {
+@container daytidy-dashboard (max-width: 767px) {
   .wui.daytidy-ui.daytidy-fe-dashboard-wrap .daytidy-fe-dashboard-editor-main {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -919,7 +919,7 @@ body:not(.wp-admin) .wui.daytidy-ui {
   }
 }
 
-@media (max-width: 600px) {
+@container daytidy-dashboard (max-width: 600px) {
   .wui.daytidy-ui.daytidy-fe-dashboard-wrap .daytidy-fe-dashboard-editor-side {
     grid-template-columns: minmax(0, 1fr);
   }

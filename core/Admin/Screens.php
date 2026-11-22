@@ -5,6 +5,7 @@ use DayTidy\Html;
 use DayTidy\Data\Entity;
 use DayTidy\Interfaces\Menu;
 use DayTidy\Menu\Header;
+use DayTidy\Menu\Menus\AiAgents;
 use DayTidy\Menu\Menus\Settings;
 use DayTidy\Plugin\Engagement;
 use DayTidy\Menu\Menus\WebiliaConnect;
@@ -40,6 +41,13 @@ final class Screens
     {
         self::$menus[$hook] = $menu;
         Engagement::announcements();
+    }
+
+    public static function currentMenu(): ?Menu
+    {
+        $screen = get_current_screen();
+
+        return $screen ? (self::$menus[$screen->id] ?? null) : null;
     }
 
     /** @return string[] */
@@ -93,7 +101,8 @@ final class Screens
         // Owned menus, metaboxes and taxonomy fields share these primitives.
         // Feature libraries (calendar, media, date range) retain separate eligibility.
         $components = ['header', 'layout', 'surfaces', 'forms', 'badge', 'notice-dismiss', 'modal', 'busy'];
-        if ((self::$menus[$screen->id] ?? null) instanceof Settings) $components[] = 'toast';
+        $menu = self::$menus[$screen->id] ?? null;
+        if ($menu instanceof Settings || $menu instanceof AiAgents) $components[] = 'toast';
         return $components;
     }
 

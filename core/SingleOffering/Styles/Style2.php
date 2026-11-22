@@ -28,18 +28,22 @@ class Style2 implements StyleInterface
         $configured = isset($config['elements']) && is_array($config['elements'])
             ? $config['elements']
             : [];
-        $content_heading = __('About this offering', 'daytidy');
+        $section_headings = [];
 
         foreach ($configured as $key => $settings)
         {
             if (!is_array($settings)) $settings = [];
-            if (empty($settings['enabled']) || !isset($elements[$key])) continue;
-            if ($key === 'taxonomies') continue;
+            if (($key !== 'title' && empty($settings['enabled'])) || !isset($elements[$key])) continue;
+            if ($key === 'taxonomies' && empty($settings['show_title'])) continue;
 
-            if ($key === 'content' && !empty($settings['show_title']))
+            if ($key === 'content' || $key === 'cost')
             {
-                $content_heading = trim((string) ($settings['title'] ?? ''));
-                if ($content_heading === '') $content_heading = $elements[$key]->label();
+                if (!empty($settings['show_title']))
+                {
+                    $title = trim((string) ($settings['title'] ?? ''));
+                    $section_headings[$key] = $title !== '' ? $title : $elements[$key]->label();
+                }
+
                 $settings['show_title'] = false;
             }
 
@@ -67,34 +71,10 @@ class Style2 implements StyleInterface
         $pricing_options = !empty($configured['cost']['enabled']) && Modules::enabled('offering/cost')
             ? $context->pricingOptions()
             : [];
-        $has_schedule = isset($schedule_and_pricing['schedule']);
         $has_pricing = isset($schedule_and_pricing['cost']) || !empty($pricing_options);
-        $custom_schedule_heading = $has_schedule && !empty($configured['schedule']['show_title']);
-        $custom_cost_heading = isset($schedule_and_pricing['cost']) && !empty($configured['cost']['show_title']);
-        $offering_cost_title = $custom_cost_heading
-            ? trim((string) ($configured['cost']['title'] ?? ''))
-            : '';
-        if ($offering_cost_title === '') $offering_cost_title = __('Offering cost', 'daytidy');
-        $has_custom_heading = $custom_schedule_heading || $custom_cost_heading;
-        $schedule_pricing_heading = '';
-
-        if (!$has_custom_heading)
-        {
-            if ($has_schedule && $has_pricing) $schedule_pricing_heading = __('Schedule and pricing', 'daytidy');
-            else if ($has_schedule) $schedule_pricing_heading = __('Schedule', 'daytidy');
-            else if ($has_pricing) $schedule_pricing_heading = __('Pricing', 'daytidy');
-        }
-
-        $schedule_heading = $has_custom_heading && $has_schedule && !$custom_schedule_heading
-            ? __('Schedule', 'daytidy')
-            : '';
-        $pricing_heading = $has_custom_heading && $has_pricing && !$custom_cost_heading
-            ? __('Pricing', 'daytidy')
-            : '';
-
         $taxonomy_terms = ['categories' => [], 'tags' => [], 'labels' => []];
 
-        if (!empty($configured['taxonomies']['enabled']))
+        if (!empty($configured['taxonomies']['enabled']) && !isset($html['taxonomies']))
         {
             foreach (['categories' => Category::TAX, 'tags' => Tag::TAX, 'labels' => Label::TAX] as $type => $taxonomy)
             {
@@ -114,7 +94,7 @@ class Style2 implements StyleInterface
 
         foreach (array_keys($configured) as $key)
         {
-            if (in_array($key, ['title', 'taxonomies', 'featured_image', 'content', 'booking'], true)) continue;
+            if (in_array($key, ['title', 'featured_image', 'content', 'booking'], true)) continue;
 
             if ($key === 'schedule' || $key === 'cost')
             {
@@ -135,13 +115,9 @@ class Style2 implements StyleInterface
             'elements' => $html,
             'has_booking' => $has_booking,
             'summary' => $summary,
-            'content_heading' => $content_heading,
+            'content_heading' => $section_headings['content'] ?? '',
             'schedule_and_pricing' => $schedule_and_pricing,
-            'schedule_pricing_heading' => $schedule_pricing_heading,
-            'schedule_heading' => $schedule_heading,
-            'pricing_heading' => $pricing_heading,
-            'custom_cost_heading' => $custom_cost_heading,
-            'offering_cost_title' => $offering_cost_title,
+            'pricing_heading' => $section_headings['cost'] ?? '',
             'pricing_options' => $pricing_options,
             'has_pricing' => $has_pricing,
             'taxonomy_terms' => $taxonomy_terms,

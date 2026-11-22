@@ -1,5 +1,21 @@
 // Themes WordPress-generated buttons and fields.
 
+// WordPress also renders controls outside the product cards and mounts its
+// media and link dialogs outside the editor. Keep their native layout.
+body.daytidy-native-screen :where(#wpbody, .daytidy-ui.wui-modal, .media-modal, #wp-link-wrap) {
+  --wp-admin-theme-color: var(--daytidy-primary-color);
+  --wp-admin-theme-color--rgb: var(--daytidy-brand-green-500-rgb);
+  --wp-admin-theme-color-darker-10: var(--daytidy-primary-hover-color);
+  --wp-admin-theme-color-darker-20: var(--daytidy-primary-active-color);
+
+  a:where([href]):not(:where(.wui-button, .daytidy-button, .button, .page-title-action)),
+  :is(.button-link, .untrash-attachment):not(:where(.handlediv, :disabled, [aria-disabled='true'])) {
+    &:not(:where(.delete-link, .button-link-delete, .delete-attachment, .trash-attachment, .delete-permanently, a.delete)) {
+      @include daytidy-text-link-theme;
+    }
+  }
+}
+
 // WordPress generates these controls, including AJAX rows and Screen Options.
 // Theme their presentation without changing markup, forms or editor chrome.
 body.daytidy-admin-screen #wpbody :is(
@@ -13,7 +29,8 @@ body.daytidy-admin-screen #wpbody :is(
   .daytidy-notification-table-form,
   .daytidy-resources-list-panel
 ) {
-  :is(.button, .button-primary, .button-secondary, .wp-switch-editor, input[type='submit']):not(.wui-button):not(.wp-color-result):not(.wp-picker-clear):not(.wp-picker-default):not(.ed_button):not(.edit-slug) {
+  // Classic Editor controls retain native sizing for editor-expand measurements.
+  :is(.button, .button-primary, .button-secondary, .wp-switch-editor, input[type='submit']):not(.wui-button):not(.wp-color-result):not(.wp-picker-clear):not(.wp-picker-default):not(.ed_button):not(.edit-slug):not(.wp-editor-wrap *) {
     @include daytidy-button-theme;
     @include daytidy-neutral-button-theme;
 
@@ -23,7 +40,7 @@ body.daytidy-admin-screen #wpbody :is(
     box-sizing: border-box;
     block-size: auto;
     margin: 0;
-    line-height: var(--daytidy-line-height-20);
+    line-height: var(--daytidy-button-line-height-relaxed);
     box-shadow: none;
     text-align: center;
     text-decoration: none;

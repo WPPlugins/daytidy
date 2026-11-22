@@ -9,6 +9,7 @@ use DayTidy\Forms\Fields\Number;
 use DayTidy\Forms\Fields\Radio;
 use DayTidy\Forms\Fields\Select;
 use DayTidy\Forms\Fields\Separator;
+use DayTidy\Forms\Fields\Tel;
 use DayTidy\Forms\Fields\Text;
 use DayTidy\Forms\Fields\Textarea;
 use DayTidy\Forms\Fields\Time;
@@ -26,6 +27,7 @@ class Form
             Number::TYPE => __('Number', 'daytidy'),
             Url::TYPE => __('URL', 'daytidy'),
             Email::TYPE => __('Email', 'daytidy'),
+            Tel::TYPE => __('Telephone', 'daytidy'),
             Date::TYPE => __('Date', 'daytidy'),
             Time::TYPE => __('Time', 'daytidy'),
             Select::TYPE => __('Dropdown', 'daytidy'),

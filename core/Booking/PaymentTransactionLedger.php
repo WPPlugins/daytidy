@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Booking;
 
+use DayTidy\Data\Gateways;
 use DayTidy\Data\PaymentStatus;
 use DayTidy\Db;
 use DayTidy\Entities\Booking as BookingEntity;
@@ -27,14 +28,14 @@ class PaymentTransactionLedger
     /**
      * @param mixed[] $context
      */
-    public function recordAttempt(int $booking_id, Transaction $transaction, array $context = []): int
+    public function recordAttempt(int $booking_id, Transaction $transaction, array $context = [], ?callable $defer = null): int
     {
         return $this->record(array_merge($this->transactionData($booking_id, $transaction), [
             'event_type' => 'attempt',
             'status' => self::statusKey(PaymentStatus::UNPAID),
             'context' => $context,
             'idempotency_key' => $this->bookingIdempotencyKey($booking_id, 'attempt'),
-        ]));
+        ]), $defer);
     }
 
     /**
@@ -42,7 +43,7 @@ class PaymentTransactionLedger
      * @param int|string $to
      * @param mixed[] $context
      */
-    public function recordStateChange(int $booking_id, $from, $to, array $context = []): int
+    public function recordStateChange(int $booking_id, $from, $to, array $context = [], ?callable $defer = null): int
     {
         $transaction = $this->bookingTransaction($booking_id);
         $data = $transaction
@@ -60,13 +61,13 @@ class PaymentTransactionLedger
             'idempotency_key' => isset($context['payment_idempotency_key'])
                 ? (string) $context['payment_idempotency_key']
                 : null,
-        ]));
+        ]), $defer);
     }
 
     /**
      * @param mixed[] $context
      */
-    public function recordRefund(int $booking_id, array $context = []): int
+    public function recordRefund(int $booking_id, array $context = [], ?callable $defer = null): int
     {
         $transaction = $this->bookingTransaction($booking_id);
         $data = $transaction
@@ -81,7 +82,34 @@ class PaymentTransactionLedger
             'idempotency_key' => isset($context['payment_idempotency_key'])
                 ? (string) $context['payment_idempotency_key']
                 : null,
-        ]));
+        ]), $defer);
+    }
+
+    /**
+     * The admin response and Stripe reconciliation describe the same refund.
+     * @param array<string, mixed> $context
+     */
+    public function recordStripeRefund(int $booking, string $intent, string $refund, array $context, ?callable $defer = null): int
+    {
+        if (!preg_match('/^re_[a-zA-Z0-9]+$/D', $refund) || $intent === '' || !$this->tableReady()) return 0;
+
+        $key = $this->gatewayIdempotencyKey(Gateways::STRIPE, $intent . '|' . $refund, 'refund');
+        $id = $this->idByIdempotencyKey($key);
+        if ($id) return $id;
+
+        // Earlier admin refunds stored the provider ID in the gateway response.
+        foreach ($this->history($booking) as $row)
+        {
+            if ($row['event_type'] !== 'refund' || $row['gateway'] !== Gateways::STRIPE
+                || $row['gateway_ref_id'] !== $intent || !empty($row['idempotency_key'])) continue;
+            $previous = json_decode($row['context'], true);
+            if (($previous['response']['data']['id'] ?? '') === $refund) return (int) $row['id'];
+        }
+
+        return $this->recordRefund($booking, [
+            'payment_idempotency_key' => $key,
+            'provider_refund_id' => $refund,
+        ] + $context, $defer);
     }
 
     /**
@@ -93,10 +121,11 @@ class PaymentTransactionLedger
         string $gateway_ref_id,
         string $ref_id,
         string $status,
-        array $context = []
+        array $context = [],
+        ?callable $defer = null
     ): int
     {
-        return $this->record($this->gatewayEventData($booking_id, $gateway, $gateway_ref_id, $ref_id, $status, $context));
+        return $this->record($this->gatewayEventData($booking_id, $gateway, $gateway_ref_id, $ref_id, $status, $context), $defer);
     }
 
     /**
@@ -214,7 +243,7 @@ class PaymentTransactionLedger
     /**
      * @param mixed[] $data
      */
-    public function record(array $data): int
+    public function record(array $data, ?callable $defer = null): int
     {
         if (!$this->tableReady()) return 0;
 
@@ -226,13 +255,13 @@ class PaymentTransactionLedger
             $existing_id = $this->idByIdempotencyKey($idempotency_key);
             if ($existing_id)
             {
-                do_action('DayTidy/A__DayTidy/Booking/PaymentTransactionLedger__record/duplicate', $existing_id, $data);
+                $this->emitRecordEvent($defer, 'duplicate', $existing_id, $data);
 
                 return $existing_id;
             }
         }
 
-        $id = $this->insertNormalizedRecord($data);
+        $id = $this->insertNormalizedRecord($data, $defer);
         if (!$id && $idempotency_key)
         {
             return $this->idByIdempotencyKey($idempotency_key);
@@ -386,9 +415,9 @@ class PaymentTransactionLedger
     /**
      * @param mixed[] $data
      */
-    private function insertNormalizedRecord(array $data): int
+    private function insertNormalizedRecord(array $data, ?callable $defer = null): int
     {
-        do_action('DayTidy/A__DayTidy/Booking/PaymentTransactionLedger__record/before', $data, $this);
+        $this->emitRecordEvent($defer, 'before', $data, $this);
 
         $inserted = $this->db->insert(self::TABLE, [
             'booking_id' => $data['booking_id'],
@@ -425,9 +454,20 @@ class PaymentTransactionLedger
         if ($inserted === false) return 0;
 
         $id = $this->db->insertId();
-        if ($id) do_action('DayTidy/A__DayTidy/Booking/PaymentTransactionLedger__record/after', $id, $data, $this);
+        if ($id) $this->emitRecordEvent($defer, 'after', $id, $data, $this);
 
         return $id;
+    }
+
+    /** @param mixed ...$args */
+    private function emitRecordEvent(?callable $defer, string $event, ...$args): void
+    {
+        $action = static function () use ($event, $args): void
+        {
+            do_action('DayTidy/A__DayTidy/Booking/PaymentTransactionLedger__record/' . $event, ...$args);
+        };
+        if ($defer) $defer($action);
+        else $action();
     }
 
     /**

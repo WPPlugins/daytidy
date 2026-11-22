@@ -11,7 +11,7 @@
             <li class="daytidy-customer-portal-booking">
                 <div class="daytidy-customer-portal-booking-copy">
                     <div class="daytidy-customer-portal-booking-heading">
-                        <h2 class="daytidy-fe-title--lg">{{ esc_html($item['title']) }}</h2>
+                        <h2 class="daytidy-fe-title--lg">{!! esc_html($item['title']) !!}</h2>
                         <div class="daytidy-customer-portal-statuses">
                             {!! wp_kses_post($item['booking_badge']) !!}
                             {!! wp_kses_post($item['payment_badge']) !!}

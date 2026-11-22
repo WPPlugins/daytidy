@@ -1,0 +1,77 @@
+// Native Dashboard styling stays independent of the DayTidy admin theme.
+.daytidy-dashboard-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-wrap: anywhere;
+
+    .daytidy-dashboard-widget-heading {
+        margin: 0;
+        // stylelint-disable-next-line declaration-property-value-disallowed-list -- Extend the separator through WordPress's native widget gutter.
+        margin-inline: -12px;
+        padding: 6px 12px;
+        border-block-end: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .daytidy-dashboard-widget-news {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 0;
+        }
+
+        a {
+            font-weight: 600;
+        }
+
+        .rss-date {
+            color: #646970;
+        }
+    }
+
+    .daytidy-dashboard-widget-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        // stylelint-disable-next-line declaration-property-value-disallowed-list -- Extend the separator through WordPress's native widget gutter.
+        margin-inline: -12px;
+        padding: 12px 12px 0;
+        border-block-start: 1px solid #eee;
+
+        a {
+            display: flex;
+            gap: 4px;
+            padding-inline-end: 12px;
+            border-inline-end: 1px solid #ddd;
+            text-decoration: none;
+
+            &:last-child {
+                padding-inline-end: 0;
+                border-inline-end: none;
+            }
+        }
+
+        .dashicons {
+            font-size: 16px;
+            color: #646970;
+        }
+    }
+}

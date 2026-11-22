@@ -3,7 +3,7 @@
         'name' => 'webilia/daytidy',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '379c1ccfefc97d9bdc058cda5d8945e5eed4698b',
+        'reference' => 'ddf2b7e90ff6c62f49bfa7cc879bae2f6e04c397',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -265,7 +265,7 @@
         'webilia/daytidy' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '379c1ccfefc97d9bdc058cda5d8945e5eed4698b',
+            'reference' => 'ddf2b7e90ff6c62f49bfa7cc879bae2f6e04c397',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

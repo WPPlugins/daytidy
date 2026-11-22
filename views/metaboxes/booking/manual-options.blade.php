@@ -11,7 +11,7 @@
                 <div class="daytidy-list-row-primary {{ \DayTidy\Html::get_daytidy_class('list-row-primary', 'admin') }}">
                     <strong class="daytidy-manual-booking-option-title">{{ $option->title() }}</strong>
                     <span class="daytidy-manual-booking-option-price">{{ $price->setAmount($option->price())->render() }}</span>
-                    @if ($option->isUnavailable($quantity ?: 1))
+                    @if (!$draft->usesAppointments() && $option->isUnavailable($quantity ?: 1))
                         <span class="wui-badge wui-badge--warning">{{ esc_html__('Conflict', 'daytidy') }}</span>
                     @endif
                 </div>

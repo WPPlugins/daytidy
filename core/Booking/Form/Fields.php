@@ -1,9 +1,12 @@
 <?php
 namespace DayTidy\Booking\Form;
 
+use DayTidy\Booking\Appointments;
+use DayTidy\Data\ResourceSelectionModes;
 use DayTidy\Booking\Draft as DraftBooking;
 use DayTidy\Config;
 use DayTidy\Data\BookingMethods;
+use DayTidy\Data\BookingSteps;
 use DayTidy\Data\GeneralSettings;
 use DayTidy\Data\OptionCapacityBehaviors;
 use DayTidy\Entities\Offering;
@@ -43,6 +46,9 @@ class Fields
      */
     private ?array $option_availability = null;
     private ?AvailabilityEngine $availability_engine = null;
+    private string $appointment_prefix = 'daytidy';
+    private string $appointment_month = '';
+    private ?Appointments $appointment_scheduler = null;
     /** @var array<string, ScheduleAvailability> */
     private array $schedule_availability = [];
 
@@ -207,6 +213,57 @@ class Fields
         return (new SchedulePickerRenderer($this->scheduleAvailability($session_options, $available_only)))->render($options);
     }
 
+    public function appointments(string $prefix = 'daytidy', string $month = ''): string
+    {
+        $this->appointment_prefix = $prefix;
+        $this->appointment_month = $month;
+        $this->appointment_scheduler = new Appointments($this->booking, $this->availabilityEngine());
+        $resource_items = false;
+        $customer_staff = false;
+        foreach ($this->booking->getAppointments() as $item)
+        {
+            $option = $this->offering->getOptions()->get($item['option_id']);
+            if ($option && $option->requiresResource()) $resource_items = true;
+            if ($option && $option->resourceSelectionMode() === ResourceSelectionModes::CUSTOMER) $customer_staff = true;
+        }
+
+        $preferences = array_values(array_unique(array_filter(array_column($this->booking->getAppointments(), 'preferred_resource_id'))));
+        $common_preference = count($preferences) > 1 ? -1 : (int) ($preferences[0] ?? 0);
+        $html = self::view()->render('booking.module.fields.appointments', [
+            'common_preference' => $common_preference,
+            'context' => $prefix === 'daytidy' ? 'fe' : 'admin',
+            'resource_items' => $resource_items, 'customer_staff' => $customer_staff,
+            'booking' => $this->booking,
+            'fields' => $this,
+            'appointments' => $this->booking->getAppointments(),
+            'scheduler' => $this->appointment_scheduler,
+        ]);
+        return $prefix === 'daytidy' ? $html : str_replace('daytidy[', $prefix . '[', $html);
+    }
+
+    public function appointmentCalendar(string $item_id, string $month = ''): string
+    {
+        $items = $this->booking->getAppointments();
+        if (!isset($items[$item_id])) return '';
+        $item = $items[$item_id];
+        if ($this->appointment_scheduler === null)
+            $this->appointment_scheduler = new Appointments($this->booking, $this->availabilityEngine());
+        $scheduler = $this->appointment_scheduler;
+        $availability = new ScheduleAvailability($this->offering, [], false, $this->availabilityEngine(),
+            function(Session $session) use ($scheduler, $item_id): bool
+            {
+                return $scheduler->suggestion($session->startDateTime(DateTimeFormat::tech(), new DateTimeZone('UTC')), $item_id) !== null;
+            });
+        return (new SchedulePickerRenderer($availability))->render([
+            'offering' => $this->offering, 'selected' => $item['start'] ? [$item['start']] : [],
+            'multiple' => false, 'input_name' => 'daytidy[appointments][' . $item_id . '][start]',
+            'session_options' => [$item['option_id'] => 1], 'month' => $month ?: $this->appointment_month,
+            'action' => $this->appointment_prefix === 'daytidy' ? 'daytidy-schedule-picker-month' : '',
+            'month_name' => $this->appointment_prefix === 'daytidy' ? '' : 'daytidy[schedule_month]',
+            'compact_time_labels' => true, 'title_context' => $this->appointment_prefix === 'daytidy' ? 'fe' : 'admin',
+        ]);
+    }
+
     private function availabilityEngine(): AvailabilityEngine
     {
         if ($this->availability_engine === null) $this->availability_engine = AvailabilityEngine::snapshot();
@@ -243,6 +300,7 @@ class Fields
     public function selectedOptionsHaveAvailableSessions(): bool
     {
         $selected_options = $this->selectedOptionsForSessionFilter();
+        if ($this->booking->usesAppointments()) $selected_options = array_fill_keys(array_keys($selected_options), 1);
         if (!count($selected_options)) return false;
 
         foreach ($selected_options as $option_id => $quantity)
@@ -501,6 +559,8 @@ class Fields
                 $availability = $this->optionSessionAvailability($option, $full_sessions, $UTC, $engine, $maximum);
             }
 
+            if ($this->booking->usesAppointments() && $availability['available'])
+                $availability['remaining'] = Appointments::quantityLimit($this->offering, $option, $engine);
             $this->option_availability[$option->id()] = $availability;
         }
 
@@ -520,7 +580,7 @@ class Fields
     ): array
     {
         $remaining = 0;
-        $minimum = max(1, $option->minToBuy());
+        $minimum = $this->booking->usesAppointments() ? 1 : max(1, $option->minToBuy());
         $option_available = $option->isAvailable($minimum);
         $exhausted_lookahead = count($sessions) < self::OPTION_SESSION_LOOKAHEAD;
 
@@ -711,9 +771,29 @@ class Fields
     {
         // Options
         $title = $options['title'] ?? esc_html__('Next', 'daytidy');
-        $prev_title = $options['prev_title'] ?? esc_html__('Prev', 'daytidy');
         $step = $options['step'] ?? '';
         $next = $options['next'] ?? true;
+        $next_step = $next ? $this->booking->getNextStep($step) : '';
+        $previous_step = $this->booking->getPreviousStep($step);
+        $prev_title = $options['prev_title'] ?? '';
+
+        if (!isset($options['title']) && $next_step !== '')
+        {
+            $title = sprintf(
+                /* translators: %s: next booking step label. */
+                __('Continue to %s', 'daytidy'),
+                BookingSteps::label($next_step, $this->offering)
+            );
+        }
+
+        if (!isset($options['prev_title']) && $previous_step !== '')
+        {
+            $prev_title = sprintf(
+                /* translators: %s: previous booking step label. */
+                __('Back to %s', 'daytidy'),
+                BookingSteps::label($previous_step, $this->offering)
+            );
+        }
 
         return self::view()->render('booking.module.fields.submit', [
             'booking' => $this->booking,
@@ -721,6 +801,7 @@ class Fields
             'request' => $this->request,
             'title' => $title,
             'prev_title' => $prev_title,
+            'previous_step' => $previous_step,
             'step' => $step,
             'next' => $next,
         ]);

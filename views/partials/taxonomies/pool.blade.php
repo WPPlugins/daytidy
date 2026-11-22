@@ -13,11 +13,14 @@
         return isset($term['id']) && term_exists((int) $term['id']) !== null;
     }));
     $has_selected_terms = count($values) > 0;
-    $empty_state_message = sprintf(
-        $has_available_terms
-            ? __('No %s selected yet.', 'daytidy')
-            : __('No %s exist yet. Use the Add New button to create one first.', 'daytidy'),
-        $taxonomy->plural()
+    $plural_label = wp_strip_all_tags($taxonomy->plural());
+    $plural_label_lower = function_exists('mb_strtolower') ? mb_strtolower($plural_label, 'UTF-8') : strtolower($plural_label);
+    // translators: %s is the lowercase plural taxonomy label, such as hosts or categories.
+    $empty_selected_message = sprintf(__('No %s have been selected yet.', 'daytidy'), $plural_label_lower);
+    $empty_state_message = $has_available_terms ? $empty_selected_message : sprintf(
+        // translators: %s is the lowercase plural taxonomy label, such as hosts or categories.
+        __('No %s are available yet. Click Add New to create one.', 'daytidy'),
+        $plural_label_lower
     );
 
 @endphp
@@ -31,9 +34,10 @@
     data-message=".daytidy-taxonomy-pool-message"
     data-success-message=".daytidy-taxonomy-pool-success-message"
     data-field-name="daytidy[{{ $taxonomy->TAX }}]"
-    data-empty-selected-message="{{ esc_attr(sprintf(esc_html__('No %s selected yet.', 'daytidy'), $taxonomy->plural())) }}"
-    data-empty-message="{{ esc_attr($has_available_terms ? sprintf(esc_attr__('No %s selected yet.', 'daytidy'), $taxonomy->plural()) : '') }}"
+    data-empty-selected-message="{{ esc_attr($empty_selected_message) }}"
+    data-empty-message="{{ esc_attr($has_available_terms ? $empty_selected_message : '') }}"
 >
+    <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][__present]" value="1">
     @if (isset($heading))
         <div class="daytidy-vertical-tab-intro {{ \DayTidy\Html::get_daytidy_class('vertical-tab-intro') }}">
             <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--lg') }} daytidy-taxonomy-pool-heading">{{ $heading }}</h3>
@@ -119,14 +123,14 @@
     <div class="daytidy-row daytidy-taxonomy-pool-selected">
         <div class="daytidy-col-12 daytidy-taxonomy-pool-list-wrapper">
             @if (count($values))
-                <ul class="daytidy-pool daytidy-taxonomy-pool-list" id="{{ $taxonomy->TAX }}-pool" data-empty-message="{{ esc_attr($has_available_terms ? sprintf(esc_attr__('No %s selected yet.', 'daytidy'), $taxonomy->plural()) : '') }}">
+                <ul class="daytidy-pool daytidy-taxonomy-pool-list" id="{{ $taxonomy->TAX }}-pool" data-empty-message="{{ esc_attr($has_available_terms ? $empty_selected_message : '') }}">
                     @foreach ($values as $term)
                         @continue(!term_exists((int) $term['id']))
                         <li data-id="{{ $term['id'] }}" class="{{ $term['primary'] ? 'daytidy-taxonomy-pool-item-primary' : '' }} daytidy-hover-able">
                             <div class="daytidy-row">
                                 <div class="daytidy-col-9">
                                     <span class="daytidy-sortable-handle"><span class="wui daytidy-icon-scope"><span class="wui-icon {{ \DayTidy\Html::get_daytidy_class('icon') }} wui-icon--move"></span></span></span>
-                                    {{ get_term($term['id'])->name }}
+                                    {!! esc_html(get_term($term['id'])->name) !!}
                                 </div>
                                 <div class="daytidy-col-3 daytidy-text-end daytidy-need-hover">
                                     <input type="hidden" name="daytidy[{{ $taxonomy->TAX }}][{{ $term['id'] }}][id]" value="{!! esc_attr($term['id']) !!}">
@@ -139,7 +143,7 @@
                     @endforeach
                 </ul>
             @else
-                <ul class="daytidy-pool daytidy-taxonomy-pool-list" id="{{ $taxonomy->TAX }}-pool" data-empty-message="{{ esc_attr($has_available_terms ? sprintf(esc_attr__('No %s selected yet.', 'daytidy'), $taxonomy->plural()) : '') }}"></ul>
+                <ul class="daytidy-pool daytidy-taxonomy-pool-list" id="{{ $taxonomy->TAX }}-pool" data-empty-message="{{ esc_attr($has_available_terms ? $empty_selected_message : '') }}"></ul>
             @endif
         </div>
     </div>

@@ -7,6 +7,8 @@ use DayTidy\Assets;
 use DayTidy\Bar;
 use DayTidy\Capabilities;
 use DayTidy\Shortcode as BaseShortcode;
+use DayTidy\Widgets\Presentation;
+use DayTidy\Widgets\RenderContext;
 
 class Shortcode extends BaseShortcode
 {
@@ -29,8 +31,18 @@ class Shortcode extends BaseShortcode
         $this->renderer = new Renderer($this->urls);
     }
 
+    /** @param array<string, mixed> $attributes */
+    public static function renderWidget(RenderContext $context, array $attributes): string
+    {
+        if ($context->preview) return Presentation::placeholder(__('Customer Portal', 'daytidy'));
+
+        return (new self())->output();
+    }
+
     public function output(array $atts = []): string
     {
+        if (RenderContext::isPreview()) return Presentation::placeholder(__('Customer Portal', 'daytidy'));
+
         Assets::enqueueFrontend(['portal']);
         if (current_user_can(Capabilities::MANAGE_SETTINGS))
         {

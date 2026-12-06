@@ -114,7 +114,7 @@ class AdminBookingsStatusAjaxHandler extends AjaxHandler implements AjaxHandlerI
 
         if ($dimension === StateService::DIMENSION_PAYMENT)
         {
-            $status = PaymentStatus::normalize($status);
+            $status = PaymentStatus::normalize($status, '');
             if ($status === PaymentStatus::PAID) return $booking->paid($booking_id, $context);
             if ($status === PaymentStatus::PENDING) return $booking->paymentPending($booking_id, $context);
             if ($status === PaymentStatus::FAILED) return $booking->paymentFailed($booking_id, $context);
@@ -122,7 +122,7 @@ class AdminBookingsStatusAjaxHandler extends AjaxHandler implements AjaxHandlerI
             if ($status === PaymentStatus::REFUNDED) return $this->refund($booking_id, $booking, $context);
             if ($status === PaymentStatus::PARTIALLY_REFUNDED) return $booking->partiallyRefunded($booking_id, $context);
 
-            return $booking->unpaid($booking_id, $context);
+            return $status === PaymentStatus::UNPAID && $booking->unpaid($booking_id, $context);
         }
 
         return false;
@@ -150,7 +150,7 @@ class AdminBookingsStatusAjaxHandler extends AjaxHandler implements AjaxHandlerI
     private function allowedOptions(string $dimension): array
     {
         if ($dimension === StateService::DIMENSION_BOOKING) return $this->normalizeOptions(BookingStatus::options());
-        if ($dimension === StateService::DIMENSION_PAYMENT) return $this->normalizeOptions(PaymentStatus::options());
+        if ($dimension === StateService::DIMENSION_PAYMENT) return $this->normalizeOptions(PaymentStatus::editableOptions());
 
         return [];
     }

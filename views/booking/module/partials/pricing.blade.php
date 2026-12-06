@@ -1,5 +1,21 @@
 <?php defined('ABSPATH') || exit; ?>
 
+@php
+    if (!empty($deposit_terms)) {
+        $to_amount = static fn (int $minor): float => \DayTidy\Booking\DepositPolicy::amount($minor, $deposit_terms['currency']);
+        $totals = [
+            [__('Booking total', 'daytidy'), $to_amount($deposit_terms['total'])],
+            [__('Balance after payment', 'daytidy'), $to_amount($deposit_terms['total'] - $deposit_terms['upfront'])],
+            [__('Due now', 'daytidy'), $to_amount($deposit_terms['upfront'])],
+        ];
+    } else {
+        $totals = [
+            [__('Total Price', 'daytidy'), $pricing['total']],
+            [__('Payable', 'daytidy'), $pricing['payable']],
+        ];
+    }
+@endphp
+
 <div class="daytidy-booking-pricing">
     <div>
         <ul class="daytidy-ul">
@@ -13,14 +29,12 @@
     </div>
     <div>
         <ul class="daytidy-ul">
-            <li class="daytidy-booking-pricing-total">
-                <div class="daytidy-booking-pricing-title">{{ esc_html__('Total Price', 'daytidy') }}</div>
-                <div class="daytidy-booking-pricing-amount">{{ $price->setAmount($pricing['total'])->render() }}</div>
-            </li>
-            <li class="daytidy-booking-pricing-total">
-                <div class="daytidy-booking-pricing-title">{{ esc_html__('Payable', 'daytidy') }}</div>
-                <div class="daytidy-booking-pricing-amount">{{ $price->setAmount($pricing['payable'])->render() }}</div>
-            </li>
+            @foreach ($totals as [$label, $amount])
+                <li class="daytidy-booking-pricing-total">
+                    <div class="daytidy-booking-pricing-title">{{ $label }}</div>
+                    <div class="daytidy-booking-pricing-amount">{{ $price->setAmount($amount)->render() }}</div>
+                </li>
+            @endforeach
         </ul>
     </div>
 </div>

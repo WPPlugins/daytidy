@@ -22,6 +22,17 @@ use Webilia\WP\Helpers\Arr;
  */
 class Request
 {
+    /** @var stdClass[] */
+    private static array $renderRequests = [];
+
+    /** Use one widget's validated input for every booking form subrenderer. */
+    public static function withRenderRequest(stdClass $request, callable $render): string
+    {
+        self::$renderRequests[] = $request;
+        try { return $render(); }
+        finally { array_pop(self::$renderRequests); }
+    }
+
     /**
      * Get Booking Request
      *
@@ -29,6 +40,8 @@ class Request
      */
     public static function get(): ?stdClass
     {
+        if (self::$renderRequests) return clone self::$renderRequests[count(self::$renderRequests) - 1];
+
         // Request Object
         $request = new stdClass();
         $prefill = self::prefill();
@@ -70,7 +83,7 @@ class Request
     private static function submittedValues(array $data): array
     {
         $values = [];
-        foreach (['id', 'step', 'offering', 'date', 'time', 'method', 'coupon', 'skippable', 'gateway', 'prev', 'appointments_version', 'appointment_mode', 'appointment_action'] as $key)
+        foreach (['id', 'step', 'offering', 'date', 'time', 'method', 'coupon', 'skippable', 'gateway', 'prev', 'appointments_version', 'appointment_mode', 'appointment_action', 'deposit_quote', 'deposit_checkout_key'] as $key)
         {
             if (!isset($data[$key]) || !is_scalar($data[$key])) continue;
 

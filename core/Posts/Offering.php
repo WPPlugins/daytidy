@@ -24,6 +24,7 @@ class Offering extends PostType implements PostTypeInterface
     const PT = 'daytidy-offering';
     const EP = 801;
     private static bool $configurationPostWrite = false;
+    private ?int $preservedScheduleId = null;
 
     const NONCE = '_daytidy_nonce';
 
@@ -123,12 +124,14 @@ class Offering extends PostType implements PostTypeInterface
         try
         {
             // Core reads and can update post data before wp_insert_post_data runs.
-            (new WriteLock())->holdForRequest();
-            wp_cache_delete($id, 'posts');
-            wp_cache_delete($id, 'post_meta');
-            $post = get_post($id);
-            if (!$post || !EditorRevision::matches($_POST[EditorRevision::FIELD] ?? null, EditorRevision::quickOffering($post)))
-                throw new ServiceError('stale_revision');
+            (new WriteLock())->holdOfferingForRequest($id, static function () use ($id): void
+            {
+                wp_cache_delete($id, 'posts');
+                wp_cache_delete($id, 'post_meta');
+                $post = get_post($id);
+                if (!$post || !EditorRevision::matches($_POST[EditorRevision::FIELD] ?? null, EditorRevision::quickOffering($post)))
+                    throw new ServiceError('stale_revision');
+            });
         }
         catch (ServiceError $error)
         {
@@ -154,18 +157,28 @@ class Offering extends PostType implements PostTypeInterface
 
         try
         {
-            (new WriteLock())->holdForRequest();
-            $loader = $_GET['meta-box-loader-nonce'] ?? null;
-            $blockMetabox = !empty($_GET['meta-box-loader']) && is_string($loader)
-                && wp_verify_nonce(wp_unslash($loader), 'meta-box-loader');
-            $revision = $blockMetabox ? EditorRevision::blockOffering($id) : EditorRevision::offering($id, true);
-            if (!EditorRevision::matches($_POST[EditorRevision::FIELD] ?? null, $revision))
-                throw new ServiceError('stale_revision');
-            if (is_array($_POST['daytidy'] ?? null)) ConfigurationSchedule::validateEditorCalendar(wp_unslash($_POST['daytidy']));
+            (new WriteLock())->holdOfferingForRequest($id, static function () use ($id): void
+            {
+                $loader = $_GET['meta-box-loader-nonce'] ?? null;
+                $blockMetabox = !empty($_GET['meta-box-loader']) && is_string($loader)
+                    && wp_verify_nonce(wp_unslash($loader), 'meta-box-loader');
+                $revision = $blockMetabox ? EditorRevision::blockOffering($id) : EditorRevision::offering($id, true);
+                if (!EditorRevision::matches($_POST[EditorRevision::FIELD] ?? null, $revision))
+                    throw new ServiceError('stale_revision');
+                if (is_array($_POST['daytidy'] ?? null))
+                {
+                    $values = wp_unslash($_POST['daytidy']);
+                    if (!ConfigurationSchedule::preservesLegacyEditorSchedule($id, $values))
+                        ConfigurationSchedule::validateEditorCalendar($values);
+                }
+            });
         }
         catch (ServiceError $error)
         {
-            if (in_array($error->reason(), [ServiceError::INVALID_ARGUMENT, 'configuration_conflict'], true))
+            if ($error->reason() === 'schedule_limit_exceeded')
+                wp_die(esc_html__('The intraday schedule is too large. Shorten the range or reduce the number of occurrences.', 'daytidy'),
+                    '', ['response' => 400, 'back_link' => true]);
+            if (in_array($error->reason(), [ServiceError::INVALID_ARGUMENT, 'configuration_conflict', 'unsupported_mode'], true))
                 wp_die(esc_html__('The calendar schedule contains invalid or ambiguous local times. Review its dates and timezone.', 'daytidy'),
                     '', ['response' => 400, 'back_link' => true]);
             wp_die(esc_html__('The offering changed while you were editing. Reload the editor and review the current values before saving.', 'daytidy'),
@@ -182,7 +195,9 @@ class Offering extends PostType implements PostTypeInterface
             || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) return;
         (new WriteLock())->run(function () use ($post_id, $post): void
         {
-            parent::save($post_id, $post);
+            $preserved = $this->preservedScheduleId;
+            try { parent::save($post_id, $post); }
+            finally { $this->preservedScheduleId = $preserved; }
         });
     }
 
@@ -239,11 +254,17 @@ class Offering extends PostType implements PostTypeInterface
      */
     public function store(Post $entity, array $data): void
     {
-        // Store DateTime Values
-        (new ScheduleMetaboxFormHandler())->save($entity, $data);
+        $this->preservedScheduleId = ConfigurationSchedule::preservesLegacyEditorSchedule($entity->id(), $data)
+            ? $entity->id() : null;
+        if (!$this->preservesSchedule($entity->id())) (new ScheduleMetaboxFormHandler())->save($entity, $data);
 
         // Modules & Third Parties
         do_action('DayTidy/A__DayTidy/Posts/Offering__store/data', $entity, $data, $this);
+    }
+
+    public function preservesSchedule(int $id): bool
+    {
+        return $this->preservedScheduleId === $id;
     }
 
     public function entity(int $id): OfferingEntity

@@ -6,6 +6,7 @@ use DayTidy\Data\GeneralSettings;
 use DayTidy\Plugin\Profile;
 use DayTidy\Posts\Offering as OfferingPost;
 use DayTidy\SingleOffering\PageResolver;
+use DayTidy\Segments\Offering as OfferingSegment;
 use DayTidy\Interfaces\Segment as SegmentInterface;
 use Webilia\WP\Interfaces\Entity\Post as PostInterface;
 use Webilia\WP\Helpers\Arr;
@@ -68,8 +69,9 @@ abstract class Segment implements SegmentInterface
 
             Assets::enqueueFrontend([in_array($tag, ['daytidy-booking', 'daytidy-seg-booking'], true) ? 'booking' : 'single-offering']);
 
-            // Generate and Return Output
-            return Kses::page('<div class="wui daytidy-ui">' . $this->entity($atts)->output($atts) . '</div>');
+            $this->entity($atts);
+            $output = $this instanceof OfferingSegment ? $this->widgetOutput($atts) : $this->output($atts);
+            return Kses::page('<div class="wui daytidy-ui">' . $output . '</div>');
         });
     }
 
@@ -108,6 +110,8 @@ abstract class Segment implements SegmentInterface
      */
     public function entity(array $args): SegmentInterface
     {
+        $this->entity = null;
+
         // Get Entity ID from Arguments
         $post_id = Arr::ternary($args, 'id', 0);
 
@@ -141,7 +145,7 @@ abstract class Segment implements SegmentInterface
 
     private function targetOfferingId(): int
     {
-        $post_id = absint(wp_unslash($_GET[PageResolver::QUERY_OFFERING]));
+        $post_id = \DayTidy\Widgets\RenderContext::id($_GET[PageResolver::QUERY_OFFERING]);
         if ($post_id <= 0) return 0;
 
         if (get_post_type($post_id) !== OfferingPost::PT || get_post_status($post_id) !== 'publish') return 0;

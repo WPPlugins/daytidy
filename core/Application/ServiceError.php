@@ -29,4 +29,12 @@ final class ServiceError extends RuntimeException
     {
         return $this->reason;
     }
+
+    public function field(): ?string
+    {
+        $message = $this->getMessage();
+        return in_array($this->reason, ['invalid_argument', 'configuration_conflict', 'schedule_limit_exceeded'], true)
+            && $message !== $this->reason && preg_match('/^[a-z_][a-z0-9_.-]{0,100}$/D', $message)
+            ? $message : null;
+    }
 }

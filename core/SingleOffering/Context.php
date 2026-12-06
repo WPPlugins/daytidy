@@ -3,7 +3,7 @@ namespace DayTidy\SingleOffering;
 
 use DayTidy\Config as DayTidyConfig;
 use DayTidy\Entities\Offering as OfferingEntity;
-use DayTidy\Render\Price;
+use DayTidy\Widgets\Presentation;
 
 class Context
 {
@@ -66,16 +66,6 @@ class Context
      */
     public function pricingOptions(): array
     {
-        $options = [];
-
-        foreach ($this->offering->getOptions()->all() as $option)
-        {
-            $options[] = [
-                'title' => $option->title(),
-                'price' => (new Price($option->price()))->byOffering($this->offering)->render(),
-            ];
-        }
-
-        return $options;
+        return Presentation::pricingOptions($this->offering);
     }
 }

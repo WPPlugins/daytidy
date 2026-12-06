@@ -1688,17 +1688,17 @@
         },
         {
             "name": "webilia/connect",
-            "version": "v1.2.0",
-            "version_normalized": "1.2.0.0",
+            "version": "v1.2.2",
+            "version_normalized": "1.2.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/webilia/webilia-connect.git",
-                "reference": "27fdc7790a6ea9f8f9a0e4578bf5f819748a5f30"
+                "url": "git@github.com:webilia/webilia-connect.git",
+                "reference": "81bd320f743d2265329c9dc94d6449ddd3fd3b43"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webilia/webilia-connect/zipball/27fdc7790a6ea9f8f9a0e4578bf5f819748a5f30",
-                "reference": "27fdc7790a6ea9f8f9a0e4578bf5f819748a5f30",
+                "url": "https://api.github.com/repos/webilia/webilia-connect/zipball/81bd320f743d2265329c9dc94d6449ddd3fd3b43",
+                "reference": "81bd320f743d2265329c9dc94d6449ddd3fd3b43",
                 "shasum": ""
             },
             "require": {
@@ -1709,7 +1709,7 @@
             "require-dev": {
                 "phpunit/phpunit": "^9.6"
             },
-            "time": "2026-10-13T21:17:00+00:00",
+            "time": "2026-12-01T16:57:32+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1731,10 +1731,6 @@
                 "MIT"
             ],
             "description": "Webilia Connect SDK for WordPress products.",
-            "support": {
-                "source": "https://github.com/webilia/webilia-connect/tree/v1.2.0",
-                "issues": "https://github.com/webilia/webilia-connect/issues"
-            },
             "install-path": "../webilia/connect"
         },
         {
@@ -1775,17 +1771,17 @@
         },
         {
             "name": "webilia/wp",
-            "version": "v1.1.0",
-            "version_normalized": "1.1.0.0",
+            "version": "v1.2.4",
+            "version_normalized": "1.2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webilia/wp.git",
-                "reference": "7365f4434e6883ad239eafd1b162c7333ba91dc9"
+                "reference": "997de50548ca392f52ed29c882a711aac395704f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webilia/wp/zipball/7365f4434e6883ad239eafd1b162c7333ba91dc9",
-                "reference": "7365f4434e6883ad239eafd1b162c7333ba91dc9",
+                "url": "https://api.github.com/repos/webilia/wp/zipball/997de50548ca392f52ed29c882a711aac395704f",
+                "reference": "997de50548ca392f52ed29c882a711aac395704f",
                 "shasum": ""
             },
             "require": {
@@ -1799,9 +1795,9 @@
                 "szepeviktor/phpstan-wordpress": "^1.1"
             },
             "suggest": {
-                "webilia/ui": "^1.4 for opt-in announcement and deactivation UI"
+                "webilia/ui": "^1.5 for opt-in Demo Importer, Settings Panel, announcements and deactivation UI"
             },
-            "time": "2026-10-13T16:36:42+00:00",
+            "time": "2026-12-02T14:57:28+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1820,11 +1816,12 @@
                     "vendor/bin/phpcbf"
                 ],
                 "test": [
-                    "php tests/engagement.php && php tests/legacy-order.php"
+                    "php tests/engagement.php && php tests/private-announcements.php && php tests/private-announcements-wordpress.php && php tests/legacy-order.php && php tests/demo-import-batches.php && php tests/theme-tools.php && php tests/theme-tools-review.php && php tests/theme-tools-locks.php && php tests/theme-tools-locks-mysql.php && php tests/theme-tools-loading.php legacy-first && php tests/theme-tools-loading.php new-first && php tests/theme-tools-loading.php missing-ui && php tests/theme-tools-loading.php old-ui"
                 ]
             },
             "license": [
-                "MIT"
+                "MIT",
+                "GPL-2.0-or-later"
             ],
             "authors": [
                 {
@@ -1838,7 +1835,7 @@
             ],
             "description": "A handy set of libraries for WordPress developments.",
             "support": {
-                "source": "https://github.com/webilia/wp/tree/v1.1.0",
+                "source": "https://github.com/webilia/wp/tree/v1.2.4",
                 "issues": "https://github.com/webilia/wp/issues"
             },
             "install-path": "../webilia/wp"

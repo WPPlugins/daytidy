@@ -3,6 +3,7 @@ namespace DayTidy\Menu;
 
 use DayTidy\Posts\Booking;
 use DayTidy\Menu\Menus\AiAgents;
+use DayTidy\Menu\Menus\OfferingData;
 use DayTidy\Posts\Coupon;
 use DayTidy\Posts\Notification;
 use DayTidy\Posts\View;
@@ -28,7 +29,7 @@ class Selection implements Initiable
         global $current_screen;
         $post_type = $current_screen->post_type ?? '';
 
-        if (in_array($current_screen->id ?? '', ['admin_page_' . Resources::PAGE, 'admin_page_' . AiAgents::PAGE], true)) return 'daytidy';
+        if (in_array($current_screen->id ?? '', ['admin_page_' . Resources::PAGE, 'admin_page_' . AiAgents::PAGE, 'admin_page_' . OfferingData::PAGE], true)) return 'daytidy';
 
         // Don't do anything if the post type is not DayTidy Post Type
         if (!in_array($post_type, $this->postTypes(), true)) return $parent_file;
@@ -47,6 +48,7 @@ class Selection implements Initiable
 
         if (($current_screen->id ?? '') === 'admin_page_' . AiAgents::PAGE) return 'daytidy-settings';
         if (($current_screen->id ?? '') === 'admin_page_' . Resources::PAGE) return 'edit.php?post_type=' . Booking::PT;
+        if (($current_screen->id ?? '') === 'admin_page_' . OfferingData::PAGE) return 'edit.php?post_type=' . Offering::PT;
 
         // Don't do anything if the post type is not DayTidy Post Type
         if (!in_array($post_type, $this->postTypes(), true)) return $submenu_file;

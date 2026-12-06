@@ -31,7 +31,7 @@ class PageResolver
 
         $offering_id = (int) get_queried_object_id();
         if ($offering_id <= 0 || get_post_type($offering_id) !== Offering::PT) return;
-        if ($this->isGenerated($offering_id)) return;
+        if ($this->hasLocalPage($offering_id)) return;
 
         $url = $this->resolvedUrl($offering_id, $this->requestedSession($offering_id));
         if ($url !== '')
@@ -67,15 +67,14 @@ class PageResolver
         return $this->mode($offering_id) === Config::MODE_GENERATED;
     }
 
+    public function hasLocalPage(int $offering_id): bool
+    {
+        return in_array($this->mode($offering_id), [Config::MODE_GENERATED, Config::MODE_THEME], true);
+    }
+
     public function mode(int $offering_id): string
     {
-        $mode = Config::normalizeMode((string) get_post_meta($offering_id, Config::MODE_META, true), true);
-        if ($mode !== Config::MODE_INHERIT) return $mode;
-
-        $config = Config::global();
-        $global_mode = Config::normalizeMode((string) ($config['mode'] ?? Config::MODE_GENERATED), false);
-
-        return $global_mode === Config::MODE_INHERIT ? Config::MODE_GENERATED : $global_mode;
+        return Config::modeProjection($offering_id)['effective'];
     }
 
     public function viewUrl(int $offering_id, ?Session $session = null): string
@@ -84,16 +83,38 @@ class PageResolver
         $behavior = (string) ($config['view_link_behavior'] ?? Config::LINK_RESOLVED);
 
         if ($behavior === Config::LINK_PERMALINK) return $this->permalink($offering_id, $session);
-        if ($behavior === Config::LINK_HIDE && !$this->isGenerated($offering_id)) return '';
+        if ($behavior === Config::LINK_HIDE && !$this->hasLocalPage($offering_id)) return '';
 
         return $this->resolvedUrl($offering_id, $session);
     }
 
     public function resolvedUrl(int $offering_id, ?Session $session = null): string
     {
-        if ($this->isGenerated($offering_id)) return $this->permalink($offering_id, $session);
+        if ($this->hasLocalPage($offering_id)) return $this->permalink($offering_id, $session);
 
         return $this->targetUrl($offering_id, $session);
+    }
+
+    public function matchesLocalTarget(int $offering_id, int $page_id): bool
+    {
+        if ($page_id <= 0 || get_post_status($page_id) !== 'publish' || $this->hasLocalPage($offering_id)) return false;
+        $target = $this->target($offering_id);
+        if ($target['type'] === Config::TARGET_PAGE)
+            return get_post_type($page_id) === 'page' && $target['page_id'] === $page_id;
+        if ($target['type'] !== Config::TARGET_URL) return false;
+
+        $url = wp_parse_url($target['url']);
+        $page = wp_parse_url((string) get_permalink($page_id));
+        if (!is_array($url) || !is_array($page) || ($url['host'] ?? '') !== ($page['host'] ?? '')
+            || ($url['port'] ?? null) !== ($page['port'] ?? null)) return false;
+        if (rtrim($url['path'] ?? '/', '/') !== rtrim($page['path'] ?? '/', '/')) return false;
+
+        wp_parse_str($url['query'] ?? '', $target_query);
+        wp_parse_str($page['query'] ?? '', $page_query);
+        foreach ($page_query as $key => $value)
+            if (($target_query[$key] ?? null) !== $value) return false;
+
+        return true;
     }
 
     public function targetUrl(int $offering_id, ?Session $session = null): string

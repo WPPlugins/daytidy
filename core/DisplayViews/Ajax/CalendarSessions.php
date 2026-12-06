@@ -17,13 +17,16 @@ class CalendarSessions extends AjaxHandler implements AjaxHandlerInterface
 {
     private const MAX_RANGE_DAYS = 93;
 
-    public function __construct()
+    private bool $public_only;
+
+    public function __construct(bool $public_only = false)
     {
+        $this->public_only = $public_only;
         parent::__construct([
-            'action' => 'daytidy-view-calendar-offerings',
+            'action' => 'daytidy-view-calendar-offerings' . ($public_only ? '-public' : ''),
             'request_key' => 'daytidy',
             'guest' => true,
-            'nonce_action' => 'daytidy-view',
+            'nonce_action' => $public_only ? 'daytidy-view-public' : 'daytidy-view',
         ]);
     }
 
@@ -54,7 +57,7 @@ class CalendarSessions extends AjaxHandler implements AjaxHandlerInterface
         $max_end->modify('+' . self::MAX_RANGE_DAYS . ' days');
         if ($end > $max_end) $end = $max_end;
 
-        $view = (new Renderer())->view($view_id, $config);
+        $view = (new Renderer())->view($view_id, $config, $this->public_only);
         if (!$view instanceof FullCalendarView)
         {
             return AjaxResult::failure(esc_html__('View is not a full calendar.', 'daytidy'));
@@ -79,7 +82,8 @@ class CalendarSessions extends AjaxHandler implements AjaxHandlerInterface
     {
         $view_id = absint($data['view_id'] ?? 0);
 
-        if ($view_id <= 0 || get_post_type($view_id) !== View::PT || get_post_status($view_id) !== 'publish')
+        if ($view_id <= 0 || get_post_type($view_id) !== View::PT || get_post_status($view_id) !== 'publish'
+            || ($this->public_only && !\DayTidy\Widgets\RenderContext::publicPost($view_id, View::PT)))
         {
             return AjaxValidationResult::invalid([esc_html__('View is invalid.', 'daytidy')]);
         }

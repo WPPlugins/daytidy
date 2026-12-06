@@ -2,13 +2,15 @@
 
 @php
     $fields = \DayTidy\Forms\CustomFields::normalize($fields ?? []);
+    $next_field = $fields ? max(array_keys($fields)) + 1 : 0;
+    $fields = \DayTidy\Options\BookingForm::activeFields($fields);
 @endphp
 
 <div
     class="wui daytidy-ui daytidy-builder daytidy-form-builder"
     id="{{ $id }}"
     data-name="{{ $name }}"
-    data-next-field="{{ \Webilia\WP\Helpers\Arr::filled($fields) ? max(array_keys($fields)) + 1 : 0 }}"
+    data-next-field="{{ $next_field }}"
 >
     <div class="daytidy-row daytidy-builder-toolbar">
         <div class="daytidy-col-2 daytidy-form-builder-dropdown-wrapper">

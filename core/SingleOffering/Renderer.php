@@ -7,6 +7,8 @@ use DayTidy\Bar;
 use DayTidy\Capabilities;
 use DayTidy\Kses;
 use DayTidy\Posts\Offering;
+use DayTidy\Widgets\Presentation;
+use DayTidy\Widgets\Registry as Widgets;
 use DayTidy\SingleOffering\Styles\StyleInterface;
 use WP_Post;
 
@@ -16,6 +18,65 @@ class Renderer
     {
         add_filter('the_content', [$this, 'filterContent'], 20);
         add_filter('template_include', [$this, 'template'], 99);
+        add_filter('single_template_hierarchy', [$this, 'generatedHierarchy'], 20);
+    }
+
+    /**
+     * A template that lays out the current offering with DayTidy blocks belongs to Theme Template mode.
+     *
+     * @param string[] $templates
+     * @return string[]
+     */
+    public function generatedHierarchy(array $templates): array
+    {
+        if (is_admin() || !is_singular(Offering::PT) || !function_exists('get_block_templates')
+            || !function_exists('wp_is_block_theme') || !wp_is_block_theme()
+            || !(new PageResolver())->isGenerated((int) get_queried_object_id())) return $templates;
+
+        $prefix = 'single-' . Offering::PT;
+        $candidates = [];
+        foreach ($templates as $template)
+        {
+            $slug = basename($template, '.php');
+            if ($slug === $prefix || strpos($slug, $prefix . '-') === 0) $candidates[$slug] = $template;
+        }
+
+        if (!$candidates) return $templates;
+
+        foreach (get_block_templates(['slug__in' => array_keys($candidates)]) as $template)
+        {
+            if (isset($candidates[$template->slug]) && $this->usesOfferingLayout(parse_blocks($template->content)))
+                $templates = array_diff($templates, [$candidates[$template->slug]]);
+        }
+
+        return array_values($templates);
+    }
+
+    /**
+     * @param array<array<string, mixed>> $blocks
+     * @param array<int, bool> $visited
+     */
+    private function usesOfferingLayout(array $blocks, array $visited = []): bool
+    {
+        foreach ($blocks as $block)
+        {
+            $name = $block['blockName'] ?? '';
+            if (strpos($name, 'daytidy/') === 0 && empty($block['attrs']['offeringId']))
+            {
+                $widget = Widgets::get(substr($name, strlen('daytidy/')));
+                if ($widget && $widget->withOffering) return true;
+            }
+
+            if (!empty($block['innerBlocks']) && $this->usesOfferingLayout($block['innerBlocks'], $visited)) return true;
+
+            $ref = $name === 'core/block' ? (int) ($block['attrs']['ref'] ?? 0) : 0;
+            if ($ref <= 0 || isset($visited[$ref])) continue;
+            $pattern = get_post($ref);
+            if ($pattern && $pattern->post_type === 'wp_block' && $pattern->post_status === 'publish'
+                && $this->usesOfferingLayout(parse_blocks($pattern->post_content), $visited + [$ref => true])) return true;
+        }
+
+        return false;
     }
 
     public function template(string $template): string
@@ -79,6 +140,7 @@ class Renderer
         if (!$style instanceof StyleInterface) return $content;
 
         $context = new Context($offering_id, $config, $content);
+        $previous = Context::current();
         Context::set($context);
 
         try
@@ -87,7 +149,7 @@ class Renderer
         }
         finally
         {
-            Context::set(null);
+            Context::set($previous);
         }
 
         return apply_filters(
@@ -101,7 +163,7 @@ class Renderer
 
     private function shouldRender(): bool
     {
-        if (is_admin() || !is_singular(Offering::PT) || !is_main_query() || !in_the_loop()) return false;
+        if (Context::current() || Presentation::renderingDescription() || is_admin() || !is_singular(Offering::PT) || !is_main_query() || !in_the_loop()) return false;
 
         $post = get_post();
 

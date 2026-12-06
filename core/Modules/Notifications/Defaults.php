@@ -153,6 +153,17 @@ class Defaults
             ]);
         }
 
+        if ($trigger === Registry::TRIGGER_INSTALLMENT_RECEIVED)
+        {
+            return self::renderContent([
+                self::paragraph(__('We received a payment for your booking.', 'daytidy')),
+                self::field(__('Booking Ref', 'daytidy'), '{booking_ref}'),
+                self::field(__('Booking total', 'daytidy'), '{booking_total}'),
+                self::field(__('Payment received', 'daytidy'), '{installment_received}'),
+                self::field(__('Outstanding balance', 'daytidy'), '{booking_outstanding_balance}'),
+            ]);
+        }
+
         $blocks = self::bookerContent(
             $trigger,
             $context === Registry::CONTEXT_PRIMARY_BOOKER ? $include_portal_link : false

@@ -30,6 +30,7 @@ $daytidy-fe-include-font-face: true;
 @import 'core/components/content';
 @import 'core/components/scrollable-content';
 @import 'core/components/navigation/tabs';
+@import 'core/components/navigation/disclosure';
 @import 'core/components/navigation/list-filter';
 
 @include daytidy-fe-field-classes;

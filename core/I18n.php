@@ -8,7 +8,7 @@ use Webilia\WP\Interfaces\PluginProfile;
 
 class I18n implements Initiable
 {
-    protected ?PluginProfile $profile;
+    protected PluginProfile $profile;
 
     protected string $textdomain = 'daytidy';
 
@@ -43,6 +43,9 @@ class I18n implements Initiable
         {
             load_textdomain($this->textdomain, $path);
         }
+
+        $bundled = dirname($this->profile->basename()) . '/i18n/languages';
+        load_plugin_textdomain($this->textdomain, false, $bundled);
     }
 
     /**

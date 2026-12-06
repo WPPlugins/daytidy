@@ -33,7 +33,7 @@ final class A2aEndpoint
 
     private static function matches(string $route): bool
     {
-        return rtrim($route, '/') === '/' . Site::NAMESPACE . '/a2a';
+        return rtrim($route, '/') === '/' . Site::REST_NAMESPACE . '/a2a';
     }
 
     public function isolate(WP $wp): void
@@ -53,7 +53,7 @@ final class A2aEndpoint
     public function register(): void
     {
         if (!is_ssl()) return;
-        register_rest_route(Site::NAMESPACE, '/a2a', [
+        register_rest_route(Site::REST_NAMESPACE, '/a2a', [
             'methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => [$this, 'dispatch'],
             'show_in_index' => false,
         ]);

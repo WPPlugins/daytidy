@@ -4,6 +4,7 @@ namespace DayTidy\Booking;
 
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\BookingStatus;
+use DayTidy\Application\ServiceError;
 use DayTidy\Customer;
 use DayTidy\Db;
 use DayTidy\OfferingOptions\OfferingOption;
@@ -22,8 +23,10 @@ use DayTidy\Posts\Booking as BookingPost;
  */
 class Records
 {
+    private const OPEN_REGISTRATION = "`status` = '" . BookingPost::PENDING_REGISTRATION . "' AND `hold_until` > UNIX_TIMESTAMP()";
+    public const REGISTRATION_CAPACITY = self::OPEN_REGISTRATION . " AND `reserves_capacity` = 1";
     public const ACTIVE_CAPACITY = "(`status` IN ('publish', 'pending', 'draft', 'future', 'private')
-        OR (`status` = '" . BookingPost::PENDING_REGISTRATION . "' AND `hold_until` > UNIX_TIMESTAMP())) AND `reserves_capacity` = 1";
+        OR (" . self::OPEN_REGISTRATION . ")) AND `reserves_capacity` = 1";
 
     /**
      * @var array<string, string>
@@ -57,6 +60,8 @@ class Records
         $ids = [];
         foreach ($this->linePayloads($post, $draft ?? (new BookingEntity($post->ID))->getData()) as $payload)
         {
+            $required = $payload['required_resource_ids'] ?? [];
+            unset($payload['required_resource_ids']);
             $exists = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at'], $payload['appointment_id'] ?? null);
             if ($exists) continue;
 
@@ -65,7 +70,12 @@ class Records
             if ($hold_until > 0) $formats[] = '%d';
             $inserted = $this->db->insert('daytidy_booking_lines', $payload, $formats);
 
-            if ($inserted) $ids[] = $this->db->insertId();
+            if ($inserted)
+            {
+                $line = $this->db->insertId();
+                if ($required) (new SupplementalAllocations($this->db))->replace($line, $required);
+                $ids[] = $line;
+            }
         }
 
         return $ids;
@@ -99,6 +109,8 @@ class Records
         $keep_ids = [];
         foreach ($payloads as $payload)
         {
+            $required = $payload['required_resource_ids'] ?? [];
+            unset($payload['required_resource_ids']);
             $line_id = $this->existingLineId($post->ID, (int) $payload['option_id'], (string) $payload['session_starts_at'], $payload['appointment_id'] ?? null);
 
             if ($line_id > 0)
@@ -113,6 +125,7 @@ class Records
 
                 if ($updated === false) return false;
 
+                if ($payload['appointment_id'] !== null) (new SupplementalAllocations($this->db))->replace($line_id, $required);
                 $keep_ids[] = $line_id;
                 continue;
             }
@@ -120,7 +133,9 @@ class Records
             $inserted = $this->db->insert('daytidy_booking_lines', $payload, $this->linePayloadFormats());
             if (!$inserted) return false;
 
-            $keep_ids[] = $this->db->insertId();
+            $line_id = $this->db->insertId();
+            if ($required) (new SupplementalAllocations($this->db))->replace($line_id, $required);
+            $keep_ids[] = $line_id;
         }
 
         $this->deleteExcept($post->ID, $keep_ids);
@@ -151,6 +166,7 @@ class Records
         // Invalid Booking
         if (!($booking instanceof WP_Post)) return;
 
+        (new SupplementalAllocations($this->db))->deleteForBooking($booking->ID);
         $this->db->delete('daytidy_booking_lines', [
             'booking_post_id' => $booking->ID,
         ], [
@@ -371,6 +387,11 @@ class Records
             $payloads = [];
             foreach ($data->getAppointments() as $item)
             {
+                $option = $offering->getOptions()->get($item['option_id']);
+                $required = $item['required_resource_ids'] ?? [];
+                if ($option && $required !== $option->requiredResourceIds()) throw new ServiceError('inventory_unavailable');
+                if ($required && !(new CapacityLocks($this->db))->ownsResources($required))
+                    throw new ServiceError('temporarily_unavailable');
                 $unit = (new Draft())->setOffering($offering)->setBookingMethod(BookingMethods::SESSION_OPTION)
                     ->setOptions([$item['option_id'] => 1])->setSessions([$item['start']])->setResources([$item['option_id'] => $item['resource_id']]);
                 $unit->lockResourceAssignments(false);
@@ -378,6 +399,7 @@ class Records
                 {
                     $row['resource_id'] = $item['resource_id'] ?: null;
                     $row['appointment_id'] = $item['id'];
+                    $row['required_resource_ids'] = $required;
                     $payloads[] = $row;
                 }
             }
@@ -479,6 +501,7 @@ class Records
         }
 
         $placeholders = implode(',', array_fill(0, count($keep_ids), '%d'));
+        (new SupplementalAllocations($this->db))->deleteForBooking($booking_id, $keep_ids);
         $this->db->query($this->db->prepare(
             "DELETE FROM `#__daytidy_booking_lines`
             WHERE `booking_post_id` = %d

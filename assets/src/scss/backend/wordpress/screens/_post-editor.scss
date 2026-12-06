@@ -2,7 +2,7 @@
 
 // Apply the shared DayTidy frame to WordPress postboxes on owned editors.
 // The inner content of product metaboxes can still use its own layout.
-body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sortables > .postbox {
+body.daytidy-admin-screen:is(.post-php, .post-new-php):where(:not(.block-editor-page)) #poststuff .meta-box-sortables > .postbox {
   margin-block-end: var(--daytidy-space-8);
   border: 1px solid var(--daytidy-card-border-subtle-color);
   border-radius: var(--daytidy-radius-10);
@@ -72,7 +72,7 @@ body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sort
   }
 }
 
-body.daytidy-admin-screen:is(.post-php, .post-new-php) #poststuff .meta-box-sortables > .postbox.closed > .postbox-header {
+body.daytidy-admin-screen:is(.post-php, .post-new-php):where(:not(.block-editor-page)) #poststuff .meta-box-sortables > .postbox.closed > .postbox-header {
   border-block-end: 0;
   border-radius: calc(var(--daytidy-radius-10) - 1px);
 }

@@ -3,6 +3,7 @@ namespace DayTidy\Resources;
 
 use DayTidy\Application\ServiceError;
 use DayTidy\Booking\Records;
+use DayTidy\Booking\SupplementalAllocations;
 use DayTidy\Data\ResourceExceptionTypes;
 use DayTidy\Data\OptionCapacityBehaviors;
 use DayTidy\Data\ResourceScopes;
@@ -27,6 +28,7 @@ class AvailabilityEngine
     private Db $db;
     private bool $snapshot_enabled = false;
     private bool $appointment_scan = false;
+    private bool $configuration_only = false;
 
     public function forAppointments(): self
     {
@@ -72,6 +74,16 @@ class AvailabilityEngine
         return $engine;
     }
 
+    /** Test configured capacity before bookings and dated reductions consume it. */
+    public static function configurationSnapshot(): self
+    {
+        $engine = self::snapshot();
+        $engine->configuration_only = true;
+        return $engine;
+    }
+
+    public function checksBookingWindow(): bool { return !$this->configuration_only; }
+
     public function restrictSearchResource(int $resource_id): void
     {
         $this->search_resource_id = $resource_id;
@@ -111,6 +123,7 @@ class AvailabilityEngine
 
             if (!$option->requiresResource()) continue;
             foreach ($this->eligibleResources($offering, $option) as $resource) $resource_ids[$resource->id()] = $resource->id();
+            foreach ($option->requiredResourceIds() as $id) $resource_ids[$id] = $id;
         }
 
         $earliest = $latest = $latest_end = null;
@@ -127,7 +140,7 @@ class AvailabilityEngine
             $latest_end = $latest_end === null ? $session_end : max($latest_end, $session_end);
         }
 
-        if ($earliest === null || $latest === null || $latest_end === null) return true;
+        if ($this->configuration_only || $earliest === null || $latest === null || $latest_end === null) return true;
 
         $start = $end = null;
         foreach ($options as $option)
@@ -218,20 +231,13 @@ class AvailabilityEngine
             $until = max($until, $range[1]);
         }
 
-        $placeholders = implode(',', array_fill(0, count($load_ids), '%d'));
-        $capacity = Records::ACTIVE_CAPACITY;
         $columns = $search ? '0 AS booking_post_id, SUM(resource_units) AS resource_units' : 'booking_post_id, resource_units';
         $group = $search ? 'GROUP BY resource_id, session_starts_at, session_ends_at' : '';
         $limit = $search ? 'LIMIT ' . (self::SEARCH_RESERVATION_GROUPS + 1) : '';
-        $records = $this->db->getResults($this->db->prepare(
-            "SELECT `resource_id`, $columns, `session_starts_at`, `session_ends_at`
-            FROM `#__daytidy_booking_lines`
-            WHERE `resource_id` IN ($placeholders)
-            AND $capacity
-            AND `session_starts_at` < %s AND `session_ends_at` > %s
-            $group ORDER BY `session_starts_at` ASC $limit",
-            array_merge($load_ids, [$until, $from])
-        ));
+        $occupancy = (new SupplementalAllocations($this->db))->capacityQuery($load_ids, $from, $until);
+        $records = $this->db->getResults("SELECT resource_id, $columns, session_starts_at, session_ends_at
+            FROM ($occupancy) occupancy $group ORDER BY session_starts_at ASC $limit");
+        $this->requireSearchRead();
         if ($search)
         {
             $this->requireSearchRead();
@@ -256,6 +262,8 @@ class AvailabilityEngine
     /** @return mixed[] */
     public function optionRecords(AdventInterface $offering, OfferingOption $option, string $session): array
     {
+        if ($this->configuration_only) return [];
+
         $start = new DateTime($session, new DateTimeZone('UTC'));
         if ($option->bufferBeforeMinutes() > 0) $start->sub(new DateInterval('PT' . $option->bufferBeforeMinutes() . 'M'));
         $datetime = $start->format(DateTimeFormat::tech());
@@ -291,6 +299,30 @@ class AvailabilityEngine
         return $this->eligibleResources($offering, $option);
     }
 
+    /** @return list<Resource> */
+    public function requiredResourcesForOption(AdventInterface $offering, OfferingOption $option): array
+    {
+        $resources = [];
+        foreach ($option->requiredResourceIds() as $id)
+        {
+            $resource = $this->resource($id);
+            if ($resource && $resource->active() && ($resource->scope() === ResourceScopes::GLOBAL
+                || (ResourceScopes::enabled(ResourceScopes::OFFERING) && $resource->offeringId() === $offering->id())))
+                $resources[] = $resource;
+        }
+
+        return $resources;
+    }
+
+    private function requiredResourcesAvailable(AdventInterface $offering, OfferingOption $option, string $session, int $exclude): bool
+    {
+        $resources = $this->requiredResourcesForOption($offering, $option);
+        if (count($resources) !== count($option->requiredResourceIds())) return false;
+        foreach ($resources as $resource)
+            if ($this->resourceCapacity($offering, $resource, $option, $session, $exclude) < 1) return false;
+        return true;
+    }
+
     /**
      * Check the combined new occupancy, splitting at every appointment boundary.
      *
@@ -308,6 +340,8 @@ class AvailabilityEngine
             if (!$option) return false;
             [$start, $end] = $this->optionInterval($item_offering, $option, $item['start']);
             $groups[$id][] = [$start, $end, max(1, (int) ($item['resource_units'] ?? 1)), $item_offering];
+            foreach ($option->requiredResourceIds() as $required)
+                $groups[$required][] = [$start, $end, 1, $item_offering];
         }
 
         foreach ($groups as $id => $intervals)
@@ -384,6 +418,7 @@ class AvailabilityEngine
         $capacity = null;
         foreach ($sessions as $session)
         {
+            if (!$this->requiredResourcesAvailable($offering, $option, (string) $session, $exclude_booking_id)) return 0;
             $session_capacity = 0;
             foreach ($resources as $resource)
             {
@@ -507,6 +542,7 @@ class AvailabilityEngine
         int $exclude_booking_id = 0
     ): array
     {
+        if (!$this->requiredResourcesAvailable($offering, $option, $session, $exclude_booking_id)) return [];
         $available = [];
         foreach ($this->eligibleResources($offering, $option) as $resource)
         {
@@ -530,12 +566,13 @@ class AvailabilityEngine
         }
 
         $eligible_ids = $option->eligibleResourceIds();
+        $required = $option->requiredResourceIds();
         $selected = $this->search_resource_id;
-        if (!$eligible_ids && $selected === null) return $resources;
+        if (!$eligible_ids && !$required && $selected === null) return $resources;
 
-        return array_values(array_filter($resources, static function(Resource $resource) use ($eligible_ids, $selected): bool
+        return array_values(array_filter($resources, static function(Resource $resource) use ($eligible_ids, $required, $selected): bool
         {
-            return ($selected === null || $resource->id() === $selected)
+            return !in_array($resource->id(), $required, true) && ($selected === null || $resource->id() === $selected)
                 && (!$eligible_ids || in_array($resource->id(), $eligible_ids, true));
         }));
     }
@@ -574,6 +611,7 @@ class AvailabilityEngine
         if ($this->snapshot_enabled && isset($this->availability[$resource_id])) return $this->availability[$resource_id];
 
         $availability = $this->repository->availability($resource_id, true);
+        if ($this->configuration_only) $this->requireSearchRead();
         if ($this->snapshot_enabled) $this->availability[$resource_id] = $availability;
 
         return $availability;
@@ -585,6 +623,13 @@ class AvailabilityEngine
         if ($this->snapshot_enabled && isset($this->exceptions[$resource_id])) return $this->exceptions[$resource_id];
 
         $exceptions = $this->repository->exceptions($resource_id, null, null, true);
+        if ($this->configuration_only)
+        {
+            $this->requireSearchRead();
+            $exceptions = array_filter($exceptions, static fn(ExceptionPeriod $period): bool =>
+                $period->type() === ResourceExceptionTypes::AVAILABLE);
+        }
+
         if ($this->snapshot_enabled) $this->exceptions[$resource_id] = $exceptions;
 
         return $exceptions;
@@ -640,7 +685,7 @@ class AvailabilityEngine
 
         $capacity = $this->configuredIntervalCapacity($resource, $start, $end, $timezone,
             $this->resourceAvailability($resource->id()), $this->resourceExceptions($resource->id()));
-        if (!$capacity) return 0;
+        if (!$capacity || $this->configuration_only) return $capacity;
 
         return max(0, $capacity - $this->bookedCapacity($resource->id(), $start, $end, $exclude_booking_id));
     }
@@ -679,17 +724,15 @@ class AvailabilityEngine
             $this->resourceAvailability($resource->id()), $this->resourceExceptions($resource->id()));
 
         $range = $this->resource_record_ranges[$resource->id()] ?? null;
-        if ($this->snapshot_enabled && $range && $range[0] <= $start->format(DateTimeFormat::tech()) && $range[1] >= $end->format(DateTimeFormat::tech()))
+        if ($this->configuration_only) $records = [];
+        else if ($this->snapshot_enabled && $range && $range[0] <= $start->format(DateTimeFormat::tech()) && $range[1] >= $end->format(DateTimeFormat::tech()))
             $records = $this->resource_records[$resource->id()];
         else
         {
-            $capacity = Records::ACTIVE_CAPACITY;
-            $records = $this->db->getResults($this->db->prepare(
-                "SELECT session_starts_at, session_ends_at FROM `#__daytidy_booking_lines`
-                 WHERE resource_id = %d AND $capacity
-                 AND session_starts_at < %s AND session_ends_at > %s AND booking_post_id <> %d",
-                $resource->id(), $end->format(DateTimeFormat::tech()), $start->format(DateTimeFormat::tech()), $exclude_booking_id
-            ));
+            $occupancy = (new SupplementalAllocations($this->db))->capacityQuery([$resource->id()],
+                $start->format(DateTimeFormat::tech()), $end->format(DateTimeFormat::tech()), $exclude_booking_id);
+            $records = $this->db->getResults($occupancy);
+            $this->requireSearchRead();
         }
 
         foreach ($records as $record)
@@ -1053,33 +1096,10 @@ class AvailabilityEngine
             return max(0, absint($booked));
         }
 
-        $where = '';
-        $args = [
-            $resource_id,
-            $end->format(DateTimeFormat::tech()),
-            $start->format(DateTimeFormat::tech()),
-        ];
-
-        $exclude_booking_id = absint($exclude_booking_id);
-        if ($exclude_booking_id > 0)
-        {
-            $where = 'AND `booking_post_id` <> %d';
-            $args[] = $exclude_booking_id;
-        }
-
-        $capacity = Records::ACTIVE_CAPACITY;
-        $query = $this->db->prepare(
-            "SELECT COALESCE(SUM(`resource_units`), 0)
-            FROM `#__daytidy_booking_lines`
-            WHERE `resource_id` = %d
-            AND $capacity
-            AND `session_starts_at` < %s
-            AND `session_ends_at` > %s
-            $where",
-            $args
-        );
-
-        return max(0, absint($this->db->getVar($query)));
+        $occupancy = (new SupplementalAllocations($this->db))->capacityQuery([$resource_id], $from, $until, $exclude_booking_id);
+        $booked = $this->db->getVar("SELECT COALESCE(SUM(resource_units),0) FROM ($occupancy) occupancy");
+        $this->requireSearchRead();
+        return max(0, absint($booked));
     }
 
     private function timezone(AdventInterface $offering, Resource $resource): DateTimeZone

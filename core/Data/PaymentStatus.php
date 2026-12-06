@@ -6,6 +6,7 @@ class PaymentStatus
     const UNPAID = 'unpaid';
     const PENDING = 'pending';
     const PAID = 'paid';
+    const PARTIALLY_PAID = 'partially_paid';
     const FAILED = 'failed';
     const NOT_REQUIRED = 'not_required';
     const REFUNDED = 'refunded';
@@ -14,6 +15,7 @@ class PaymentStatus
     public static function label(string $status): string
     {
         if ($status === self::PAID) return esc_html__('Paid', 'daytidy');
+        if ($status === self::PARTIALLY_PAID) return esc_html__('Partially Paid', 'daytidy');
         if ($status === self::PENDING) return esc_html__('Pending', 'daytidy');
         if ($status === self::FAILED) return esc_html__('Failed', 'daytidy');
         if ($status === self::NOT_REQUIRED) return esc_html__('Not Required', 'daytidy');
@@ -37,6 +39,14 @@ class PaymentStatus
         return $options;
     }
 
+    /** @return array<string, string> */
+    public static function editableOptions(): array
+    {
+        $options = self::options();
+        unset($options[self::PARTIALLY_PAID]);
+        return $options;
+    }
+
     /**
      * @return string[]
      */
@@ -44,6 +54,7 @@ class PaymentStatus
     {
         return [
             self::PAID,
+            self::PARTIALLY_PAID,
             self::UNPAID,
             self::PENDING,
             self::FAILED,

@@ -30,7 +30,7 @@ final class A2aDiscovery
     public function register(): void
     {
         if (!self::ready()) return;
-        register_rest_route(Site::NAMESPACE, '/agent-card', [
+        register_rest_route(Site::REST_NAMESPACE, '/agent-card', [
             'methods' => 'GET, HEAD', 'permission_callback' => '__return_true', 'callback' => [$this, 'restCard'],
             'show_in_index' => false,
         ]);
@@ -56,7 +56,7 @@ final class A2aDiscovery
     /** @param mixed $response */
     public function headers(bool $served, $response, WP_REST_Request $request, WP_REST_Server $server): bool
     {
-        if ($served || rtrim($request->get_route(), '/') !== '/' . Site::NAMESPACE . '/agent-card') return $served;
+        if ($served || rtrim($request->get_route(), '/') !== '/' . Site::REST_NAMESPACE . '/agent-card') return $served;
         $status = $response instanceof WP_REST_Response ? $response->get_status() : 404;
         $server->send_header('Cache-Control', in_array($status, [200, 304], true) ? self::CARD_CACHE : 'no-store');
         return $status === 304 || $request->get_method() === 'HEAD';

@@ -173,7 +173,7 @@ class Coupon extends PostType implements PostTypeInterface
         do_action('DayTidy/A__DayTidy/Posts/Coupon__store/data', $entity, $data, $this);
     }
 
-    private function validPeriod(string $period): bool
+    public function validPeriod(string $period): bool
     {
         $parts = explode(' - ', $period);
         if (count($parts) !== 2) return false;

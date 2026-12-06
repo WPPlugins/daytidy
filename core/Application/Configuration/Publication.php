@@ -4,15 +4,21 @@ namespace DayTidy\Application\Configuration;
 
 use DayTidy\Application\ConfigurationProjection;
 use DayTidy\Application\ConfigurationQueries;
+use DayTidy\Application\BookingFields;
+use DayTidy\Application\OfferingQueries;
 use DayTidy\Application\ServiceError;
 use DayTidy\Booking\CheckoutReservation;
+use DayTidy\Booking\Appointments;
 use DayTidy\Booking\Records;
 use DayTidy\Config;
 use DayTidy\Db;
+use DayTidy\Data\Gateways;
+use DayTidy\Data\OfferingTypes;
 use DayTidy\Entities\Offering as OfferingEntity;
 use DayTidy\Modules;
 use DayTidy\Posts\Offering;
 use DayTidy\Resources\AvailabilityEngine;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Verticals\Registry;
 
 final class Publication
@@ -79,6 +85,76 @@ final class Publication
             throw new ServiceError(ServiceError::FORBIDDEN);
     }
 
+    /** @return array<mixed> */
+    public function readiness(WriteAccess $actor, int $id): array
+    {
+        $actor->assertConfigurationRead();
+        $view = (new ConfigurationQueries($this->db))->offering($actor, $id, true)->projection();
+        $offering = new OfferingEntity($id, Config::general());
+        $engine = AvailabilityEngine::snapshot();
+        $blocking = [];
+        $warnings = [];
+        foreach ($view['warnings'] as $warning)
+        {
+            if (in_array($warning['code'], ['invalid_identifier', 'invalid_value', 'invalid_interval',
+                'invalid_quantity', 'missing_schedule', 'inconsistent_duration', 'unsupported_mode'], true)) $blocking[] = $warning;
+            else $warnings[] = $warning;
+        }
+
+        if (empty($view['title']['configured'])) $blocking[] = ['code' => 'missing_title', 'path' => 'title'];
+        if (!in_array($view['type']['effective'], Registry::enabled(Config::module('offering/core')), true))
+            $blocking[] = ['code' => 'vertical_unavailable', 'path' => 'type'];
+
+        $index = IntradaySchedule::read($offering);
+        $upcoming = $index ? $index->hasUpcoming() : $this->db->getVar($this->db->prepare(
+            'SELECT id FROM #__daytidy_sessions WHERE offering_id=%d AND starts_at_utc>=UTC_TIMESTAMP() LIMIT 1', $id
+        ));
+        $this->transaction->check();
+        if (!$upcoming) $blocking[] = ['code' => 'schedule_exhausted', 'path' => 'schedule'];
+        if (Modules::enabled('booking/core'))
+        {
+            $options = $offering->getOptions()->all();
+            if (!$options) $blocking[] = ['code' => 'missing_options', 'path' => 'options'];
+            $priced = false;
+            $appointments = Appointments::enabled($offering, $offering->getBookingMethod());
+            $checkAvailability = [];
+            foreach ($options as $option)
+            {
+                $path = 'options.' . $option->id();
+                $validDuration = !$appointments || $option->durationMinutes() > 0;
+                $hasPrimary = $option->requiresResource() && $engine->resourcesForOption($offering, $option);
+                $hasRequired = count($engine->requiredResourcesForOption($offering, $option)) === count($option->requiredResourceIds());
+                if (!$validDuration)
+                    $blocking[] = ['code' => 'service_duration_required', 'path' => $path . '.duration'];
+                if ($option->requiresResource() && !$hasPrimary)
+                    $blocking[] = ['code' => 'resource_not_eligible', 'path' => $path . '.eligible_resource_ids'];
+                if (!$hasRequired)
+                    $blocking[] = ['code' => 'resource_not_eligible', 'path' => $path . '.required_resource_ids'];
+                if ($validDuration && $hasPrimary && $hasRequired) $checkAvailability[] = $option;
+                $priced = $priced || $option->price() > 0;
+            }
+
+            if ($upcoming && $offering->getType() === OfferingTypes::APPOINTMENT)
+            {
+                foreach ((new OfferingQueries())->appointmentReadiness($offering, $checkAvailability) as $optionId => $code)
+                {
+                    $issue = ['code' => $code, 'path' => 'options.' . $optionId . '.availability'];
+                    if ($code === 'appointment_availability_impossible') $blocking[] = $issue;
+                    else $warnings[] = $issue;
+                }
+            }
+
+            if ($priced && !Gateways::paid()) $blocking[] = ['code' => 'payment_method_required', 'path' => 'payment'];
+            if ((new BookingFields($offering))->requiresBrowser())
+                $warnings[] = ['code' => 'browser_form_required', 'path' => 'booking_form'];
+        }
+
+        $coverage = IntradaySchedule::coverage($offering);
+        if ($coverage && $coverage['refill_at_utc'] <= gmdate('Y-m-d H:i:s'))
+            $warnings[] = ['code' => 'schedule_horizon_near', 'path' => 'schedule'];
+        return ['offering_id' => $id, 'ready' => !$blocking, 'blockers' => $blocking, 'warnings' => $warnings, 'schedule_coverage' => $coverage];
+    }
+
     /** @param array<string, mixed> $view */
     private function assertPublishable(int $id, array $view): void
     {
@@ -94,7 +170,8 @@ final class Publication
         $offering = new OfferingEntity($id, Config::general());
         $engine = new AvailabilityEngine(null, $this->db);
         foreach ($offering->getOptions()->all() as $option)
-            if ($option->requiresResource() && !$engine->resourcesForOption($offering, $option))
+            if (($option->requiresResource() && !$engine->resourcesForOption($offering, $option))
+                || count($engine->requiredResourcesForOption($offering, $option)) !== count($option->requiredResourceIds()))
                 throw new ServiceError('booking_conflict');
         $this->transaction->check();
     }

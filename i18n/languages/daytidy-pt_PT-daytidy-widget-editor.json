@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "pt_PT",
+        "plural-forms": "nplurals=2; plural=(n != 1);"
+      },
+      "Use the current offering": [
+        "Usar a oferta atual"
+      ],
+      "Select a saved view": [
+        "Selecionar uma visualização guardada"
+      ],
+      "Choices could not be loaded.": [
+        "Não foi possível carregar as opções."
+      ],
+      "The widget preview could not be loaded.": [
+        "Não foi possível carregar a prévia do widget."
+      ],
+      "DayTidy settings": [
+        "Configurações do DayTidy"
+      ]
+    }
+  }
+}

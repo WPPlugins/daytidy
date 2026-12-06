@@ -14,6 +14,11 @@ class OfferingOptions extends MetaboxForm implements FormInterface
     {
         // Options
         $options = $this->get($values);
+        $stored = $entity->meta_get('daytidy_offering_options', []);
+        foreach ($options as $id => &$option)
+            if (isset($stored[$id]['scheduling']['required_resource_ids']))
+                $option['scheduling']['required_resource_ids'] = $stored[$id]['scheduling']['required_resource_ids'];
+        unset($option);
 
         $this->storeOptions($entity, $options);
 
@@ -89,6 +94,7 @@ class OfferingOptions extends MetaboxForm implements FormInterface
             'buffer_after_minutes' => absint($raw['buffer_after_minutes'] ?? 0),
             'resource_selection_mode' => ResourceSelectionModes::normalize((string) ($raw['resource_selection_mode'] ?? ResourceSelectionModes::NONE)),
             'eligible_resource_ids' => $this->resourceIds($raw['eligible_resource_ids'] ?? []),
+            'required_resource_ids' => $this->resourceIds($raw['required_resource_ids'] ?? []),
             'capacity_behavior' => OptionCapacityBehaviors::normalize((string) ($raw['capacity_behavior'] ?? OptionCapacityBehaviors::OPTION_COUNT)),
         ];
     }

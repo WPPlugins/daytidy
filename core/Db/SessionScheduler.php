@@ -2,9 +2,11 @@
 namespace DayTidy\Db;
 
 use DayTidy\Application\ServiceError;
+use DayTidy\Booking\CapacityLocks;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\Sessions;
 use DayTidy\Posts\Offering;
+use DayTidy\Recurrence\IntradaySchedule;
 use Carbon\Carbon;
 use DateTimeZone;
 use Exception;
@@ -40,6 +42,19 @@ class SessionScheduler implements Initiable
      */
     public function cron(): void
     {
+        $rolling = (new PostQuery())
+            ->postTypes([Offering::PT])
+            ->metaQuery([IntradaySchedule::REFILL => ['key' => IntradaySchedule::REFILL, 'compare' => '<=',
+                'value' => gmdate('Y-m-d H:i:s'), 'type' => 'DATETIME']])
+            ->order(IntradaySchedule::REFILL . ' modified', 'ASC')
+            ->limit(20)
+            ->entities();
+        foreach ($rolling as $entity)
+        {
+            try { IntradaySchedule::refill($entity); }
+            catch (ServiceError $error) { do_action('DayTidy/A__IntradaySchedule__refill_failed', $entity->id(), $error->reason()); }
+        }
+
         /**
          * Get Offerings
          *
@@ -49,17 +64,21 @@ class SessionScheduler implements Initiable
         $entities = (new PostQuery())
             ->postTypes([Offering::PT])
             ->metaQuery([
-                'relation' => 'OR',
+                'relation' => 'AND',
+                ['key' => IntradaySchedule::META, 'compare' => 'NOT EXISTS'],
                 [
-                    'key' => 'daytidy_sessions_generated_until',
-                    'compare' => 'NOT EXISTS',
+                    'relation' => 'OR',
+                    [
+                        'key' => 'daytidy_sessions_generated_until',
+                        'compare' => 'NOT EXISTS',
+                    ],
+                    'daytidy_sessions_generated_until' => [
+                        'key' => 'daytidy_sessions_generated_until',
+                        'compare' => '<',
+                        'value' => Carbon::now('UTC')->addYears(7)->format('Y-m-d H:i:s'),
+                        'type' => 'DATETIME',
+                    ],
                 ],
-                'daytidy_sessions_generated_until' => [
-                    'key' => 'daytidy_sessions_generated_until',
-                    'compare' => '<',
-                    'value' => Carbon::now('UTC')->addYears(7)->format('Y-m-d H:i:s'),
-                    'type' => 'DATETIME'
-                ]
             ])
             ->order('daytidy_sessions_generated_until modified', 'ASC')
             ->limit(100)
@@ -68,17 +87,30 @@ class SessionScheduler implements Initiable
         // Append New Schedule
         foreach ($entities as $entity)
         {
-            // Frequency
-            $frequency = $entity->meta_get('daytidy_freq', RepeatTypes::CUSTOM);
-
-            // Maximum Sessions to Create
-            $maximum = $this->getMaximum($frequency);
-
-            // Reschedule Sessions for Custom Repeats
-            if ($frequency === RepeatTypes::CUSTOM) $this->reschedule($entity, $maximum);
-            // Append Sessions
-            else $this->append($entity, $maximum);
+            $lock = new CapacityLocks();
+            if (!$lock->acquireOffering($entity->id(), 0)) continue;
+            try
+            {
+                wp_cache_delete($entity->id(), 'post_meta');
+                if ($entity->meta_get(IntradaySchedule::META, null) !== null) continue;
+                $this->scheduleLegacy($entity);
+            }
+            finally { $lock->release(); }
         }
+    }
+
+    private function scheduleLegacy(AdventInterface $entity): void
+    {
+        // Frequency
+        $frequency = $entity->meta_get('daytidy_freq', RepeatTypes::CUSTOM);
+
+        // Maximum Sessions to Create
+        $maximum = $this->getMaximum($frequency);
+
+        // Reschedule Sessions for Custom Repeats
+        if ($frequency === RepeatTypes::CUSTOM) $this->reschedule($entity, $maximum);
+        // Append Sessions
+        else $this->append($entity, $maximum);
     }
 
     /**
@@ -138,6 +170,16 @@ class SessionScheduler implements Initiable
      */
     public function schedule(AdventInterface $entity, int $maximum = 50, ?string $date = null, bool $checked = false, bool $includeStart = false): bool
     {
+        $intraday = IntradaySchedule::read($entity);
+        if ($intraday)
+        {
+            $ranges = $intraday->first($maximum);
+            IntradaySchedule::insert($entity, new Db(), $ranges);
+            $last = end($ranges);
+            if ($last) $entity->meta_save('daytidy_sessions_generated_until', $last[0]);
+            return (bool) $ranges;
+        }
+
         // Get Sessions
         $sessions = Sessions::getByRecurrence($entity, $maximum, $date, $includeStart);
 

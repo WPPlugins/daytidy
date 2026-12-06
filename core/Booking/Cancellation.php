@@ -109,7 +109,8 @@ class Cancellation
         $after = static function () use ($booking_id, $context, $payment_status): void
         {
             do_action('DayTidy/A__DayTidy/Booking/Cancellation__capacity_released/after', $booking_id, $context);
-            if (!in_array($context['source'], ['agent', 'owner_ability'], true) && in_array($payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true))
+            if (!DepositPayments::terms($booking_id) && !in_array($context['source'], ['agent', 'owner_ability'], true)
+                && in_array($payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true))
                 do_action('DayTidy/A__DayTidy/Booking/Cancellation__payment_refund/after', $booking_id, $context, $payment_status);
             do_action('DayTidy/A__DayTidy/Booking/Cancellation__cancel/after', $booking_id, $context);
         };

@@ -268,8 +268,17 @@ class Steps
         }
 
         // Payment Gateways
+        $deposit = \DayTidy\Booking\DepositPolicy::quote($this->offering, $pricing);
         $gateways = Gateways::paid();
-        if (apply_filters('DayTidy/F__DayTidy/Booking/Form/Steps__cartGatewayActive/active', false))
+        if ($deposit)
+        {
+            $gateways = array_filter($gateways, static function (Gateway $gateway) use ($deposit): bool
+            {
+                return $gateway instanceof \DayTidy\Interfaces\PaymentGateway\Offline
+                    || (empty($deposit['invalid']) && $gateway instanceof \DayTidy\Interfaces\PaymentGateway\Installments);
+            });
+        }
+        else if (apply_filters('DayTidy/F__DayTidy/Booking/Form/Steps__cartGatewayActive/active', false))
         {
             $gateways = array_filter($gateways, function ($gateway)
             {
@@ -289,6 +298,7 @@ class Steps
             'coupon_enabled' => $coupon_enabled,
             'applied_coupon' => $applied_coupon,
             'gateways' => $gateways,
+            'deposit' => $deposit,
             'steps' => $this,
         ] + $this->selectionDetails());
     }

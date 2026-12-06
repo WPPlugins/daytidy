@@ -7,6 +7,7 @@ use DayTidy\AgentAccess\GuestPayments;
 use DayTidy\AgentAccess\Store;
 use DayTidy\Booking\Booking;
 use DayTidy\Booking\Draft;
+use DayTidy\Booking\DepositPolicy;
 use DayTidy\Booking\StateService;
 use DayTidy\Booking\Transaction;
 use DayTidy\Config;
@@ -56,13 +57,14 @@ final class BookingCommands
             throw $error;
         }
 
+        $deposit = $this->deposit($draft, $transaction);
         $fields = new BookingFields($offering);
         $browser = $fields->requiresBrowser() || ($fields->takesParticipants() && $draft->getTotalOptions() > 100);
 
         $snapshot = [
             'quote_id' => bin2hex(random_bytes(16)),
             'expires_at' => BookingSelection::timestamp(new DateTimeImmutable('+10 minutes')),
-            'pricing' => $this->pricing($transaction),
+            'pricing' => $this->pricing($transaction, $deposit),
             'cancellation_policy' => $this->policy(),
             'reserves_capacity' => false,
             'participant_rows' => $browser ? [] : $fields->participantRows($draft)[0],
@@ -73,6 +75,7 @@ final class BookingCommands
             $reason = null;
             if ($fields->requiresBrowser() || ($fields->takesParticipants() && $draft->getTotalOptions() > 100))
                 $reason = 'form_unsupported';
+            else if ($deposit) $reason = 'payment_method_unsupported';
             else if (!$gateway instanceof Free && $gateway->key() !== Gateways::ONSITE)
             {
                 $payment = $gateway->key() === Gateways::STRIPE
@@ -148,7 +151,7 @@ final class BookingCommands
         if ($normalized->toArray() !== $selection->toArray()
             || $quote->method() !== $draft->getBookingMethod()
             || $fields->participantRows($draft)[0] !== $snapshot['participant_rows']
-            || $this->pricing($transaction) !== $snapshot['pricing']
+            || $this->pricing($transaction, $this->deposit($draft, $transaction)) !== $snapshot['pricing']
             || $this->policy()['version_hash'] !== $snapshot['cancellation_policy']['version_hash'])
             throw new ServiceError(ServiceError::QUOTE_STALE);
         $fields->apply($draft, $form, $participants, $email);
@@ -192,13 +195,13 @@ final class BookingCommands
                     && !hash_equals($operation->fieldsHash(), $fields->configurationHash()))
                     throw new ServiceError(ServiceError::QUOTE_STALE);
                 $transaction = $this->price($current, $selection->gateway(), true);
-                if (!$this->supportsGuestGateway($transaction))
+                if ($this->deposit($current, $transaction) || !$this->supportsGuestGateway($transaction))
                     throw new ServiceError(ServiceError::FEATURE_UNAVAILABLE);
                 if ($normalized->toArray() !== $selection->toArray()
                     || $quote->method() !== $current->getBookingMethod()
                     || $draft->getBookingMethod() !== $current->getBookingMethod()
                     || $fields->participantRows($current)[0] !== $snapshot['participant_rows']
-                    || $this->pricing($transaction) !== $snapshot['pricing']
+                    || $this->pricing($transaction, $this->deposit($current, $transaction)) !== $snapshot['pricing']
                     || $this->policy()['version_hash'] !== $snapshot['cancellation_policy']['version_hash'])
                     throw new ServiceError(ServiceError::QUOTE_STALE);
                 $draft->setOffering($offering);
@@ -240,8 +243,9 @@ final class BookingCommands
             throw new ServiceError(ServiceError::INVENTORY_UNAVAILABLE);
 
         $fields = new BookingFields($offering);
-        if ($normalized->toArray() !== $selection->toArray() || $draft->getBookingMethod() !== $quote->method()
-            || $this->pricing($this->price($draft, $selection->gateway(), true)) !== $snapshot['pricing']
+        $transaction = $this->price($draft, $selection->gateway(), true);
+        if ($this->deposit($draft, $transaction) || $normalized->toArray() !== $selection->toArray() || $draft->getBookingMethod() !== $quote->method()
+            || $this->pricing($transaction) !== $snapshot['pricing']
             || $this->policy()['version_hash'] !== $snapshot['cancellation_policy']['version_hash']
             || !hash_equals($fieldsHash, $fields->configurationHash()))
             throw new ServiceError(ServiceError::QUOTE_STALE);
@@ -317,7 +321,7 @@ final class BookingCommands
     }
 
     /** @return array<string, string> */
-    private function pricing(Transaction $transaction): array
+    private function pricing(Transaction $transaction, array $deposit = []): array
     {
         $currency = $transaction->getCurrency();
         $source = $transaction->getPricing();
@@ -326,7 +330,20 @@ final class BookingCommands
             $pricing[$key] = Price::value((float) $source[$key], $currency);
         $pricing['total'] = Price::value($transaction->getPayable(), $currency);
 
+        if ($deposit)
+        {
+            $pricing['amount_due_now'] = Price::value(DepositPolicy::amount($deposit['upfront'], $currency), $currency);
+            $pricing['balance_after_payment'] = Price::value(DepositPolicy::amount($deposit['total'] - $deposit['upfront'], $currency), $currency);
+        }
         return $pricing;
+    }
+
+    private function deposit(Draft $draft, Transaction $transaction): array
+    {
+        if (!($transaction->getGateway() instanceof Online)) return [];
+        $terms = DepositPolicy::quote($draft->getOffering(), $transaction->getPricing());
+        if (!empty($terms['invalid'])) throw new ServiceError(ServiceError::FEATURE_UNAVAILABLE);
+        return $terms;
     }
 
     /** @return array{version_hash: string, summary: string, customer_cancellation_enabled: bool, cutoff_hours: int} */

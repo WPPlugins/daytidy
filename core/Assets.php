@@ -5,6 +5,7 @@ use Webilia\WP\Helpers\Arr;
 use Webilia\WP\Helpers\Str;
 use Webilia\WP\Interfaces\Initiable;
 use DayTidy\Plugin\Profile;
+use DayTidy\Admin\CommandSearch;
 use DayTidy\Admin\Screens;
 use DayTidy\Plugin\Engagement;
 use Webilia\UI\WordPress\Assets as UIAssets;
@@ -53,6 +54,7 @@ class Assets implements Initiable
     {
         // Include needed assets (CSS, JavaScript etc.) in the WordPress backend
         add_action('admin_enqueue_scripts', [$this, 'backend'], 0);
+        add_action('admin_enqueue_scripts', [$this, 'commandPalette'], 20);
 
         // Include needed assets (CSS, JavaScript etc.) in the WordPress frontend
         add_action('wp_enqueue_scripts', [$this, 'frontend'], 0);
@@ -394,6 +396,19 @@ class Assets implements Initiable
 
         // Include Add-on Assets
         do_action('DayTidy/A__DayTidy/Assets__backend/assets');
+    }
+
+    public function commandPalette(): void
+    {
+        if (!function_exists('wp_enqueue_command_palette_assets') || !wp_script_is('wp-core-commands', 'enqueued')) return;
+
+        $handle = 'daytidy-command-palette';
+        wp_enqueue_script($handle, self::url('dist/js/backend-command-palette.min.js'),
+            ['wp-core-commands', 'wp-data', 'wp-element', 'wp-api-fetch'], $this->version(), true);
+        wp_localize_script($handle, 'daytidyCommandPalette', [
+            'path' => '/' . CommandSearch::REST_NAMESPACE . CommandSearch::REST_ROUTE,
+            'nonce' => wp_create_nonce('wp_rest'),
+        ]);
     }
 
     private function bookingsBackend(): void

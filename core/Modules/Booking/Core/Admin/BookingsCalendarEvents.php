@@ -72,7 +72,7 @@ class BookingsCalendarEvents
     {
         return [
             StateService::DIMENSION_BOOKING => self::formatStatusOptions(BookingStatus::options()),
-            StateService::DIMENSION_PAYMENT => self::formatStatusOptions(PaymentStatus::options()),
+            StateService::DIMENSION_PAYMENT => self::formatStatusOptions(PaymentStatus::editableOptions()),
         ];
     }
 
@@ -574,12 +574,14 @@ class BookingsCalendarEvents
 
     /**
      * @param array<string, mixed> $state
-     * @return array{label: string, value: string, control: array{dimension: string, value: string}}
+     * @return array{label: string, value: string, control?: array{dimension: string, value: string}}
      */
     private function statusDetail(string $dimension, string $label, array $state): array
     {
         $statuses = self::statusPayloadFromState($state)['statuses'];
         $status = $statuses[$dimension] ?? ['value' => '', 'label' => 'N/A'];
+        if ($dimension === StateService::DIMENSION_PAYMENT && $status['value'] === PaymentStatus::PARTIALLY_PAID)
+            return $this->detail($label, $status['label']);
 
         return $this->detail($label, $status['label'], [
             'dimension' => $dimension,

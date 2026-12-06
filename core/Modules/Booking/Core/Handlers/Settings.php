@@ -141,7 +141,7 @@ class Settings extends Form
             ]),
             new Pages([
                 'label' => esc_html__('Customer Portal Page', 'daytidy'),
-                'description' => esc_html__('Select the page that contains the [daytidy-customer-portal] shortcode.', 'daytidy'),
+                'description' => esc_html__('Select the page that contains the Customer Portal block or the [daytidy-customer-portal] shortcode.', 'daytidy'),
                 'id' => 'daytidy_customer_portal_page_id',
                 'name' => 'daytidy[modules][booking][' . PortalSettings::PAGE_ID . ']',
                 'value' => $portal_page_id,
@@ -216,7 +216,7 @@ class Settings extends Form
         $page_id = absint($options[PortalSettings::PAGE_ID] ?? 0);
         if ($page_id && !$this->isValidPortalPage($page_id))
         {
-            $results->addError(esc_html__('Customer portal page should be a published WordPress page containing the [daytidy-customer-portal] shortcode.', 'daytidy'));
+            $results->addError(esc_html__('Customer portal page should be a published WordPress page containing the Customer Portal block or the [daytidy-customer-portal] shortcode.', 'daytidy'));
         }
 
         $cutoff = absint($options[PortalSettings::CANCELLATION_CUTOFF_HOURS] ?? PortalSettings::DEFAULT_CUTOFF_HOURS);

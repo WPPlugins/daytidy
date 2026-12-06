@@ -3,6 +3,7 @@
 namespace DayTidy\Application\Configuration;
 
 use DayTidy\Application\ServiceError;
+use DayTidy\Application\Owner\SetupCatalog;
 use DayTidy\Db;
 use DayTidy\Modules;
 use DayTidy\Modules\Offering\Core\Handlers\TaxonomyPoolMetabox;
@@ -53,7 +54,8 @@ final class OfferingTaxonomies
                 'hierarchical' => $taxonomy->hierarchical, 'primary' => self::TAXONOMIES[$name][1] !== null,
                 'multiple' => $name !== self::CATEGORY || Modules::enabled('offering/multiple_category'),
                 'can_assign' => current_user_can($taxonomy->cap->assign_terms),
-                'can_create' => !in_array($name, self::PRO, true) && current_user_can($taxonomy->cap->edit_terms),
+                'can_create' => current_user_can($taxonomy->cap->edit_terms),
+                'supported_fields' => (new SetupCatalog())->termKeys($name),
             ];
         }
 
@@ -76,7 +78,7 @@ final class OfferingTaxonomies
         if ($action === 'create' && in_array($name, self::PRO, true))
             Input::invalid('taxonomy', ServiceError::FEATURE_UNAVAILABLE);
         $allowed = $action === 'read' ? self::canRead($taxonomy)
-            : current_user_can($action === 'create' ? $taxonomy->cap->edit_terms : $taxonomy->cap->assign_terms);
+            : current_user_can(in_array($action, ['create', 'create_standalone', 'edit'], true) ? $taxonomy->cap->edit_terms : $taxonomy->cap->assign_terms);
         if (!$allowed) throw new ServiceError(ServiceError::FORBIDDEN);
         return $taxonomy;
     }
@@ -107,9 +109,19 @@ final class OfferingTaxonomies
     public static function term(WP_Term $term): array
     {
         return Input::siteReference((int) $term->term_id) + [
-            'name' => $term->name, 'slug' => $term->slug,
+            'name' => self::displayName($term->name), 'slug' => $term->slug,
             'parent' => $term->parent ? Input::siteReference((int) $term->parent) : null,
         ];
+    }
+
+    public static function databaseText(string $field, string $text, string $taxonomy, int $id = 0): string
+    {
+        return wp_unslash(sanitize_term_field($field, wp_slash($text), $id, $taxonomy, 'db'));
+    }
+
+    public static function displayName(string $name): string
+    {
+        return wp_specialchars_decode($name, ENT_QUOTES);
     }
 
     /**
@@ -117,20 +129,26 @@ final class OfferingTaxonomies
      * @param mixed $value
      * @return array<mixed>
      */
-    public static function definition($value): array
+    public static function definition($value, bool $standalone = false): array
     {
-        $data = Input::object($value, ['taxonomy', 'name', 'slug', 'description', 'parent'], 'term');
-        $taxonomy = self::requireTaxonomy($data['taxonomy'] ?? null, 'create');
-        $name = Input::name($data['name'] ?? null, 'term.name');
+        $data = Input::object($value, ['taxonomy', 'name', 'slug', 'description', 'parent', 'fields'], 'term');
+        $taxonomy = self::requireTaxonomy($data['taxonomy'] ?? null, $standalone ? 'create_standalone' : 'create');
+        $catalog = new SetupCatalog();
+        $fields = $catalog->newTermFields($taxonomy->name, $data['fields'] ?? []);
+        $inputName = Input::name($data['name'] ?? null, 'term.name');
+        $name = self::databaseText('name', $inputName, $taxonomy->name);
+        if ($name === '' || strlen($name) > 200) Input::invalid('term.name');
         $slug = $data['slug'] ?? null;
         if (array_key_exists('slug', $data)
             && (!is_string($slug) || $slug === '' || strlen($slug) > 190 || sanitize_title($slug) !== $slug))
             Input::invalid('term.slug');
         $description = $data['description'] ?? null;
+        $inputDescription = null;
         if (array_key_exists('description', $data))
         {
             if (!is_string($description) || strlen($description) > 2048) Input::invalid('term.description');
-            $description = sanitize_textarea_field($description);
+            $inputDescription = sanitize_textarea_field($description);
+            $description = self::databaseText('description', $inputDescription, $taxonomy->name);
         }
 
         $parent = 0;
@@ -142,8 +160,10 @@ final class OfferingTaxonomies
             $parentTerm = self::getTerm($parent, $taxonomy->name);
         }
 
-        $terms = self::query(['taxonomy' => $taxonomy->name, 'name' => $name, 'parent' => $parent,
-            'hide_empty' => false, 'hierarchical' => false, 'number' => 2, 'cache_results' => false]);
+        $terms = self::query(['taxonomy' => $taxonomy->name, 'name' => wp_slash($inputName), 'parent' => $parent,
+            'hide_empty' => false, 'hierarchical' => false, 'number' => self::LIMIT + 1, 'cache_results' => false]);
+        if (count($terms) > self::LIMIT) Input::invalid('term.name', 'configuration_too_large');
+        $terms = array_values(array_filter($terms, static fn(WP_Term $term): bool => strtolower($term->name) === strtolower($name)));
         if (count($terms) > 1) Input::invalid('term.name', 'configuration_conflict');
         $existing = $terms[0] ?? null;
         if ($slug !== null)
@@ -162,9 +182,15 @@ final class OfferingTaxonomies
             'taxonomy' => $taxonomy->name, 'parent' => $parent,
         ]));
         if ($normalizedSlug === '' || strlen($normalizedSlug) > 200) Input::invalid('term.slug');
+        if ($existing)
+            foreach ($fields as $key => $value)
+                if (($catalog->termFields($taxonomy->name, (int) $existing->term_id)[$key] ?? null) !== $value)
+                    Input::invalid("term.fields.$key", 'configuration_conflict');
+
         return ['taxonomy' => $taxonomy->name, 'name' => $name, 'slug' => $normalizedSlug, 'description' => $description,
             'parent' => $parent, 'parent_term' => $parentTerm ? self::term($parentTerm) : null,
-            'existing' => $existing ? self::term($existing) : null];
+            'existing' => $existing ? self::term($existing) : null, 'fields' => $fields, 'standalone' => $standalone,
+            'input_name' => $inputName, 'input_description' => $inputDescription];
     }
 
     /**
@@ -172,7 +198,7 @@ final class OfferingTaxonomies
      */
     public static function saveTerm(array $term, Transaction $transaction, callable $trackTerm): int
     {
-        $taxonomy = self::requireTaxonomy($term['taxonomy'], 'create')->name;
+        $taxonomy = self::requireTaxonomy($term['taxonomy'], $term['standalone'] ? 'create_standalone' : 'create')->name;
         if ($term['parent'])
         {
             self::lockTerm($term['parent'], $taxonomy);
@@ -188,12 +214,15 @@ final class OfferingTaxonomies
             if (self::term($stored) !== $term['existing']
                 || ($term['description'] !== null && $stored->description !== $term['description']))
                 throw new ServiceError('stale_revision');
+            $fields = (new SetupCatalog())->termFields($taxonomy, $id);
+            foreach ($term['fields'] ?? [] as $key => $value)
+                if (($fields[$key] ?? null) !== $value) throw new ServiceError('stale_revision');
             return $id;
         }
 
         self::lockNewIdentity($term);
         $args = ['parent' => $term['parent'], 'slug' => $term['slug']];
-        if ($term['description'] !== null) $args['description'] = wp_slash($term['description']);
+        if ($term['input_description'] !== null) $args['description'] = wp_slash($term['input_description']);
         $created = null;
         $track = static function (int $id, int $taxonomyId, string $name) use ($taxonomy, $trackTerm, &$created): void
         {
@@ -202,7 +231,7 @@ final class OfferingTaxonomies
             if ($created === null) $created = $id;
         };
         add_action('create_term', $track, PHP_INT_MIN, 3);
-        try { $result = wp_insert_term(wp_slash($term['name']), $taxonomy, $args); }
+        try { $result = wp_insert_term(wp_slash($term['input_name']), $taxonomy, $args); }
         finally { remove_action('create_term', $track, PHP_INT_MIN); }
 
         $transaction->assertBoundary();
@@ -220,7 +249,8 @@ final class OfferingTaxonomies
         if ($stored->name !== $term['name'] || (int) $stored->parent !== $term['parent']
             || ($term['slug'] !== null && $stored->slug !== $term['slug'])
             || ($term['description'] !== null && $stored->description !== $term['description']))
-            throw new ServiceError('configuration_conflict');
+            throw new ServiceError('configuration_conflict', 'term');
+        if (!empty($term['fields'])) (new SetupCatalog())->saveTermFields($taxonomy, $id, $term['fields']);
         return $id;
     }
 
@@ -330,9 +360,11 @@ final class OfferingTaxonomies
      */
     public static function termPreview(array $term): array
     {
-        return ['effect' => $term['existing'] ? 'reuse' : 'create',
-            'taxonomy' => $term['taxonomy'], 'name' => $term['name'], 'slug' => $term['existing']['slug'] ?? $term['slug'],
+        $preview = ['effect' => $term['existing'] ? 'reuse' : 'create',
+            'taxonomy' => $term['taxonomy'], 'name' => self::displayName($term['name']), 'slug' => $term['existing']['slug'] ?? $term['slug'],
             'description' => $term['description'], 'parent' => $term['parent_term'], 'term' => $term['existing']];
+        if ($term['fields']) $preview['fields'] = (object) $term['fields'];
+        return $preview;
     }
 
     /**
@@ -538,13 +570,14 @@ final class OfferingTaxonomies
         ));
         if ($wpdb->last_error) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
         if ($slug) throw new ServiceError('stale_revision');
-        $name = $wpdb->get_var($wpdb->prepare(
-            "SELECT t.term_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id=t.term_id
+        $names = $wpdb->get_col($wpdb->prepare(
+            "SELECT t.name FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id=t.term_id
              WHERE t.name=%s AND tt.taxonomy=%s AND tt.parent=%d FOR UPDATE",
             $term['name'], $term['taxonomy'], $term['parent']
         ));
         self::checkQuery();
-        if ($name) throw new ServiceError('stale_revision');
+        foreach ($names as $name)
+            if (strtolower($name) === strtolower($term['name'])) throw new ServiceError('stale_revision');
     }
 
     private static function lockTerm(int $id, string $taxonomy): void

@@ -1,6 +1,8 @@
 <?php
 namespace DayTidy\Resources;
 
+use DayTidy\Booking\CapacityLocks;
+use DayTidy\Booking\Records;
 use DayTidy\Data\ResourceExceptionTypes;
 use DayTidy\Data\ResourceScopes;
 use DayTidy\Data\ResourceTypes;
@@ -219,9 +221,21 @@ class Repository
     {
         if ($id <= 0) return false;
 
-        if (!$this->deleteAvailability($id) || !$this->deleteException($id)) return false;
-
-        return $this->db->delete(self::RESOURCES_TABLE, ['id' => $id]) !== false;
+        $locks = new CapacityLocks($this->db);
+        if (!$locks->acquireResources([$id])) return false;
+        try
+        {
+            $capacity = Records::ACTIVE_CAPACITY;
+            $active = $this->db->getVar($this->db->prepare(
+                "SELECT a.line_id FROM #__daytidy_booking_resources a
+                 INNER JOIN #__daytidy_booking_lines l ON l.id=a.line_id
+                 WHERE a.resource_id=%d AND $capacity AND l.session_ends_at>UTC_TIMESTAMP() LIMIT 1", $id
+            ));
+            if ($active || $this->db->wpdb()->last_error) return false;
+            if (!$this->deleteAvailability($id) || !$this->deleteException($id)) return false;
+            return $this->db->delete(self::RESOURCES_TABLE, ['id' => $id]) !== false;
+        }
+        finally { $locks->release(); }
     }
 
     public function resource(int $id): ?Resource
@@ -243,7 +257,7 @@ class Repository
     public function configurationRows(string $collection, ?int $resource_id = null, ?int $limit = null, int $after = 0): array
     {
         $columns = [
-            'resources' => ['daytidy_resources', 'id,name,type,scope,offering_id,owner_user_id,timezone,capacity,active'],
+            'resources' => ['daytidy_resources', 'id,name,type,scope,offering_id,owner_user_id,timezone,capacity,active,description,image_id,wp_user_id'],
             'availability' => ['daytidy_resource_availability', 'id,resource_id,weekday,starts_at,ends_at,capacity,active'],
             'exceptions' => ['daytidy_resource_exceptions', 'id,resource_id,starts_at,ends_at,type,capacity,active'],
         ];

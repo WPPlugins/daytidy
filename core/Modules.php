@@ -78,11 +78,12 @@ class Modules
      * Check if a module is enabled
      *
      * @param string $key
+     * @param array<string, mixed>|null $config
      * @return bool
      */
-    public static function enabled(string $key): bool
+    public static function enabled(string $key, ?array $config = null): bool
     {
-        $config = Config::modules();
+        $config = $config ?? Config::modules();
 
         foreach (self::get() as $module)
         {

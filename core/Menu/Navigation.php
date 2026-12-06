@@ -4,6 +4,7 @@ namespace DayTidy\Menu;
 use DayTidy\Capabilities;
 use DayTidy\Interfaces\Menu;
 use DayTidy\Menu\Menus\AiAgents;
+use DayTidy\Menu\Menus\OfferingData;
 use DayTidy\Menu\Menus\Resources;
 use DayTidy\Menu\Menus\Settings;
 use DayTidy\Posts\Booking;
@@ -20,7 +21,8 @@ final class Navigation
     public static function section($screen, ?Menu $menu): array
     {
         $post_type = (string) ($screen->post_type ?? '');
-        if ($post_type === Offering::PT) return self::offerings((string) ($screen->taxonomy ?? ''));
+        if ($post_type === Offering::PT || $menu instanceof OfferingData)
+            return self::offerings($menu instanceof OfferingData ? OfferingData::PAGE : (string) ($screen->taxonomy ?? ''));
         if (in_array($post_type, [Booking::PT, Coupon::PT], true) || $menu instanceof Resources)
         {
             $tabs = [];
@@ -62,6 +64,16 @@ final class Navigation
         if (current_user_can(Capabilities::MANAGE_OFFERINGS))
         {
             $tabs[] = self::tab(__('Offerings', 'daytidy'), 'edit.php?post_type=' . Offering::PT, $selected === '', 'wui-icon--calendar-add');
+        }
+
+        if (Modules::enabled('offering/core') && current_user_can(Capabilities::MANAGE_SETTINGS))
+        {
+            $tabs[] = self::tab(
+                __('Custom Fields', 'daytidy'),
+                'admin.php?page=' . OfferingData::PAGE,
+                $selected === OfferingData::PAGE,
+                'wui-icon--custom-field'
+            );
         }
 
         $icons = [

@@ -39,7 +39,7 @@ final class GuestEndpoints
     {
         foreach (self::ROUTES + self::CANCELLATION_ROUTES as $route => $profile)
         {
-            if (preg_match('#^/' . Site::NAMESPACE . '/' . $route . '/?$#D', $path, $matches))
+            if (preg_match('#^/' . Site::REST_NAMESPACE . '/' . $route . '/?$#D', $path, $matches))
                 return [$profile[0], $profile[1], $matches['id'] ?? ''];
         }
 
@@ -64,7 +64,7 @@ final class GuestEndpoints
     {
         foreach (self::ROUTES + self::CANCELLATION_ROUTES as $route => [$method])
         {
-            register_rest_route(Site::NAMESPACE, '/' . $route, [
+            register_rest_route(Site::REST_NAMESPACE, '/' . $route, [
                 'methods' => $method, 'permission_callback' => '__return_true', 'show_in_index' => false,
                 'callback' => fn(WP_REST_Request $request): WP_REST_Response => $this->handle($request, self::route($request->get_route())),
             ]);

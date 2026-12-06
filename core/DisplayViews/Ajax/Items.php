@@ -14,13 +14,16 @@ use DayTidy\DisplayViews\Types\ListView;
 
 class Items extends AjaxHandler implements AjaxHandlerInterface
 {
-    public function __construct()
+    private bool $public_only;
+
+    public function __construct(bool $public_only = false)
     {
+        $this->public_only = $public_only;
         parent::__construct([
-            'action' => 'daytidy-view-items',
+            'action' => 'daytidy-view-items' . ($public_only ? '-public' : ''),
             'request_key' => 'daytidy',
             'guest' => true,
-            'nonce_action' => 'daytidy-view',
+            'nonce_action' => $public_only ? 'daytidy-view-public' : 'daytidy-view',
         ]);
     }
 
@@ -33,7 +36,7 @@ class Items extends AjaxHandler implements AjaxHandlerInterface
         $cursor = sanitize_text_field((string) ($data['cursor'] ?? ''));
         $config = Config::get($view_id);
 
-        $view = (new Renderer())->view($view_id, $config);
+        $view = (new Renderer())->view($view_id, $config, $this->public_only);
 
         if ($config['pagination']['method'] === Registry::PAGINATION_DISABLED || (!$view instanceof ListView && !$view instanceof GridView))
         {
@@ -58,7 +61,8 @@ class Items extends AjaxHandler implements AjaxHandlerInterface
     {
         $view_id = absint($data['view_id'] ?? 0);
 
-        if ($view_id <= 0 || get_post_type($view_id) !== View::PT || get_post_status($view_id) !== 'publish')
+        if ($view_id <= 0 || get_post_type($view_id) !== View::PT || get_post_status($view_id) !== 'publish'
+            || ($this->public_only && !\DayTidy\Widgets\RenderContext::publicPost($view_id, View::PT)))
         {
             return AjaxValidationResult::invalid([esc_html__('View is invalid.', 'daytidy')]);
         }

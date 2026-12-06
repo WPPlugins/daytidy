@@ -27,12 +27,38 @@
                     <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Reference', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{{ esc_html($summary['ref']) }}</dd></div>
                     <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Date and time', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{{ esc_html($summary['date']) }}</dd></div>
                     <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Booker email', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{{ esc_html($summary['email']) }}</dd></div>
-                    <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Total', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{!! wp_kses_post($summary['total']) !!}</dd></div>
+                    @if (!$payment_summary)
+                        <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Total', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{!! wp_kses_post($summary['total']) !!}</dd></div>
+                    @endif
                     @if ($sections['coupon'])
                         <div class="daytidy-customer-portal-data-row"><dt class="daytidy-customer-portal-data-label">{{ esc_html__('Coupon', 'daytidy') }}</dt><dd class="daytidy-customer-portal-data-value">{{ esc_html($sections['coupon']) }}</dd></div>
                     @endif
                 </dl>
             </section>
+
+            @if ($payment_summary)
+                @php
+                    $payment_rows = [
+                        'booking_total' => __('Booking total', 'daytidy'),
+                        'deposit_due' => __('Deposit', 'daytidy'),
+                        'amount_paid' => __('Payments received', 'daytidy'),
+                        'amount_refunded' => __('Refunded', 'daytidy'),
+                        'outstanding_balance' => __('Outstanding balance', 'daytidy'),
+                    ];
+                    $currency = $payment_summary['currency'];
+                @endphp
+                <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-content-panel">
+                    <h2 class="daytidy-fe-title--lg">{{ esc_html__('Payment summary', 'daytidy') }}</h2>
+                    <dl class="daytidy-customer-portal-data">
+                        @foreach ($payment_rows as $key => $label)
+                            <div class="daytidy-customer-portal-data-row">
+                                <dt class="daytidy-customer-portal-data-label">{{ $label }}</dt>
+                                <dd class="daytidy-customer-portal-data-value{{ $loop->last ? ' daytidy-font-semibold' : '' }}">{{ \DayTidy\Render\Price::value($payment_summary[$key], $currency) }} {{ $currency }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
 
             @if (count($sections['sessions']))
                 <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-content-panel">
@@ -102,13 +128,16 @@
         </div>
 
         <aside class="daytidy-customer-portal-detail-sidebar" aria-label="{{ esc_attr__('Booking management', 'daytidy') }}">
+            @if ($can_manage && $can_pay_balance)
+                @include('customer-portal.partials.pay-balance')
+            @endif
             @if ($is_cancelled)
                 <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-management-panel">
                     <h2 class="daytidy-fe-title">{{ esc_html__('Manage Booking', 'daytidy') }}</h2>
                     {!! \Webilia\UI\Notice::render(['tone' => 'success', 'message_html' => wp_kses_post(esc_html__('Your booking has been cancelled.', 'daytidy')), 'dismissible' => true, 'dismiss_label' => esc_html__('Dismiss notice', 'daytidy')]) !!}
                     <a class="wui-button wui-button--neutral daytidy-customer-portal-sidebar-button" href="{{ esc_url($portal_url) }}">{{ esc_html__('Back to bookings', 'daytidy') }}</a>
                 </section>
-            @elseif (!$can_cancel)
+            @elseif (!$can_cancel && (!$can_pay_balance || $can_manage))
                 <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-management-panel">
                     <h2 class="daytidy-fe-title">{{ esc_html__('Manage Booking', 'daytidy') }}</h2>
                     {!! \Webilia\UI\Notice::render(['tone' => 'info', 'message_html' => wp_kses_post(esc_html($cannot_cancel_reason)), 'dismissible' => true, 'dismiss_label' => esc_html__('Dismiss notice', 'daytidy')]) !!}
@@ -122,7 +151,7 @@
             @else
                 <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-management-panel" data-daytidy-customer-portal-verify>
                     <h2 class="daytidy-fe-title">{{ esc_html__('Verify your email', 'daytidy') }}</h2>
-                    <p class="daytidy-fe-body-md">{{ esc_html__('Verify the booker email before cancelling.', 'daytidy') }}</p>
+                    <p class="daytidy-fe-body-md">{{ esc_html__('Verify the booker email to manage this booking.', 'daytidy') }}</p>
                     <div class="daytidy-customer-portal-message" data-daytidy-customer-portal-message aria-live="polite"></div>
                     <button type="button" class="wui-button wui-button--neutral daytidy-customer-portal-sidebar-button" data-daytidy-customer-portal-send-code data-nonce="{{ esc_attr($nonce_send) }}">{{ esc_html__('Send verification code', 'daytidy') }}</button>
                 </section>
@@ -130,20 +159,28 @@
                     <h2 class="daytidy-fe-title">{{ esc_html__('Enter verification code', 'daytidy') }}</h2>
                     <div class="daytidy-customer-portal-message" data-daytidy-customer-portal-message aria-live="polite"></div>
                     <button type="button" class="wui-button wui-button--neutral daytidy-customer-portal-sidebar-button" data-daytidy-customer-portal-send-code data-nonce="{{ esc_attr($nonce_send) }}">{{ esc_html__('Send verification code', 'daytidy') }}</button>
+                    @php($code_id = 'daytidy-customer-portal-code-' . wp_generate_uuid4())
                     <form class="daytidy-form-stack daytidy-customer-portal-code-form" data-daytidy-customer-portal-code-form>
                         <input type="hidden" name="_wpnonce" value="{!! esc_attr($nonce_verify) !!}">
                         <div class="daytidy-field-row">
-                            <div class="daytidy-field-label"><label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="daytidy-customer-portal-code">{{ esc_html__('Verification code', 'daytidy') }}</label></div>
-                            <div class="daytidy-field-control"><input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" type="text" id="daytidy-customer-portal-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="{!! esc_attr__('Enter the code from your email', 'daytidy') !!}"></div>
+                            <div class="daytidy-field-label"><label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="{{ esc_attr($code_id) }}">{{ esc_html__('Verification code', 'daytidy') }}</label></div>
+                            <div class="daytidy-field-control"><input class="wui-input {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" type="text" id="{{ esc_attr($code_id) }}" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="{!! esc_attr__('Enter the code from your email', 'daytidy') !!}"></div>
                         </div>
                         <button type="submit" class="wui-button daytidy-customer-portal-sidebar-button">{{ esc_html__('Verify code', 'daytidy') }}</button>
                     </form>
                 </section>
-                <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-management-panel daytidy-is-hidden" data-daytidy-customer-portal-cancel-wrap aria-hidden="true">
-                    <h2 class="daytidy-fe-title">{{ esc_html__('Cancel booking', 'daytidy') }}</h2>
-                    <div class="daytidy-customer-portal-message" data-daytidy-customer-portal-message aria-live="polite"></div>
-                    @include('customer-portal.partials.cancel-form')
-                </section>
+                <div class="daytidy-form-stack daytidy-form-double-space daytidy-is-hidden" data-daytidy-customer-portal-cancel-wrap aria-hidden="true">
+                    @if ($can_pay_balance)
+                        @include('customer-portal.partials.pay-balance')
+                    @endif
+                    @if ($can_cancel)
+                        <section class="wui-card daytidy-customer-portal-panel daytidy-customer-portal-management-panel">
+                            <h2 class="daytidy-fe-title">{{ esc_html__('Cancel booking', 'daytidy') }}</h2>
+                            <div class="daytidy-customer-portal-message" data-daytidy-customer-portal-message aria-live="polite"></div>
+                            @include('customer-portal.partials.cancel-form')
+                        </section>
+                    @endif
+                </div>
             @endif
         </aside>
     </div>

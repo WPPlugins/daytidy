@@ -57,22 +57,31 @@ final class OfferingRevision
 
         try
         {
-            (new WriteLock())->holdForRequest();
-            wp_cache_delete($id, 'posts');
-            wp_cache_delete($id, 'post_meta');
+            $lock = new WriteLock();
             if ($snapshot)
             {
+                $lock->holdForRequest();
+                wp_cache_delete($id, 'posts');
+                wp_cache_delete($id, 'post_meta');
                 $this->snapshots[spl_object_id($request)] = $id;
                 return $response;
             }
 
-            if (!EditorRevision::matches($request->get_header(EditorRevision::HEADER), EditorRevision::blockOffering($id)))
-                return new WP_Error('daytidy_stale_configuration_revision',
-                    __('The offering changed while you were editing. Reload the editor and review the current values before saving.', 'daytidy'),
-                    ['status' => 409]);
+            $lock->holdOfferingForRequest($id, static function () use ($id, $request): void
+            {
+                wp_cache_delete($id, 'posts');
+                wp_cache_delete($id, 'post_meta');
+                if (!EditorRevision::matches($request->get_header(EditorRevision::HEADER), EditorRevision::blockOffering($id)))
+                    throw new ServiceError('stale_revision');
+            });
         }
         catch (ServiceError $error)
         {
+            if ($error->reason() === 'stale_revision')
+                return new WP_Error('daytidy_stale_configuration_revision',
+                    __('The offering changed while you were editing. Reload the editor and review the current values before saving.', 'daytidy'),
+                    ['status' => 409]);
+
             return new WP_Error('daytidy_configuration_unavailable',
                 __('The offering configuration could not be checked. Please try again.', 'daytidy'), ['status' => 503]);
         }

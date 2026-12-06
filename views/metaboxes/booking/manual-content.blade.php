@@ -20,7 +20,7 @@
     $schedule_month = (string) ($manual['schedule_month'] ?? '');
     if ($selected_date === $date_more_value) $selected_date = '';
     if (!empty($has_more_dates)) $date_options[$date_more_value] = sprintf(esc_html__('Load next %s dates', 'daytidy'), $date_batch_size);
-    $payment_status_options = \DayTidy\Data\PaymentStatus::options();
+    $payment_status_options = \DayTidy\Data\PaymentStatus::editableOptions();
     unset($payment_status_options[\DayTidy\Data\PaymentStatus::REFUNDED]);
     unset($payment_status_options[\DayTidy\Data\PaymentStatus::PARTIALLY_REFUNDED]);
 @endphp

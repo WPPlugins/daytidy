@@ -18,9 +18,9 @@ final class BookingFields
     /** @var array<string, array<int|string, array<string, mixed>>> */
     private array $descriptors = [];
 
-    public function __construct(Offering $offering)
+    public function __construct(Offering $offering, ?Draft $booking = null)
     {
-        [$fields] = $offering->getBookingFields();
+        $fields = $booking ? $booking->historicalBookingFields() : $offering->getBookingFields()[0];
         foreach (['booking', 'participant'] as $group)
         {
             $this->fields[$group] = CustomFields::normalize($fields[$group] ?? []);

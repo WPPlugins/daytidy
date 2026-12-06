@@ -24,6 +24,7 @@ use DayTidy\Render\Price;
 use DayTidy\Resources\Repository;
 use DayTidy\Resources\Resource;
 use DayTidy\TimeZone;
+use DayTidy\Application\Owner\Settings as OwnerSettings;
 use DateInterval;
 use Exception;
 use RuntimeException;
@@ -269,7 +270,7 @@ final class ConfigurationQueries
         if (!preg_match('/^[A-Z]{3}$/D', (string) $currency['effective']))
             $currency = ['configured' => null, 'effective' => null, 'source' => 'invalid'];
         $timezone = ConfigurationTime::timezone(wp_timezone_string());
-        try { $bookingTimezone = ConfigurationTime::timezone(null, TimeZone::global()->getName()); }
+        try { $bookingTimezone = ConfigurationTime::timezone($raw['booking_timezone'] ?? null, TimeZone::inherited()->getName()); }
         catch (Exception $error) { $bookingTimezone = ['configured' => null, 'effective' => null, 'source' => 'invalid', 'kind' => 'invalid']; }
 
         return ['timezone' => $timezone, 'booking_timezone' => $bookingTimezone, 'currency' => $currency];
@@ -289,7 +290,7 @@ final class ConfigurationQueries
         foreach (Modules::get() as $module) $modules[] = ['key' => $module->key, 'enabled' => Modules::enabled($module->key)];
         $settings['enabled_modules'] = $modules;
         $settings['core_features'] = OfferingTaxonomies::coreFeatures();
-        $settings['writable'] = ['cancellation_enabled', 'cancellation_cutoff_hours', 'auto_confirm'];
+        $settings['writable'] = Modules::enabled('booking/core') ? OwnerSettings::WRITABLE : [];
         $settings['revision'] = hash('sha256', serialize((new \DayTidy\Options\General())->get()));
         $this->authorize($access);
         if (!$access->settingsAllowed()) throw new ServiceError(ServiceError::FORBIDDEN);
@@ -315,7 +316,7 @@ final class ConfigurationQueries
             'auto_confirm' => ConfigurationValues::choice($booking['auto_confirm'] ?? null, ['off', 'paid', 'free', 'all'], 'off'),
             'cancellation_enabled' => ConfigurationValues::field($booking[PortalSettings::CANCELLATION_ENABLED] ?? null, 'boolean', false),
             'cancellation_cutoff_hours' => $cutoff,
-            'modules' => ['booking' => Modules::enabled('booking'), 'resources' => Modules::enabled('resources/core'),
+            'modules' => ['booking' => Modules::enabled('booking/core'), 'resources' => Modules::enabled('resources/core'),
                 'resource_groups' => ResourceScopes::enabled(ResourceScopes::OFFERING)],
         ];
         if ($malformed)
@@ -388,6 +389,8 @@ final class ConfigurationQueries
         $warnings = [];
         $data = [
             'id' => $id, 'name' => ConfigurationValues::field($row['name'], 'string'),
+            'description' => (string) $row['description'],
+            'image_id' => empty($row['image_id']) ? null : (int) $row['image_id'],
             'type' => ConfigurationValues::choice($row['type'], [ResourceTypes::GENERIC, ResourceTypes::STAFF, ResourceTypes::ROOM, ResourceTypes::EQUIPMENT]),
             'scope' => ConfigurationValues::choice($row['scope'], [ResourceScopes::GLOBAL, ResourceScopes::OFFERING]),
             'offering_id' => $offeringVisible ? $offering : null,
@@ -397,6 +400,8 @@ final class ConfigurationQueries
             'availability' => [], 'exceptions' => [],
             'partial' => $offeringOwned && $offering > 0 && !$offeringVisible,
         ];
+        if ($access->allResources() && \DayTidy\Application\Configuration\ResourceChanges::canLinkUser())
+            $data['wp_user_id'] = empty($row['wp_user_id']) ? null : (int) $row['wp_user_id'];
         if ($row['scope'] === ResourceScopes::GLOBAL && $row['offering_id'] !== null)
             $warnings[] = $this->warning('invalid_value', 'offering_id');
         if ($data['capacity']['source'] === 'invalid') $warnings[] = $this->warning('invalid_capacity', 'capacity');
@@ -626,6 +631,8 @@ continue; }
         sort($missing, SORT_NUMERIC);
         $eligible = !$idsValid ? [] : ($ids ? array_values(array_intersect($pool, $safeIds)) : $pool);
         $selection = ConfigurationValues::choice($scheduling['resource_selection_mode'] ?? null, array_keys(ResourceSelectionModes::get()), ResourceSelectionModes::NONE);
+        $required = $model->requiredResourceIds();
+        if ($complete && array_diff($required, $pool)) $warnings[] = $this->warning('missing_resources', 'required_resource_ids');
         if ($missing) $warnings[] = $this->warning('missing_reference', 'eligibility');
         if ($complete && $ids && array_diff($safeIds, $pool)) $warnings[] = $this->warning('ineligible_reference', 'eligibility');
         if ($complete && $selection['effective'] !== ResourceSelectionModes::NONE && !$eligible)
@@ -646,6 +653,7 @@ continue; }
                 'eligible_resource_ids' => $eligible, 'missing_resource_ids' => $missing, 'partial' => !$complete],
             'sell_window' => $this->sellWindow($raw['sell_window'] ?? null, array_key_exists('sell_window', $raw), $warnings), 'partial' => !$complete,
         ];
+        if ($required) $data['eligibility']['required_resource_ids'] = array_values(array_intersect($required, array_keys($visible)));
         if ($data['max_buy']['effective'] !== null && $data['min_buy']['effective'] > $data['max_buy']['effective'])
             $warnings[] = $this->warning('invalid_quantity', 'max_buy');
         if ($data['seats']['effective'] === 0) $warnings[] = $this->warning('invalid_capacity', 'seats');
@@ -664,6 +672,7 @@ continue; }
     private function schedule(int $id, ?string $timezone, array &$warnings, bool $bounded): array
     {
         $frequency = ConfigurationValues::choice($this->meta($id, 'freq'), self::FREQUENCIES);
+        $intraday = $this->meta($id, 'intraday_schedule');
         $data = [
             'frequency' => $frequency,
             'starts_at' => ConfigurationTime::local($this->meta($id, 'schedule_start'), $timezone),
@@ -675,6 +684,7 @@ continue; }
             'until' => $this->meta($id, 'schedule_until') === null ? null : ConfigurationTime::local($this->meta($id, 'schedule_until'), $timezone),
             'sessions' => [],
         ];
+        if (!empty($intraday['schedule']['rolling'])) $data['rolling'] = true;
         if ($data['interval']['effective'] === 0)
         {
             $data['interval'] = ['configured' => null, 'effective' => null, 'source' => 'invalid'];

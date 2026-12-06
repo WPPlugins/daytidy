@@ -34,7 +34,7 @@ class Form extends BaseMetabox implements MetaboxInterface
 
         // Booking Forms
         [$fields, $options] = (new \DayTidy\Entities\Offering($post_id, Config::general()))
-            ->getBookingFields();
+            ->getBookingFields(true);
 
         // Inherit from global options
         $inherit = isset($options['inherit_fields_from_global_options']) ? (int) $options['inherit_fields_from_global_options'] : 1;

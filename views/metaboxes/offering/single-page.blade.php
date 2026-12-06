@@ -24,6 +24,7 @@
                 @endforeach
             </select>
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Choose whether this offering uses the DayTidy-generated page, a custom page, or no public single page.', 'daytidy') }}</p>
+            @include('single-offering.theme-help', ['theme_mode' => $mode])
         </div>
     </div>
 

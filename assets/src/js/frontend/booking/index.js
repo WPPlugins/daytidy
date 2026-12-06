@@ -4,6 +4,7 @@ import { updateScrollableContent } from '../../core/ui/scrollable-content'
 import { setButtonLoading } from '../../core/ui/toggle'
 import { mountBusyFeedback } from '../../core/ui/busy-feedback'
 import { scrollBookingToTop } from './scroll'
+import { mountPaymentFooter, selectPaymentFooter } from './payment-footer'
 
 (function($)
 {
@@ -12,6 +13,7 @@ import { scrollBookingToTop } from './scroll'
     $.fn.daytidyBooking = function()
     {
         const $module = $(this)
+        mountPaymentFooter($module[0])
         if ($module.data('daytidyBookingReady')) return
         $module.data('daytidyBookingReady', true)
         const $form = $module.find('.daytidy-booking-module-form').first()
@@ -60,6 +62,7 @@ import { scrollBookingToTop } from './scroll'
             {
                 await window.DayTidyFrontend.ensureAssets(response.assets || {})
                 $form.html(response.data.output)
+                mountPaymentFooter($module[0])
                 await window.DayTidyFrontend.mount($form[0])
                 window.requestAnimationFrame(() => updateScrollableContent($module))
                 syncSelectionSubmit()
@@ -92,6 +95,20 @@ import { scrollBookingToTop } from './scroll'
         })
         $module.off('daytidy:booking:setBusy.daytidyBooking').on('daytidy:booking:setBusy.daytidyBooking', (event, active) => setBusy(active === true))
         $module.off('daytidy:booking:markProgressStep.daytidyBooking').on('daytidy:booking:markProgressStep.daytidyBooking', (event, step, state) => markProgressStep(step, state || 'complete'))
+        $module.off('focusin.daytidyBooking').on('focusin.daytidyBooking', (event) =>
+        {
+            const target = event.target
+            const content = target.closest('.daytidy-booking-step-content')
+            const footer = content?.querySelector('.daytidy-booking-actions-footer, :scope > .daytidy-booking-navigation')
+            if (!footer || footer.contains(target)) return
+
+            const fieldBounds = target.getBoundingClientRect()
+            const footerBounds = footer.getBoundingClientRect()
+            if (fieldBounds.bottom > footerBounds.top && fieldBounds.top < footerBounds.bottom)
+            {
+                target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+            }
+        })
         $form.off('submit.daytidyBooking').on('submit.daytidyBooking', (event) =>
         {
             // Gateway-owned forms have their own payment submission contract.
@@ -106,7 +123,9 @@ import { scrollBookingToTop } from './scroll'
             const gateway = $(this).data('gateway')
             $(this).find('input[type="radio"]').prop('checked', true)
             $module.find('.daytidy-booking-gateways-checkout-forms > li').addClass('daytidy-is-hidden')
-                .filter((index, element) => element.id === `daytidy-booking-gateways-checkout-forms-${gateway}`).removeClass('daytidy-is-hidden')
+                .filter((index, element) => element.getAttribute('data-daytidy-booking-gateway-form') === gateway
+                    || element.id === `daytidy-booking-gateways-checkout-forms-${gateway}`).removeClass('daytidy-is-hidden')
+            selectPaymentFooter($module[0], gateway)
         })
         $module.off('click.daytidyCoupon', '.daytidy-booking-coupon-apply').on('click.daytidyCoupon', '.daytidy-booking-coupon-apply', () => applyCoupon())
         $module.off('click.daytidyCouponRemove', '[data-daytidy-booking-coupon-remove]').on('click.daytidyCouponRemove', '[data-daytidy-booking-coupon-remove]', () => applyCoupon(''))
@@ -266,7 +285,7 @@ import { scrollBookingToTop } from './scroll'
 
 export default function initBooking($, { root = document } = {})
 {
-    $(root).find('.daytidy-booking-module').addBack('.daytidy-booking-module').each(function()
+    $(root).find('.daytidy-booking-module').addBack('.daytidy-booking-module').add($(root).closest('.daytidy-booking-module')).each(function()
     {
         $(this).daytidyBooking()
     })

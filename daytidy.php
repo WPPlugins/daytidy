@@ -3,7 +3,7 @@
  * Plugin Name: DayTidy
  * Plugin URI: https://daytidy.com/
  * Description: Create offerings, schedules, and free booking flows for your WordPress site.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Webilia
  * Author URI: https://webilia.com
  * Requires at least: 5.4

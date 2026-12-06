@@ -11,6 +11,7 @@ use DayTidy\Interfaces\Form as FormInterface;
 use Webilia\WP\Interfaces\Entity;
 use Webilia\WP\Helpers\Arr;
 use Webilia\WP\Helpers\Str;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Recurrence\Template;
 use DayTidy\Modules\Offering\Core\Metaboxes\Schedule;
 
@@ -26,7 +27,9 @@ class ScheduleMetabox extends MetaboxForm implements FormInterface
 
     public function save(Entity $entity, array $values = []): bool
     {
-        ConfigurationSchedule::validateEditorCalendar($values);
+        $intraday = ConfigurationSchedule::intraday((string) ($values['freq'] ?? ''));
+        if ($intraday) $values = ConfigurationSchedule::editorIntraday($values) + $values;
+        else ConfigurationSchedule::validateEditorCalendar($values);
 
         // Offering Timezone
         $timezone = $values['timezone'] ?? 'global';
@@ -113,6 +116,12 @@ class ScheduleMetabox extends MetaboxForm implements FormInterface
             'daytidy_count' => $count,
             'daytidy_schedule_until' => $until,
         ]);
+
+        if (!$intraday && $entity->meta_get(IntradaySchedule::META, null) !== null)
+        {
+            $entity->meta_delete(IntradaySchedule::META);
+            $entity->meta_delete(IntradaySchedule::REFILL);
+        }
 
         return true;
     }

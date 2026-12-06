@@ -308,7 +308,7 @@ abstract class PaymentGateway implements Gateway
         if ($gateway_ref_id === '') return Result::failure();
 
         $existing = $this->existingBookingId($draft);
-        if (CheckoutReservation::agent($existing))
+        if (CheckoutReservation::agent($existing) || \DayTidy\Booking\DepositPayments::terms($existing))
             return Result::failure(__('This payment does not match the booking reservation.', 'daytidy'));
         if ($draft->usesAppointments() && !(new CheckoutReservation())->paymentAllowed($draft, $this->key(), $gateway_ref_id))
         {

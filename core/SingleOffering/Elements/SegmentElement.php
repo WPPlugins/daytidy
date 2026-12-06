@@ -3,6 +3,8 @@ namespace DayTidy\SingleOffering\Elements;
 
 use DayTidy\Interfaces\Segment as SegmentInterface;
 use DayTidy\SingleOffering\Context;
+use DayTidy\Widgets\Registry;
+use DayTidy\Widgets\RenderContext;
 
 class SegmentElement extends AbstractElement
 {
@@ -28,6 +30,9 @@ class SegmentElement extends AbstractElement
     public function render(Context $context, array $settings = []): string
     {
         if (!$this->available() || !class_exists($this->segment_class)) return '';
+
+        $widget = Registry::forSegment($this->segment_class);
+        if ($widget) return $this->wrap($widget->render(RenderContext::legacy($context)), '', $settings);
 
         $segment = new $this->segment_class();
         if (!$segment instanceof SegmentInterface) return '';

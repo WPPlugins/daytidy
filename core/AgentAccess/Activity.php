@@ -60,6 +60,7 @@ final class Activity
             'quote' => [[60, 60, $ip, 'public'], [600, 60, 'site', 'public'], [10, 60, $ip]],
             'read' => [[120, 60, $identity['principal_id'] ?? '']],
             'mutation' => [[10, 60, $identity['principal_id'] ?? '']],
+            'provisioning' => [[60, 60, $identity['principal_id'] ?? ''], [180, 60, 'site']],
             'guest_prequote' => [[25, 60, $ip], [300, 60, 'site']],
             'mail' => [[5, 3600, $ip, 'mail-ip'], [5, 3600, $identity['address'] ?? '', 'mail-address'], [60, 3600, 'site']],
             'guest_cancellation_start' => [[6, 60, $ip], [30, 60, 'site']],

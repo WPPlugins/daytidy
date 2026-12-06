@@ -21,6 +21,7 @@ use Webilia\WP\Interfaces\Entity\Post;
 use DayTidy\PostType;
 use Webilia\WP\Interfaces\PostType as PostTypeInterface;
 use DayTidy\Entities\Booking as BookingEntity;
+use TypeError;
 use WP_Post;
 use WP_Query;
 use Webilia\WP\Formats\DateTime as DateTimeFormat;
@@ -56,6 +57,7 @@ class Booking extends PostType implements PostTypeInterface
 
         // Sortable Columns
         add_filter('manage_edit-' . $this->PT . '_sortable_columns', [$this, 'sortable']);
+        add_filter('posts_orderby', [$this, 'sortListQuery'], 10, 2);
         add_action('pre_get_posts', [$this, 'filterQuery']);
 
         // Bulk Actions
@@ -155,7 +157,16 @@ class Booking extends PostType implements PostTypeInterface
         }
         else if ($column_name === 'total')
         {
-            echo esc_html($booking->total()->render()) . '<br>' . esc_html($booking->getGateway()->name());
+            echo metadata_exists('post', $post_id, 'daytidy_total') ? esc_html($booking->total()->render()) : '&mdash;';
+            try
+            {
+                $transaction = $booking->getTransaction();
+                if ($transaction->hasGateway()) echo '<br>' . esc_html($transaction->getGateway()->name());
+            }
+            catch (TypeError $error)
+            {
+                // A stored transaction may refer to a gateway that is no longer registered.
+            }
         }
         else if ($column_name === 'status')
         {
@@ -164,14 +175,27 @@ class Booking extends PostType implements PostTypeInterface
         }
         else if ($column_name === 'submitted_at')
         {
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DayTidy Kses preserves the rendered date markup.
-            echo Kses::element(DateTime::render($booking->meta_get('daytidy_submitted_at', ''), DateTimeFormat::wp(), $booking->offering()->getTimeZone()));
+            $submitted = (string) $booking->meta_get('daytidy_submitted_at', '');
+            $offering = $booking->offering();
+            $timezone = $offering ? $offering->getTimeZone() : null;
+            echo $submitted !== '' ? esc_html(DateTime::render($submitted, DateTimeFormat::wp(), $timezone)) : '&mdash;';
         }
         else if ($column_name === 'dates')
         {
-            $sessions = $booking->getData()->getAllSessions();
+            $offering = $booking->offering();
+            $timezone = $offering ? $offering->getTimeZone() : null;
+            $draft = $booking->getData();
+            if (!$draft->hasOffering() && $offering) $draft->setOffering($offering);
+
+            $sessions = $draft->hasOffering() ? $draft->getAllSessions() : $draft->getSessions();
+            if (!$sessions)
+            {
+                $session = (string) $booking->meta_get('daytidy_session', '');
+                if ($session !== '') $sessions = [$session];
+            }
+
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DayTidy Kses preserves the rendered date markup and separators.
-            echo Kses::element(DateTime::render($sessions, DateTimeFormat::wp(), $booking->offering()->getTimeZone(), '<br>'));
+            echo Kses::element(DateTime::render($sessions, DateTimeFormat::wp(), $timezone, '<br>'));
         }
     }
 
@@ -187,37 +211,36 @@ class Booking extends PostType implements PostTypeInterface
         return $columns;
     }
 
-    /**
-     * @param WP_Query $query
-     */
+    private function isBookingListQuery(WP_Query $query): bool
+    {
+        return is_admin() && $query->is_main_query() && $query->get('post_type') === $this->PT;
+    }
+
+    public function sortListQuery(string $orderby, WP_Query $query): string
+    {
+        if (!$this->isBookingListQuery($query)) return $orderby;
+
+        $sort = $query->get('orderby');
+        if (!in_array($sort, ['', 'daytidy_submitted_at', 'dates'], true)) return $orderby;
+
+        global $wpdb;
+        $meta_key = $sort === 'dates' ? 'daytidy_session' : 'daytidy_submitted_at';
+        $direction = strtoupper((string) $query->get('order')) === 'ASC' ? 'ASC' : 'DESC';
+
+        // Read the optional sort value without filtering out bookings that lack it.
+        $meta_value = $wpdb->prepare(
+            "(SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = {$wpdb->posts}.ID AND meta_key = %s ORDER BY meta_id ASC LIMIT 1)",
+            $meta_key
+        );
+        return "{$meta_value} {$direction}, {$wpdb->posts}.ID {$direction}";
+    }
+
     public function filterQuery(WP_Query $query): void
     {
-        if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== $this->PT) return;
+        if (!$this->isBookingListQuery($query)) return;
 
         // Request
         $req = $_REQUEST;
-
-        /**
-         * Order
-         */
-
-        $orderby = $query->get('orderby');
-        if ($orderby === '' || $orderby === 'daytidy_submitted_at')
-        {
-            $query->set('meta_key', 'daytidy_submitted_at');
-            $query->set('orderby', 'daytidy_submitted_at');
-
-            $order = $query->get('order');
-            $query->set('order', $order ?: 'desc');
-        }
-        else if ($orderby === 'dates')
-        {
-            $query->set('meta_key', 'daytidy_session');
-            $query->set('orderby', 'daytidy_session');
-
-            $order = $query->get('order');
-            $query->set('order', $order ?: 'desc');
-        }
 
         /**
          * Filter
@@ -549,15 +572,14 @@ class Booking extends PostType implements PostTypeInterface
         $form['_manual_last_name'] = $last_name;
         $form['_manual_email'] = $email;
 
-        [$fields] = $booking->offering()->getBookingFields();
-        $booking_fields = isset($fields['booking']) && is_array($fields['booking']) ? $fields['booking'] : [];
+        $booking_fields = $draft->historicalBookingFields()['booking'] ?? [];
         foreach ((new DraftBuilder())->systemFieldIds($booking_fields) as $system => $field_id)
         {
             if (isset($contact[$system])) $form[$field_id] = $contact[$system];
         }
 
         $draft->setForm($form);
-        update_post_meta($id, 'daytidy_booking', (string) $draft);
+        update_post_meta($id, 'daytidy_booking', wp_slash((string) $draft));
 
         $transaction = $booking->getTransaction();
         if ($transaction->hasGateway())

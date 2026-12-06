@@ -407,22 +407,26 @@ class Offering extends Advent implements AdventInterface
      *
      * @return mixed[]
      */
-    public function getBookingFields(): array
+    public function getBookingFields(bool $includeRetired = false): array
     {
         // Offering Booking Forms
         $options = $this->meta_get('daytidy_booking', []);
 
-        // Inheritance
-        $inherit = Arr::notset_or_true($options, 'inherit_fields_from_global_options');
-
         // Offering Fields
-        if (!$inherit && Arr::filled($options, 'fields')) $fields = $options['fields'];
+        if (!BookingForm::usesGlobalFields($options)) $fields = $options['fields'];
         // Global Fields
         else
         {
             // Current Options
             $form = (new BookingForm())->get();
             $fields = isset($form['booking'], $form['booking']['fields']) ? $form['booking']['fields'] : [];
+        }
+
+        if (!$includeRetired)
+        {
+            foreach (['booking', 'participant'] as $group)
+                if (isset($fields[$group]) && is_array($fields[$group]))
+                    $fields[$group] = BookingForm::activeFields($fields[$group]);
         }
 
         // Return Fields

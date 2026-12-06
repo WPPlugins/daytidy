@@ -6,6 +6,10 @@
 	--daytidy-offering-editor-sidebar-width: 240px;
 	--daytidy-offering-editor-layout-gap: var(--daytidy-space-10);
 
+	// The block editor renders its own metabox layout inside hidden #poststuff forms.
+	// Keep these classic editor dimensions out of that layout.
+	&:where(:not(.block-editor-page))
+	{
 	#poststuff
 	{
 		box-sizing: border-box;
@@ -96,8 +100,18 @@
 		min-width: 0;
 	}
 
+	// WordPress fixes the Tags list at 260px, wider than this editor's sidebar.
+	#postbox-container-1 .tagsdiv .the-tags
+	{
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+	}
+
 	#titlediv #title
 	{
+		box-sizing: border-box;
+		max-width: 100%;
 		min-height: var(--daytidy-control-height);
 		border-color: var(--daytidy-control-border-color);
 		border-radius: var(--daytidy-control-radius);
@@ -113,6 +127,7 @@
 	#edit-slug-box:empty
 	{
 		display: none;
+	}
 	}
 
 	#daytidy_metabox_offering_details .daytidy-metabox-stuck,
@@ -151,6 +166,13 @@
 	{
 		grid-column: 1;
 		margin: var(--daytidy-space-6) 0 0;
+		padding-block-end: 0;
+	}
+
+	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tabs:has(> .daytidy-offering-more-options-group)
+	{
+		// The summary sits below the tab panel; reserve its height in the grid row.
+		margin-block-end: var(--daytidy-space-20);
 	}
 
 	#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper
@@ -260,6 +282,8 @@
 
 	@media (max-width: 960px)
 	{
+		&:where(:not(.block-editor-page))
+		{
 		#poststuff #post-body.columns-2
 		{
 			grid-template-columns: minmax(0, 1fr);
@@ -288,6 +312,7 @@
 		{
 			margin-block-start: var(--daytidy-space-10) !important;
 		}
+		}
 
 		#daytidy_metabox_offering_details .daytidy-metabox-stuck,
 		#daytidy_metabox_booking_details .daytidy-metabox-stuck
@@ -301,6 +326,14 @@
 			width: 100%;
 			min-width: 0;
 			margin-inline: 0;
+		}
+
+		#daytidy_metabox_offering_details .daytidy-offering-more-options-group
+		{
+			flex-basis: 100%;
+
+			.daytidy-disclosure-content > ul { flex-direction: row; flex-wrap: wrap; }
+			.daytidy-disclosure-content > ul > li { flex: 1 1 160px; }
 		}
 
 		#daytidy_metabox_offering_details .daytidy-metabox-stuck > .daytidy-vertical-tab-contents-wrapper,

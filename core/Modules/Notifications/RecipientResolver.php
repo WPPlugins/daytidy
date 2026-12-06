@@ -109,7 +109,7 @@ class RecipientResolver
      */
     private function primaryBooker(Booking $booking): array
     {
-        $form = $booking->getData()->getMappedForm();
+        $form = $booking->getData()->getMappedForm(true);
 
         $email = $this->field($form['email'] ?? []);
         $first = $this->field($form['first_name'] ?? []);
@@ -127,7 +127,7 @@ class RecipientResolver
     private function registrants(Booking $booking): array
     {
         $recipients = [];
-        foreach ($booking->getData()->getMappedParticipants() as $participant)
+        foreach ($booking->getData()->getMappedParticipants(true) as $participant)
         {
             if (!is_array($participant)) continue;
 

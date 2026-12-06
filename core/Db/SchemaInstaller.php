@@ -166,6 +166,16 @@ class SchemaInstaller
         $schema->assertTableExists($table, 'creating booking lines table');
         $this->assertBookingLinesSchema($schema, $table);
 
+        $table = $db->table('daytidy_booking_resources');
+        $schema->dbDelta("CREATE TABLE `$table` (
+          `line_id` INT(11) UNSIGNED NOT NULL,
+          `resource_id` INT(11) UNSIGNED NOT NULL,
+          PRIMARY KEY (line_id,resource_id),
+          KEY resource_line (resource_id,line_id)
+        ) ENGINE=InnoDB $charset_collate;", 'creating supplemental booking resource table');
+        $schema->assertColumnsExist($table, ['line_id', 'resource_id'], 'verifying supplemental booking resource table');
+        $schema->assertIndexesExist($table, ['PRIMARY', 'resource_line'], 'verifying supplemental booking resource table');
+
         (new PaymentTransactionsSchema())->install($db);
         (new NotificationDeliverySchema())->install($db);
     }

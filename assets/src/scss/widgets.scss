@@ -1,0 +1,31 @@
+.daytidy-widget {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    .daytidy-widget-image {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+
+    &.wp-block-daytidy-title[style*='font-size'] .daytidy-widget-title,
+    &.wp-block-daytidy-title[class*='-font-size'] .daytidy-widget-title,
+    &.wp-block-daytidy-booking-button[style*='font-size'] .wp-element-button,
+    &.wp-block-daytidy-booking-button[class*='-font-size'] .wp-element-button {
+        font-size: inherit;
+    }
+
+    &.wp-block-daytidy-title[style*='line-height'] .daytidy-widget-title {
+        line-height: inherit;
+    }
+
+    &.wp-block-daytidy-title[style*='font-family'] .daytidy-widget-title,
+    &.wp-block-daytidy-title[class*='-font-family'] .daytidy-widget-title {
+        font-family: inherit;
+    }
+
+    &.wp-block-daytidy-title.has-text-color .daytidy-widget-title,
+    &.wp-block-daytidy-booking-button.has-text-color .wp-element-button {
+        color: inherit;
+    }
+}

@@ -4,6 +4,7 @@ namespace DayTidy\Modules\Booking\Offering\Handlers;
 use DayTidy\AjaxResult;
 use DayTidy\AjaxValidationResult;
 use DayTidy\AjaxHandler as Base;
+use DayTidy\Application\ServiceError;
 use DayTidy\Capabilities;
 use DayTidy\Forms\CustomFields;
 use DayTidy\Interfaces\AjaxHandler as AjaxHandlerInterface;
@@ -41,8 +42,15 @@ class BookingFormAjaxHandler extends Base implements AjaxHandlerInterface
         $data = $this->normalizeFields($data);
 
         // Save
-        (new BookingForm())->merge($data);
-        (new GeneralOption())->merge($data);
+        try
+        {
+            (new BookingForm())->merge($data);
+            (new GeneralOption())->merge($data);
+        }
+        catch (ServiceError $error)
+        {
+            return AjaxResult::failure(esc_html__('The booking fields could not be saved. Please try again.', 'daytidy'));
+        }
 
         // Response
         return AjaxResult::success(esc_html__('Booking fields saved successfully.', 'daytidy'));

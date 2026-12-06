@@ -3,6 +3,8 @@ namespace DayTidy\OfferingOptions;
 
 use DayTidy\Data\OptionCapacityBehaviors;
 use DayTidy\Data\ResourceSelectionModes;
+use DayTidy\Booking\Appointments;
+use DayTidy\Entities\Offering;
 use DayTidy\Interfaces\Advent as AdventInterface;
 use DayTidy\Resources\AvailabilityEngine;
 use DayTidy\Utils;
@@ -205,6 +207,7 @@ class OfferingOption
             'buffer_after_minutes' => absint($raw['buffer_after_minutes'] ?? 0),
             'resource_selection_mode' => ResourceSelectionModes::normalize((string) ($raw['resource_selection_mode'] ?? ResourceSelectionModes::NONE)),
             'eligible_resource_ids' => $this->normalizeResourceIds($raw['eligible_resource_ids'] ?? []),
+            'required_resource_ids' => $this->normalizeResourceIds($raw['required_resource_ids'] ?? []),
             'capacity_behavior' => OptionCapacityBehaviors::normalize((string) ($raw['capacity_behavior'] ?? OptionCapacityBehaviors::OPTION_COUNT)),
         ];
 
@@ -261,6 +264,12 @@ class OfferingOption
     public function eligibleResourceIds(): array
     {
         return $this->normalizeResourceIds($this->scheduling()['eligible_resource_ids'] ?? []);
+    }
+
+    /** @return list<int> */
+    public function requiredResourceIds(): array
+    {
+        return $this->normalizeResourceIds($this->scheduling()['required_resource_ids'] ?? []);
     }
 
     public function capacityBehavior(): string
@@ -403,7 +412,10 @@ class OfferingOption
      */
     public function isAvailable(int $quantity = 0): bool
     {
-        $availability = $this->isWithinWindow();
+        if ($this->requiredResourceIds() && (!$this->offering instanceof Offering
+            || !Appointments::enabled($this->offering, $this->offering->getBookingMethod()))) return false;
+        $availability = $this->availability_engine === null || $this->availability_engine->checksBookingWindow()
+            ? $this->isWithinWindow() : true;
         if ($availability)
         {
             $availability = $quantity ? $this->remaining() >= $quantity : $this->remaining() > 0;

@@ -96,7 +96,7 @@ export default function initSingleOfferingSettings($, context = {})
         {
             const $panel = $(this)
             const panel = $panel.attr('data-daytidy-single-offering-mode-panel')
-            const active = panel === 'generated' ? showGenerated : showTarget
+            const active = panel === 'theme' ? mode === 'theme' : (panel === 'generated' ? showGenerated : showTarget)
 
             toggleElement($panel, active)
         })

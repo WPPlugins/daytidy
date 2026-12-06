@@ -10,6 +10,7 @@ use DayTidy\Booking\Appointments;
 use DayTidy\Booking\Draft;
 use DayTidy\Config;
 use DayTidy\Data\Gateways;
+use DayTidy\Data\RepeatTypes;
 use DayTidy\Data\ResourceSelectionModes;
 use DayTidy\Db;
 use DayTidy\Entities\Offering;
@@ -18,6 +19,7 @@ use DayTidy\OfferingOptions\OfferingOption;
 use DayTidy\Posts\Offering as OfferingPost;
 use DayTidy\Interfaces\PaymentGateway\Gateway;
 use DayTidy\Payment\PaymentGateway;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Resources\AvailabilityEngine;
 use DayTidy\SchedulePicker\Availability;
 use DayTidy\Sessions\Adapters\Adapter as SessionAdapter;
@@ -295,9 +297,7 @@ Page::validateLimit($limit);
                     $key = $instant->format('Y-m-d H:i:s');
                     if ($resource_id !== null && $engine->availableCapacity($offering, $option, [$key], 0, $resource_id)
                         < ($option->usesResourceCapacity() ? $slot_quantity : 1)) continue;
-                    $option->setSessions([$key])->setAvailabilityEngine($engine);
-                    if ($appointments ? $appointments->sessionSuggestion($session, $option_id . '_1') === null
-                        : $option->isUnavailable($slot_quantity)) continue;
+                    if (!$this->sessionIsBookable($session, $option, $key, $engine, $appointments, $slot_quantity)) continue;
 
                     $slot = $this->slot($offering, $option, $session, $engine, $public, $quantity, $resource_id, $maximum, $independent);
                     if ($slot === null) continue;
@@ -315,6 +315,90 @@ Page::validateLimit($limit);
         }
 
         return new Page($slots, null);
+    }
+
+    /**
+     * Check existing schedule data, with one candidate and time budget for the entire offering.
+     * @param OfferingOption[] $options
+     * @return array<int, string>
+     */
+    public function appointmentReadiness(Offering $offering, array $options): array
+    {
+        if (!$options) return [];
+        $deadline = microtime(true) + self::SEARCH_SECONDS;
+        $remaining = self::SEARCH_CANDIDATE_LIMIT;
+        $utc = new DateTimeZone('UTC');
+        $position = new DateTimeImmutable('now', $utc);
+        $until = new DateTimeImmutable('9999-12-31', $utc);
+        $adapter = SessionAdapter::get($offering);
+        $independent = Appointments::enabled($offering, $offering->getBookingMethod());
+        $configured = AvailabilityEngine::configurationSnapshot();
+        $live = AvailabilityEngine::snapshot();
+        $available = $potential = $unread = $checks = [];
+        foreach ($options as $option)
+        {
+            $id = $option->id();
+            $available[$id] = false;
+            $checks[$id] = $independent ? [
+                $this->availabilityAppointments($offering, $id, null, $configured),
+                $this->availabilityAppointments($offering, $id, null, $live),
+            ] : [null, null];
+        }
+
+        $complete = false;
+        while (in_array(false, $available, true) && $remaining && microtime(true) < $deadline)
+        {
+            $batch = $adapter->searchBatch($position, $until, self::SEARCH_BATCH_SIZE + 1, true);
+            $more = count($batch) > self::SEARCH_BATCH_SIZE;
+            if ($more) array_pop($batch);
+            foreach ($batch as $session)
+            {
+                $start = DateTimeImmutable::createFromMutable($session->getStart())->setTimezone($utc);
+                if ($start->getTimestamp() <= time() || $session->getEnd()->getTimestamp() <= time()) continue;
+                $key = $start->format('Y-m-d H:i:s');
+                foreach ($options as $option)
+                {
+                    $id = $option->id();
+                    if ($available[$id]) continue;
+                    if (!$remaining || microtime(true) >= $deadline) break 3;
+                    --$remaining;
+                    $quantity = $independent ? 1 : max(1, $option->minToBuy());
+                    [$configuredAppointments, $liveAppointments] = $checks[$id];
+                    if (!$configured->primeSearchBatch($offering, $option, [$session])
+                        || !$this->sessionIsBookable($session, $option, $key, $configured, $configuredAppointments, $quantity)) continue;
+
+                    $potential[$id] = true;
+                    if (!$live->primeSearchBatch($offering, $option, [$session])) $unread[$id] = true;
+                    else $available[$id] = $this->sessionIsBookable($session, $option, $key, $live, $liveAppointments, $quantity);
+                }
+            }
+
+            if (!$more) { $complete = true;
+break; }
+
+            $position = DateTimeImmutable::createFromMutable(end($batch)->getStart())->setTimezone($utc)->modify('+1 second');
+        }
+
+        // Legacy recurrence can have future starts that have not been generated yet.
+        $complete = $complete && ($offering->meta_get('daytidy_freq', RepeatTypes::CUSTOM) === RepeatTypes::CUSTOM
+            || !$offering->meta_get('daytidy_recurrence_rule', '') || $offering->meta_get(IntradaySchedule::META, null) !== null);
+        $issues = [];
+        foreach ($available as $id => $found)
+        {
+            if ($found) continue;
+            if (!$complete || !empty($unread[$id])) $issues[$id] = 'availability_check_incomplete';
+            else $issues[$id] = isset($potential[$id]) ? 'availability_temporarily_unavailable' : 'appointment_availability_impossible';
+        }
+
+        return $issues;
+    }
+
+    private function sessionIsBookable(Session $session, OfferingOption $option, string $key, AvailabilityEngine $engine,
+        ?Appointments $appointments, int $quantity): bool
+    {
+        $option->setSessions([$key])->setAvailabilityEngine($engine);
+        return $appointments ? $appointments->sessionSuggestion($session, $option->id() . '_1') !== null
+            : $option->isAvailable($quantity);
     }
 
     private function requireAvailabilityMethod(string $method): void

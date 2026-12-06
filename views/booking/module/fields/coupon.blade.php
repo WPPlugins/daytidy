@@ -8,11 +8,12 @@
             <span class="daytidy-booking-applied-coupon-code">{{ esc_html($applied_coupon) }}</span>
         </div>
     @else
+        @php($coupon_id = 'daytidy-booking-coupon-code-' . $booking->getId())
         <div class="daytidy-field-row">
-            <label class="daytidy-field-label {{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="daytidy-booking-coupon-code">{{ esc_html__('Coupon', 'daytidy') }}</label>
+            <label class="daytidy-field-label {{ \DayTidy\Html::get_daytidy_class('fields-label', 'fe') }}" for="{{ esc_attr($coupon_id) }}">{{ esc_html__('Coupon', 'daytidy') }}</label>
             <div class="daytidy-field-control">
                 <div class="daytidy-cluster daytidy-cluster-sm">
-                    <input type="text" id="daytidy-booking-coupon-code" class="wui-input daytidy-booking-coupon-code {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" value="{!! esc_attr($request->coupon ?? '') !!}">
+                    <input type="text" id="{{ esc_attr($coupon_id) }}" class="wui-input daytidy-booking-coupon-code {{ \DayTidy\Html::get_daytidy_class('fields', 'fe') }}" value="{!! esc_attr($request->coupon ?? '') !!}">
                     <button type="button" class="wui-button {{ \DayTidy\Html::get_daytidy_class(['button', 'button--secondary'], 'fe') }} daytidy-booking-coupon-apply">{{ esc_html__('Apply', 'daytidy') }}</button>
                 </div>
             </div>

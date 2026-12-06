@@ -13,7 +13,6 @@ class FullCalendarView extends AbstractView
         return self::renderView('views.full-calendar.default', [
             'view_id' => $this->view_id,
             'config' => $this->config,
-            'nonce' => wp_create_nonce('daytidy-view'),
             'options' => [
                 'defaultView' => $display['default_view'] ?? 'dayGridMonth',
                 'enabledViews' => $display['enabled_views'] ?? ['dayGridMonth', 'timeGridWeek', 'timeGridDay'],
@@ -21,7 +20,7 @@ class FullCalendarView extends AbstractView
                 'height' => $display['height'] ?? '',
                 'aspectRatio' => $display['aspect_ratio'] ?? '1.35',
             ],
-        ]);
+        ] + $this->requestArgs('daytidy-view-calendar-offerings'));
     }
 
     /**
@@ -29,7 +28,7 @@ class FullCalendarView extends AbstractView
      */
     public function offerings(DateTime $start, DateTime $end): array
     {
-        return (new OfferingSessionQuery($this->config))->calendar($start, $end);
+        return (new OfferingSessionQuery($this->config, $this->public_only))->calendar($start, $end);
     }
 
     /**

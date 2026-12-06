@@ -3,6 +3,8 @@ namespace DayTidy;
 
 use DayTidy\Db\CreateTables;
 use DayTidy\AgentAccess\Endpoints;
+use DayTidy\Admin\CatalogEdits;
+use DayTidy\Admin\CommandSearch;
 use DayTidy\Admin\DashboardWidget;
 use DayTidy\Db\SessionScheduler;
 use DayTidy\Modules\Loader as ModuleLoader;
@@ -70,6 +72,7 @@ class Bootstrap
 
         // Assets
         (new Assets())->init();
+        (new Widgets\Blocks())->init();
 
         // Taxonomy Metaboxes
         (new TaxonomyMetabox())->init();
@@ -99,6 +102,8 @@ class Bootstrap
         (new Privacy())->init();
 
         (new Endpoints())->init();
+        (new CommandSearch())->init();
+        (new CatalogEdits())->init();
 
         // Native WordPress Dashboard news and ads
         (new DashboardWidget())->init();

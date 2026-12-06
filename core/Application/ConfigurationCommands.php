@@ -9,6 +9,7 @@ use DayTidy\Application\Configuration\Input;
 use DayTidy\Application\Configuration\OfferingChanges;
 use DayTidy\Application\Configuration\PlanState;
 use DayTidy\Application\Configuration\WriteAccess;
+use DayTidy\Calendar\TokenService;
 use DayTidy\Application\Configuration\ResourceChanges;
 use DayTidy\Application\Configuration\Transaction;
 use DayTidy\Application\Configuration\WriteLock;
@@ -81,10 +82,12 @@ final class ConfigurationCommands
         if ($id && !($isResource ? $locks->acquireResources([$id]) : $locks->acquireOffering($id)))
             throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
 
+        $calendar = $isResource && $command->id() && array_key_exists('wp_user_id', $command->values());
         try
         {
             $tables = $isResource ? [Repository::RESOURCES_TABLE, Repository::AVAILABILITY_TABLE, Repository::EXCEPTIONS_TABLE]
                 : ['posts', 'postmeta', 'daytidy_sessions'];
+            if ($calendar) $tables[] = 'options';
             if (!$isResource && self::touchesTerms($command)) $tables = array_merge($tables, self::TERM_TABLES);
             return $this->transaction->run($tables, function (callable $trackPost, callable $trackTerm) use ($actor, $command, $fingerprint): array
             {
@@ -95,7 +98,11 @@ final class ConfigurationCommands
                 return $this->write($actor, $command, $plan, $trackPost, $trackTerm);
             });
         }
-        finally { $locks->release(); }
+        finally
+        {
+            if ($calendar) (new TokenService())->clearResourceVersionCache($command->id());
+            $locks->release();
+        }
     }
 
     /**

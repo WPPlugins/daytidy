@@ -1,0 +1,27 @@
+{
+ "domain": "messages",
+ "locale_data": {
+  "messages": {
+   "": {
+    "domain": "messages",
+    "lang": "el",
+    "plural-forms": "nplurals=2; plural=n != 1;"
+   },
+   "Use the current offering": [
+    "Χρήση της τρέχουσας υπηρεσίας"
+   ],
+   "Select a saved view": [
+    "Επιλέξτε μια αποθηκευμένη προβολή"
+   ],
+   "Choices could not be loaded.": [
+    "Δεν ήταν δυνατή η φόρτωση των επιλογών."
+   ],
+   "The widget preview could not be loaded.": [
+    "Δεν ήταν δυνατή η φόρτωση της προεπισκόπησης της μικροεφαρμογής."
+   ],
+   "DayTidy settings": [
+    "Ρυθμίσεις DayTidy"
+   ]
+  }
+ }
+}

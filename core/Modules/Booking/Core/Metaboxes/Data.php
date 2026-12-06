@@ -57,7 +57,7 @@ class Data extends BaseMetabox implements MetaboxInterface
             'booking' => $booking,
             'offering' => $booking->offering(),
             'data' => $data,
-            'form' => $data->getMappedForm(),
+            'form' => $data->getMappedForm(true),
             'sessions' => $data->getAllSessions(),
             'capacity_units' => $data->getTotalSeats(),
             'total_participants' => $data->getTotalParticipants(),

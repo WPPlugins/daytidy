@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "uk",
+        "plural-forms": "nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);"
+      },
+      "Use the current offering": [
+        "Використати поточну пропозицію"
+      ],
+      "Select a saved view": [
+        "Виберіть збережене подання"
+      ],
+      "Choices could not be loaded.": [
+        "Не вдалося завантажити варіанти."
+      ],
+      "The widget preview could not be loaded.": [
+        "Не вдалося завантажити попередній перегляд віджета."
+      ],
+      "DayTidy settings": [
+        "Налаштування DayTidy"
+      ]
+    }
+  }
+}

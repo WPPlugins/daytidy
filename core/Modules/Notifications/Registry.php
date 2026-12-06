@@ -17,6 +17,7 @@ class Registry
     const TRIGGER_BOOKING_CANCELLED = 'booking_cancelled';
     const TRIGGER_BOOKING_COMPLETED = 'booking_completed';
     const TRIGGER_BOOKING_PAID = 'booking_paid';
+    const TRIGGER_INSTALLMENT_RECEIVED = 'booking_installment_received';
     const TRIGGER_BOOKING_PAYMENT_FAILED = 'booking_payment_failed';
     const TRIGGER_BOOKING_REFUNDED = 'booking_refunded';
     const TRIGGER_BOOKING_RESCHEDULED = 'booking_rescheduled';
@@ -102,6 +103,10 @@ class Registry
                     self::CONTEXT_PRIMARY_BOOKER,
                     self::CONTEXT_CUSTOM,
                 ],
+            ],
+            self::TRIGGER_INSTALLMENT_RECEIVED => [
+                'label' => esc_html__('Booking Payment Receipt', 'daytidy'),
+                'contexts' => [self::CONTEXT_PRIMARY_BOOKER],
             ],
             self::TRIGGER_BOOKING_PAYMENT_FAILED => [
                 'label' => esc_html__('Booking Payment Failed', 'daytidy'),
@@ -261,6 +266,8 @@ class Registry
                 'booking_last_name' => esc_html__('Booker last name', 'daytidy'),
                 'booking_total' => esc_html__('Booking total', 'daytidy'),
                 'booking_payable' => esc_html__('Booking payable amount', 'daytidy'),
+                'installment_received' => esc_html__('Amount of this payment', 'daytidy'),
+                'booking_outstanding_balance' => esc_html__('Outstanding booking balance', 'daytidy'),
                 'booking_gateway' => esc_html__('Payment gateway name', 'daytidy'),
                 'booking_gateway_ref_id' => esc_html__('Gateway reference ID', 'daytidy'),
                 'booking_status' => esc_html__('Booking status', 'daytidy'),

@@ -140,7 +140,7 @@ class BookingsOperationsPage
                 <ul class="daytidy-bookings-calendar-legend-list">
                     <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--paid', esc_html__('Paid', 'daytidy')); ?>
                     <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--unpaid', esc_html__('Unpaid', 'daytidy')); ?>
-                    <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--pending', esc_html__('Pending', 'daytidy')); ?>
+                    <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--pending', esc_html__('Pending / Partially Paid', 'daytidy')); ?>
                     <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--failed', esc_html__('Failed / Refunded', 'daytidy')); ?>
                     <?php $this->legendItem('daytidy-bookings-calendar-legend-swatch--not-required', esc_html__('Not Required', 'daytidy')); ?>
                 </ul>

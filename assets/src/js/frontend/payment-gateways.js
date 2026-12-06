@@ -1,6 +1,7 @@
 import { setButtonLoading, setElementHidden } from '../core/ui/toggle'
 import { notice } from '../core/ui/notices'
 import { scrollBookingToTop } from './booking/scroll'
+import { mountPaymentFooter, paymentCheckoutRoot, paymentCheckoutActions } from './booking/payment-footer'
 
 const initializedKey = 'daytidyPaymentGatewayInitialized'
 const fallbackErrorMessage = 'Payment could not be completed.'
@@ -17,7 +18,7 @@ const showError = ($message, message) =>
     setElementHidden($message, false)
 }
 
-const paymentMessage = ($wrapper) => $wrapper.closest('.daytidy-pg-checkout-form').find('.daytidy-payment-message').first()
+const paymentMessage = ($wrapper) => jQuery(paymentCheckoutRoot($wrapper[0])).find('.daytidy-payment-message').first()
 // DOM replacement clears jQuery data before the payment finally handler runs.
 const paymentBusyRoots = new WeakMap()
 const busy = () => window.WebiliaUI.busy
@@ -79,7 +80,8 @@ function initStripeCheckout($, $wrapper)
     if (parseInt($wrapper.data('linkAuth')) === 1) elements.create('linkAuthentication').mount($wrapper.find('[data-daytidy-link-auth-element]')[0])
     payment.addEventListener('change', () => resetMessage($message))
 
-    $wrapper.off('click.daytidyStripe', '[data-daytidy-stripe-submit]').on('click.daytidyStripe', '[data-daytidy-stripe-submit]', async (event) =>
+    const $actions = $(paymentCheckoutActions($wrapper[0]))
+    $actions.off('click.daytidyStripe', '[data-daytidy-stripe-submit]').on('click.daytidyStripe', '[data-daytidy-stripe-submit]', async (event) =>
     {
         event.preventDefault()
         if (busy().isBusy(busyRoot($wrapper))) return
@@ -179,6 +181,7 @@ function initPaypalCheckout($, $wrapper)
 
 export default function initPaymentGateways($, root = document)
 {
+    $(root).find('.daytidy-booking-module').addBack('.daytidy-booking-module').add($(root).closest('.daytidy-booking-module')).each(function() { mountPaymentFooter(this) })
     $(root).find('[data-daytidy-stripe-checkout]').addBack('[data-daytidy-stripe-checkout]').each(function() { initStripeCheckout($, $(this)) })
     $(root).find('[data-daytidy-paypal-checkout]').addBack('[data-daytidy-paypal-checkout]').each(function() { initPaypalCheckout($, $(this)) })
 }

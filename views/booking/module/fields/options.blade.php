@@ -58,15 +58,18 @@
         </li>
         @endforeach
     </ul>
-    <p class="daytidy-booking-options-summary {{ \DayTidy\Html::get_daytidy_class('description--xs', 'fe') }}" aria-live="polite">
-        <span class="daytidy-booking-options-selected-count" data-daytidy-selected-count>{{ $selected_count }}</span>
-        <span class="daytidy-booking-options-selected-label" data-daytidy-option-label-singular="{{ esc_attr($option_singular_label) }}"
-            data-daytidy-option-label-plural="{{ esc_attr($option_plural_label) }}">{{ $selected_count === 1 ? $option_singular_label : $option_plural_label }}</span>
-        <span class="daytidy-booking-options-summary-separator" aria-hidden="true">·</span>
-        {{ esc_html__('Total', 'daytidy') }}
-        <strong class="daytidy-booking-options-selected-total" data-daytidy-selected-total>{{ $price->setAmount($selected_total)->render() }}</strong>
-        @if (!$show_availability_count && !$booking->usesAppointments())
-            <span class="daytidy-booking-options-per-session">{{ esc_html__('per session', 'daytidy') }}</span>
-        @endif
-    </p>
+    <div class="daytidy-booking-actions-footer">
+        <p class="daytidy-booking-options-summary {{ \DayTidy\Html::get_daytidy_class('description--xs', 'fe') }}" aria-live="polite">
+            <span class="daytidy-booking-options-selected-count" data-daytidy-selected-count>{{ $selected_count }}</span>
+            <span class="daytidy-booking-options-selected-label" data-daytidy-option-label-singular="{{ esc_attr($option_singular_label) }}"
+                data-daytidy-option-label-plural="{{ esc_attr($option_plural_label) }}">{{ $selected_count === 1 ? $option_singular_label : $option_plural_label }}</span>
+            <span class="daytidy-booking-options-summary-separator" aria-hidden="true">·</span>
+            {{ esc_html__('Total', 'daytidy') }}
+            <strong class="daytidy-booking-options-selected-total" data-daytidy-selected-total>{{ $price->setAmount($selected_total)->render() }}</strong>
+            @if (!$show_availability_count && !$booking->usesAppointments())
+                <span class="daytidy-booking-options-per-session">{{ esc_html__('per session', 'daytidy') }}</span>
+            @endif
+        </p>
+        {!! $footer ?? '' !!}
+    </div>
 </div>

@@ -1,6 +1,7 @@
 <?php
 namespace DayTidy\Booking;
 
+use DayTidy\Application\Configuration\EditorRevision;
 use DayTidy\Config;
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\BookingSteps;
@@ -13,6 +14,7 @@ use DayTidy\Forms\Fields\Checkboxes;
 use DayTidy\Forms\Fields\Email;
 use DayTidy\Forms\CustomFields;
 use DayTidy\OfferingOptions\OfferingOption;
+use DayTidy\Options\BookingForm;
 use DayTidy\Resources\AvailabilityEngine;
 use DayTidy\Resources\Repository as ResourcesRepository;
 use DayTidy\Resources\Resource;
@@ -82,6 +84,9 @@ class Draft
      */
     private array $form = [];
 
+    /** @var array<mixed>|null Effective field definitions at the time of booking. */
+    private ?array $bookedFields = null;
+
     /**
      * Selected or assigned resources keyed by option ID.
      *
@@ -138,7 +143,7 @@ class Draft
 
     public function toJson(bool $expand_participants = true): string
     {
-        return json_encode([
+        $data = [
             'id' => $this->id,
             'sessions' => $this->usesAppointments() ? $this->getAllSessions() : $this->sessions,
             'option_sessions' => $this->getOptionSessions(),
@@ -156,7 +161,35 @@ class Draft
             'appointment_mode' => $this->appointment_mode,
             'skippable' => $this->skippable,
             'coupon' => $this->coupon,
-        ]);
+        ];
+        if ($this->bookedFields !== null) $data['booked_fields'] = $this->bookedFields;
+        return json_encode($data);
+    }
+
+    public function snapshotBookingFields(): void
+    {
+        [$this->bookedFields] = $this->getOffering()->getBookingFields();
+    }
+
+    /** @return array<mixed> */
+    public function historicalBookingFields(): array
+    {
+        if ($this->bookedFields !== null) return $this->bookedFields;
+        if (!$this->hasOffering()) return [];
+
+        [$fields, $options] = $this->getOffering()->getBookingFields(true);
+        // Older bookings can still resolve fields unique to a saved local form
+        // when the offering has switched to the global form.
+        $inherit = BookingForm::usesGlobalFields($options);
+        foreach (['booking', 'participant'] as $group)
+        {
+            $local = $inherit ? ($options['fields'][$group] ?? []) : [];
+            $history = $options['historical_fields'][$group] ?? [];
+            if (is_array($local)) $history = $local + $history;
+            if ($history) $fields[$group] = ($fields[$group] ?? []) + $history;
+        }
+
+        return $fields;
     }
 
     /**
@@ -369,6 +402,7 @@ class Draft
         // No Request
         if (!isset($request->id)) return $this;
 
+        $this->bookedFields = is_array($request->booked_fields ?? null) ? $request->booked_fields : null;
         return $this->byObject($request);
     }
 
@@ -731,10 +765,29 @@ class Draft
      * @param Offering $offering
      * @return self
      */
+    private string $offeringConfigurationMarker = '';
+    private ?string $globalFormRevision = null;
+
     public function setOffering(Offering $offering): self
     {
         $this->offering = $offering;
+        $this->offeringConfigurationMarker = EditorRevision::bookingMarker($offering->id());
+        $this->globalFormRevision = BookingForm::usesGlobalFields($offering->meta_get('daytidy_booking', []))
+            ? (new BookingForm())->revision() : null;
         return $this;
+    }
+
+    public function usesGlobalBookingForm(): bool
+    {
+        return $this->globalFormRevision !== null;
+    }
+
+    public function hasCurrentOfferingConfiguration(): bool
+    {
+        $id = $this->offering->id();
+        wp_cache_delete($id, 'post_meta');
+        return hash_equals($this->offeringConfigurationMarker, EditorRevision::bookingMarker($id))
+            && ($this->globalFormRevision === null || hash_equals($this->globalFormRevision, (new BookingForm())->revision(true)));
     }
 
     public function hasOffering(): bool
@@ -791,6 +844,12 @@ class Draft
                 'preferred_resource_id' => absint($item['preferred_resource_id'] ?? 0),
                 'resource_id' => absint($item['resource_id'] ?? 0),
             ];
+            if (is_array($item['required_resource_ids'] ?? null))
+            {
+                $required = array_values(array_unique(array_filter(array_map('absint', $item['required_resource_ids']))));
+                sort($required, SORT_NUMERIC);
+                if ($required) $clean[(string) $id]['required_resource_ids'] = $required;
+            }
         }
 
         $this->appointments = $clean;
@@ -1163,9 +1222,9 @@ class Draft
     /**
      * @return mixed[]
      */
-    public function getMappedParticipants(): array
+    public function getMappedParticipants(bool $includeRetired = false): array
     {
-        [$fields] = $this->getOffering()->getBookingFields();
+        $fields = $includeRetired ? $this->historicalBookingFields() : $this->getOffering()->getBookingFields()[0];
 
         $participant_fields = $fields['participant'] ?? [];
 
@@ -1234,8 +1293,8 @@ class Draft
         // Agreement Field
         if ($type === 'agreement')
         {
-            $page_id = $field['page'] ?: 0;
-            $page = get_post($page_id);
+            $page_id = (int) ($field['page'] ?? 0);
+            $page = $page_id ? get_post($page_id) : null;
 
             if ($page_id && $page instanceof WP_Post && $page->post_status === 'publish')
             {
@@ -1493,9 +1552,9 @@ class Draft
     /**
      * @return mixed[]
      */
-    public function getMappedForm(): array
+    public function getMappedForm(bool $includeRetired = false): array
     {
-        [$fields] = $this->getOffering()->getBookingFields();
+        $fields = $includeRetired ? $this->historicalBookingFields() : $this->getOffering()->getBookingFields()[0];
 
         $booking_fields = $fields['booking'] ?? [];
 
@@ -2122,13 +2181,13 @@ class Draft
         return array_search($current, $steps) <= array_search($requested, $steps);
     }
 
-    public function progress(bool $finished = false): string
+    public function progress(bool $finished = false, ?string $current_step = null): string
     {
         $steps = $this->steps();
         $progress_bar = '';
         $total = count($steps);
 
-        $current = $finished ? '' : $this->getStepToPerform(Request::get());
+        $current = $finished ? '' : ($current_step ?? $this->getStepToPerform(Request::get()));
         $passed = true;
 
         $icons = [

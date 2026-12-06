@@ -6,7 +6,7 @@ use DayTidy\Application\ServiceError;
 
 final class Site
 {
-    public const NAMESPACE = 'daytidy-agent/v1';
+    public const REST_NAMESPACE = 'daytidy-agent/v1';
 
     public static function resource(): string
     {
@@ -15,7 +15,7 @@ final class Site
 
     public static function endpoint(string $path): string
     {
-        $url = get_rest_url(null, self::NAMESPACE . '/' . $path, 'https');
+        $url = get_rest_url(null, self::REST_NAMESPACE . '/' . $path, 'https');
         $home = wp_parse_url(home_url('/', 'https'));
         $rest = wp_parse_url($url);
         if (!is_array($home) || !is_array($rest) || ($rest['scheme'] ?? '') !== 'https' || empty($rest['host'])
@@ -43,7 +43,7 @@ final class Site
     {
         $home = self::canonicalHome();
         if (isset($record['home'])) return $record['home'] === $home;
-        return ($record['issuer'] ?? '') === $home . '/' . self::NAMESPACE;
+        return ($record['issuer'] ?? '') === $home . '/' . self::REST_NAMESPACE;
     }
 
     private static function supported(): bool

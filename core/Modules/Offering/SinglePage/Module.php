@@ -96,7 +96,12 @@ class Module extends Base implements ModuleInterface
         if (!isset($data['modules']) || !is_array($data['modules'])) return $data;
         if (!isset($data['modules'][$this->key]) || !is_array($data['modules'][$this->key])) return $data;
 
-        $data['modules'][$this->key] = Config::normalize($data['modules'][$this->key]);
+        $current = Config::global();
+        $submitted = $data['modules'][$this->key] + $current;
+        if (Config::normalizeMode((string) $submitted['mode'], false) === Config::MODE_THEME)
+            $submitted['target'] = $current['target'];
+
+        $data['modules'][$this->key] = Config::normalize($submitted);
 
         return $data;
     }
@@ -106,7 +111,7 @@ class Module extends Base implements ModuleInterface
      */
     public function metabox(array $data, int $post_id): void
     {
-        $mode = Config::normalizeMode((string) get_post_meta($post_id, Config::MODE_META, true), true);
+        $mode = Config::configuredMode($post_id);
         $style = sanitize_key((string) get_post_meta($post_id, Config::STYLE_META, true));
         $sticky_meta = get_post_meta($post_id, Config::STICKY_META, true);
         $sticky_sidebar = is_scalar($sticky_meta) ? (string) $sticky_meta : '';
@@ -157,6 +162,7 @@ class Module extends Base implements ModuleInterface
         if ($offering_id <= 0 || get_post_type($offering_id) !== Offering::PT) return;
 
         $this->saveMode($offering_id, $data);
+        if (isset($data['single_page_mode']) && Config::normalizeMode((string) $data['single_page_mode']) === Config::MODE_THEME) return;
         $this->saveTarget($offering_id, $data);
         $this->saveStyle($offering_id, $data);
         $this->saveStickySidebar($offering_id, $data);
@@ -171,13 +177,7 @@ class Module extends Base implements ModuleInterface
 
         $mode = Config::normalizeMode((string) $data['single_page_mode'], true);
 
-        if ($mode === Config::MODE_INHERIT)
-        {
-            delete_post_meta($offering_id, Config::MODE_META);
-            return;
-        }
-
-        update_post_meta($offering_id, Config::MODE_META, $mode);
+        Config::storeMode($offering_id, $mode);
     }
 
     /**

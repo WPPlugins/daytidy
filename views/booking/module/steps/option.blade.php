@@ -23,10 +23,9 @@
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--md', 'fe') }}">{{ $booking->getBookingMethod() === \DayTidy\Data\BookingMethods::OPTION_SESSION && $offering->getType() === \DayTidy\Data\OfferingTypes::APPOINTMENT ? esc_html__('Schedule each service in the next step.', 'daytidy') : ($selection_summary !== '' ? esc_html($selection_summary) : esc_html__('Select the options you need.', 'daytidy')) }}</p>
         </div>
         {!! $fields->errors($errors ?? []) !!}
-        {!! $fields->options() !!}
-        {!! $fields->submit([
+        {!! $fields->options(['footer' => $fields->submit([
             'step' => 'option',
             'next' => $available,
-        ]) !!}
+        ])]) !!}
     </div>
 </div>

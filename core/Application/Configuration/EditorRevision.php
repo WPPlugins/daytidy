@@ -13,6 +13,7 @@ final class EditorRevision
     public const FIELD = 'daytidy_configuration_revision';
     public const HEADER = 'X-Daytidy-Configuration-Revision';
     private const AGENT_REVISION_META = 'daytidy_configuration_agent_revision';
+    private const BOOKING_REVISION_META = 'daytidy_configuration_booking_revision';
 
     public static function offering(int $id, bool $classicEditor = false): string
     {
@@ -28,8 +29,8 @@ final class EditorRevision
         }
 
         $meta = $db->getResults($db->prepare(
-            'SELECT meta_key,meta_value FROM `#__postmeta` WHERE post_id=%d AND meta_key LIKE %s ORDER BY meta_id',
-            $id, $db->escLike('daytidy_') . '%'
+            'SELECT meta_key,meta_value FROM `#__postmeta` WHERE post_id=%d AND meta_key LIKE %s AND meta_key<>%s ORDER BY meta_id',
+            $id, $db->escLike('daytidy_') . '%', self::BOOKING_REVISION_META
         ), ARRAY_A);
         self::check($db);
 
@@ -43,6 +44,43 @@ final class EditorRevision
         }
 
         return self::sign(['offering', $id, $post, $meta, $children]);
+    }
+
+    public static function catalogPost(int $id): string
+    {
+        $db = new Db();
+        $post = $db->getRow($db->prepare(
+            'SELECT post_type,post_title,post_status,post_name,post_author FROM #__posts WHERE ID=%d', $id
+        ), ARRAY_A);
+        self::check($db);
+        $meta = $db->getResults($db->prepare(
+            'SELECT meta_key,meta_value FROM #__postmeta WHERE post_id=%d AND meta_key LIKE %s ORDER BY meta_id',
+            $id, $db->escLike('daytidy_') . '%'
+        ), ARRAY_A);
+        self::check($db);
+        return self::sign(['catalog-post', $id, $post, $meta]);
+    }
+
+    public static function catalogTerm(int $id, string $taxonomy): string
+    {
+        $db = new Db();
+        $term = $db->getRow($db->prepare(
+            'SELECT t.name,t.slug,tt.description,tt.parent FROM #__terms t
+             INNER JOIN #__term_taxonomy tt ON tt.term_id=t.term_id
+             WHERE t.term_id=%d AND tt.taxonomy=%s', $id, $taxonomy
+        ), ARRAY_A);
+        self::check($db);
+        $meta = $db->getResults($db->prepare(
+            'SELECT meta_key,meta_value FROM #__termmeta WHERE term_id=%d AND meta_key LIKE %s ORDER BY meta_id',
+            $id, $db->escLike('daytidy_') . '%'
+        ), ARRAY_A);
+        self::check($db);
+        return self::sign(['catalog-term', $id, $taxonomy, $term, $meta]);
+    }
+
+    public static function bookingMarker(int $id): string
+    {
+        return get_post_meta($id, self::AGENT_REVISION_META, true) . ':' . get_post_meta($id, self::BOOKING_REVISION_META, true);
     }
 
     public static function blockOffering(int $id): string
@@ -64,9 +102,19 @@ final class EditorRevision
 
     public static function advanceOffering(int $id): void
     {
+        self::advance($id, self::AGENT_REVISION_META);
+    }
+
+    /** Block-editor REST and metabox writes share one editor revision. */
+    public static function advanceBookingMarker(int $id): void
+    {
+        self::advance($id, self::BOOKING_REVISION_META);
+    }
+
+    private static function advance(int $id, string $key): void
+    {
         $revision = bin2hex(random_bytes(32));
-        if (!update_post_meta($id, self::AGENT_REVISION_META, $revision)
-            || get_post_meta($id, self::AGENT_REVISION_META, true) !== $revision)
+        if (!update_post_meta($id, $key, $revision) || get_post_meta($id, $key, true) !== $revision)
             throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
     }
 

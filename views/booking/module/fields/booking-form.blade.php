@@ -4,7 +4,7 @@
     {!! (new \DayTidy\Forms\Builder())->build([
         'context' => 'fe',
         'name' => 'daytidy[form]',
-        'id' => 'daytidy-booking-form',
+        'id' => 'daytidy-booking-form-' . $booking->getId(),
         'class' => 'daytidy-simple-form',
         'fields' => $fields,
         'errors' => $errors ?? [],

@@ -57,7 +57,7 @@ final class GuestVerificationEmail
         $template = Defaults::template($trigger, $context);
         $renderer = new Renderer();
         $recipient = ['email' => $email, 'context' => $context];
-        $subject = wp_strip_all_tags($renderer->render($template, $booking, $recipient, 'subject', $placeholders));
+        $subject = Renderer::plainText($renderer->render($template, $booking, $recipient, 'subject', $placeholders));
         $body = $renderer->render($template, $booking, $recipient, 'content', $placeholders);
         return (bool) wp_mail($email, $subject, $body, ['Content-Type: text/html; charset=UTF-8']);
     }

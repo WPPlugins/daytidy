@@ -7,7 +7,7 @@ use Throwable;
 
 class CreateTables
 {
-    private const VERSION = '4';
+    private const VERSION = '5';
     private const VERSION_OPTION = 'daytidy_schema_version';
 
     /**
@@ -22,6 +22,7 @@ class CreateTables
             'daytidy_resource_availability',
             'daytidy_resource_exceptions',
             'daytidy_booking_lines',
+            'daytidy_booking_resources',
             'daytidy_payment_transactions',
             'daytidy_notification_delivery_logs',
             'daytidy_notification_reminder_jobs',

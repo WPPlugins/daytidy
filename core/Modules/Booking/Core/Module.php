@@ -75,6 +75,7 @@ class Module extends Base implements ModuleInterface
         new RescheduleSaveAjaxHandler();
 
         (new CheckoutReservation())->init();
+        (new InstallmentActions())->init();
 
         // Booking Records
         (new Records())->init();

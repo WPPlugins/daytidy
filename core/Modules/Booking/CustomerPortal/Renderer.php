@@ -73,6 +73,8 @@ class Renderer
             'nonce_cancel' => wp_create_nonce('daytidy-customer-portal-cancel'),
             'portal_url' => $this->portalUrl(),
             'can_manage' => $can_manage,
+            'can_pay_balance' => \DayTidy\Modules\Booking\Core\InstallmentActions::canPay($booking_id),
+            'payment_summary' => \DayTidy\Booking\DepositPayments::amounts($booking_id),
             'can_cancel' => $can_cancel,
             'is_cancelled' => $booking->bookingStatusValue() === 'cancelled',
             'cannot_cancel_reason' => $can_cancel ? '' : $this->cancellation->lastReason(),
@@ -256,7 +258,7 @@ class Renderer
         try
         {
             $position = 0;
-            foreach ($booking->getData()->getMappedParticipants() as $participant)
+            foreach ($booking->getData()->getMappedParticipants(true) as $participant)
             {
                 $position++;
                 if (!is_array($participant)) continue;

@@ -20,6 +20,12 @@
         @if ($coupon_enabled && ($pricing['payable'] != 0 || $applied_coupon !== ''))
             @include('booking.module.fields.coupon')
         @endif
+        @if (!empty($deposit['invalid']))
+            {!! \Webilia\UI\Notice::render(['tone' => 'danger', 'message' => __('The deposit is unavailable in the current offering currency.', 'daytidy')]) !!}
+        @elseif (!empty($deposit))
+            <input type="hidden" name="daytidy[deposit_quote]" value="{{ \DayTidy\Booking\DepositPayments::quoteKey($deposit) }}">
+            <input type="hidden" name="daytidy[deposit_checkout_key]" value="{{ bin2hex(random_bytes(16)) }}">
+        @endif
         @if ($booking->getPricing()['payable'] != 0)
             <ul class="daytidy-ul daytidy-list daytidy-booking-gateways-list {{ \DayTidy\Html::get_daytidy_class('list', 'fe') }}">
                 @foreach ($gateways as $gateway)
@@ -35,20 +41,38 @@
         @if ($booking->getPricing()['payable'] == 0)
             {!! $steps->checkout($free) !!}
         @else
-            <div class="daytidy-booking-pricing-wrapper">
-                @include('booking.module.partials.pricing', ['pricing' => $pricing, 'price' => $price])
-            </div>
+            @php($pricing_by_gateway = !empty($deposit['upfront']) && !empty($gateways))
+            @if (!$pricing_by_gateway)
+                <div class="daytidy-booking-pricing-wrapper">
+                    @include('booking.module.partials.pricing')
+                </div>
+            @endif
             <ul class="daytidy-ul daytidy-booking-gateways-checkout-forms">
                 @foreach ($gateways as $gateway)
-                    <li class="{{ $loop->iteration === 1 ? '' : 'daytidy-is-hidden' }}" id="daytidy-booking-gateways-checkout-forms-{{ $gateway->key() }}">
-                        <div>{!! $steps->checkout($gateway) !!}</div>
+                    @php($gateway_deposit = $pricing_by_gateway && $gateway instanceof \DayTidy\Interfaces\PaymentGateway\Installments ? $deposit : [])
+                    <li class="daytidy-form-stack{{ $loop->first ? '' : ' daytidy-is-hidden' }}" data-daytidy-booking-gateway-form="{{ esc_attr($gateway->key()) }}">
+                        @if ($pricing_by_gateway)
+                            <div class="daytidy-booking-pricing-wrapper">
+                                @include('booking.module.partials.pricing', ['deposit_terms' => $gateway_deposit])
+                            </div>
+                        @endif
+                        @if ($gateway_deposit)
+                            <div class="daytidy-pg-checkout-actions daytidy-actions-bar {{ \DayTidy\Html::get_daytidy_class('actions-bar', 'fe') }}" data-daytidy-checkout-action>
+                                <button type="submit" class="wui-button {{ \DayTidy\Html::get_daytidy_class('button', 'fe') }}">{{ esc_html__('Continue to payment', 'daytidy') }}</button>
+                            </div>
+                        @else
+                            <div>{!! $steps->checkout($gateway) !!}</div>
+                        @endif
                     </li>
                 @endforeach
             </ul>
         @endif
-        {!! $fields->submit([
-            'step' => 'payment',
-            'next' => false,
-        ]) !!}
+        <div class="daytidy-booking-actions-footer daytidy-booking-actions-footer--payment">
+            {!! $fields->submit([
+                'step' => 'payment',
+                'next' => false,
+            ]) !!}
+            <div class="daytidy-booking-payment-actions" data-daytidy-booking-payment-actions></div>
+        </div>
     </div>
 </div>

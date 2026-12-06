@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "ro_RO",
+        "plural-forms": "nplurals=3; plural=(n == 1) ? 0 : ((n == 0 || n % 100 >= 2 && n % 100 <= 19) ? 1 : 2);"
+      },
+      "Use the current offering": [
+        "Folosește oferta curentă"
+      ],
+      "Select a saved view": [
+        "Selectează o vizualizare salvată"
+      ],
+      "Choices could not be loaded.": [
+        "Opțiunile nu au putut fi încărcate."
+      ],
+      "The widget preview could not be loaded.": [
+        "Previzualizarea widgetului nu a putut fi încărcată."
+      ],
+      "DayTidy settings": [
+        "Setări DayTidy"
+      ]
+    }
+  }
+}

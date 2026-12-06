@@ -2,9 +2,11 @@
 namespace DayTidy\Sessions\Adapters;
 
 use DayTidy\Application\ServiceError;
+use DayTidy\Application\Configuration\Schedule;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\Db\SessionScheduler;
 use DayTidy\Entities\Offering;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Resources\AvailabilityEngine;
 use DayTidy\Sessions\Session;
 use DayTidy\Interfaces\Offering\SessionsAdapter;
@@ -70,10 +72,10 @@ abstract class Adapter implements SessionsAdapter
         return null;
     }
 
-    public function active(): Session
+    public function active(bool $use_requested = true): Session
     {
         // From Request
-        if ($requested = $this->requested()) return $requested;
+        if ($use_requested && ($requested = $this->requested())) return $requested;
 
         // Now
         $now = new DateTime('now', new DateTimeZone('UTC'));
@@ -141,6 +143,8 @@ abstract class Adapter implements SessionsAdapter
      */
     public function tailOrHead(bool $tail = true): Session
     {
+        IntradaySchedule::materialize($this->offering, null, null, 1, $tail ? 'window' : 'last');
+
         // Database
         $db = new Db();
 
@@ -163,6 +167,14 @@ abstract class Adapter implements SessionsAdapter
         $end = Session::recordTime($session, 'ends_at', $this->offering->getTimeZone());
 
         return (new Session($start, $this->offering))->setEnd($end);
+    }
+
+    /** @return Session[] Existing dates only, with no recurrence materialization. */
+    public function storedUpcoming(int $count): array
+    {
+        $now = new DateTime('now', new DateTimeZone('UTC'));
+        $records = $this->records($now, $count, self::ONGOING_OR_UPCOMING, false, null, false);
+        return $this->collection($this->convert($records));
     }
 
     public function upcoming(DateTime $after, int $count = 20): array
@@ -295,7 +307,14 @@ abstract class Adapter implements SessionsAdapter
         $start_utc = (clone $start)->setTimezone($UTC);
         $end_utc = (clone $end)->setTimezone($UTC);
 
-        $this->ensureScheduleCovers($end_utc);
+        if ($this->offering->meta_get(IntradaySchedule::META, null) !== null)
+        {
+            $until = DateTimeImmutable::createFromMutable($end_utc);
+            $covered = IntradaySchedule::materialize($this->offering, DateTimeImmutable::createFromMutable($start_utc),
+                $until, Schedule::INTRADAY_LIMIT, 'window', microtime(true) + 1.5);
+            if (!$covered || $covered < $until) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        }
+        else $this->ensureScheduleCovers($end_utc);
 
         $db = new Db();
         $sql = $db->prepare(
@@ -321,6 +340,12 @@ abstract class Adapter implements SessionsAdapter
      */
     public function searchCoverage(DateTimeImmutable $from, DateTimeImmutable $until, float $deadline): DateTimeImmutable
     {
+        if ($this->offering->meta_get(IntradaySchedule::META, null) !== null)
+        {
+            if (microtime(true) >= $deadline) return $from;
+            return IntradaySchedule::materialize($this->offering, $from, $until, 500, 'window', $deadline) ?? $from;
+        }
+
         $frequency = (string) $this->offering->meta_get('daytidy_freq', RepeatTypes::CUSTOM);
         if ($frequency === RepeatTypes::CUSTOM || $this->search_schedule_exhausted
             || trim((string) $this->offering->meta_get('daytidy_recurrence_rule', '')) === '') return $until;
@@ -353,13 +378,24 @@ abstract class Adapter implements SessionsAdapter
     }
 
     /** @return Session[] */
-    public function searchBatch(DateTimeImmutable $from, DateTimeImmutable $until, int $limit): array
+    public function searchBatch(DateTimeImmutable $from, DateTimeImmutable $until, int $limit, bool $readOnly = false): array
     {
+        if ($readOnly && ($index = IntradaySchedule::read($this->offering)))
+        {
+            $zone = $this->offering->getTimeZone();
+            $utc = new DateTimeZone('UTC');
+            return $this->collection(array_map(static fn(array $range): array => [
+                'start' => (new DateTime($range[0], $utc))->setTimezone($zone),
+                'end' => (new DateTime($range[1], $utc))->setTimezone($zone),
+            ], $index->upcoming($from->format('Y-m-d H:i:s'), $until->format('Y-m-d H:i:s'), $limit)));
+        }
+
         $db = new Db();
+        $visible = $readOnly ? '' : 'AND `visible` = 1';
         $records = $db->getResults($db->prepare(
             "SELECT `starts_at`, `ends_at`, `starts_at_utc`, `ends_at_utc`
             FROM `#__daytidy_sessions`
-            WHERE `offering_id` = %d AND `visible` = 1 AND `starts_at_utc` >= %s AND `starts_at_utc` < %s
+            WHERE `offering_id` = %d $visible AND `starts_at_utc` >= %s AND `starts_at_utc` < %s
             ORDER BY `starts_at_utc` ASC, `id` ASC LIMIT %d",
             $this->offering->id(), $from->format('Y-m-d H:i:s'), $until->format('Y-m-d H:i:s'), $limit
         ));
@@ -450,13 +486,19 @@ abstract class Adapter implements SessionsAdapter
         int       $count = 20,
         string    $type = self::UPCOMING,
         bool      $distinct = false,
-        ?DateTime $end = null
+        ?DateTime $end = null,
+        bool $materialize = true
     ): array
     {
-        if ($type !== self::PAST)
+        if ($materialize && $this->offering->meta_get(IntradaySchedule::META, null) !== null)
         {
-            $this->ensureScheduleCovers($end ?: $start);
+            $from = DateTimeImmutable::createFromMutable($start);
+            $until = $end ? DateTimeImmutable::createFromMutable($end) : null;
+            if ($type === self::UPCOMING) $from = $from->modify('+1 second');
+            IntradaySchedule::materialize($this->offering, $from, $until, min($count, Schedule::INTRADAY_LIMIT),
+                $type === self::DAY ? 'window' : $type);
         }
+        else if ($materialize && $type !== self::PAST) $this->ensureScheduleCovers($end ?: $start);
 
         // Database
         $db = new Db();

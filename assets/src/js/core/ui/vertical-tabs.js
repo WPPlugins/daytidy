@@ -1,11 +1,22 @@
 export default function initVerticalTabs($)
 {
-    const panelLinks = ($tabs) => $tabs.find('a').filter(function()
+    const allPanelLinks = ($tabs) => $tabs.find('a').filter(function()
+    {
+        return $(this).data('daytidyVerticalTabLink') !== 'page'
+    })
+    const panelLinks = ($tabs) => allPanelLinks($tabs).filter(function()
     {
         const $link = $(this)
 
-        return $link.data('daytidyVerticalTabLink') !== 'page' && !$link.closest('li').is('[hidden], .daytidy-is-hidden')
+        return !$link.closest('li').is('[hidden], .daytidy-is-hidden')
+            && !$link.closest('details:not([open])').length
+            && !$link.closest('.daytidy-disclosure-content[inert]').length
     })
+    const allowDisclosureEntry = ($disclosure) =>
+    {
+        const $links = panelLinks($disclosure)
+        if (!$links.filter('[tabindex="0"]').length) $links.first().attr('tabindex', '0')
+    }
 
     // URL-backed panels opt in; legacy hash-only panels keep their existing behavior.
     const urlLinks = '[data-daytidy-vertical-tab-link="url"]'
@@ -66,7 +77,7 @@ export default function initVerticalTabs($)
     $(document).off('click.daytidyVerticalTabs', '.daytidy-vertical-tabs li a').on('click.daytidyVerticalTabs', '.daytidy-vertical-tabs li a', function(e)
     {
         const $link = $(this)
-        const $tabs = $link.parent().parent()
+        const $tabs = $link.closest('.daytidy-vertical-tabs')
         const $contents = $tabs.siblings('.daytidy-vertical-tab-contents-wrapper')
         const href = $link.attr('href')
 
@@ -78,7 +89,7 @@ export default function initVerticalTabs($)
 
         e.preventDefault()
 
-        panelLinks($tabs)
+        allPanelLinks($tabs)
             .removeClass('daytidy-is-active')
             .removeClass('daytidy-vertical-tab-active')
             .attr('aria-selected', 'false')
@@ -96,6 +107,21 @@ export default function initVerticalTabs($)
         $target
             .addClass('daytidy-is-active')
             .attr('aria-hidden', 'false')
+
+        $tabs.find('.daytidy-disclosure[open]').each(function() { allowDisclosureEntry($(this)) })
+    })
+
+    $(document).off('daytidy:disclosure:opening.daytidyVerticalTabs', '.daytidy-vertical-tabs .daytidy-disclosure').on('daytidy:disclosure:opening.daytidyVerticalTabs', '.daytidy-vertical-tabs .daytidy-disclosure', function()
+    {
+        allowDisclosureEntry($(this))
+    })
+
+    $(document).off('daytidy:disclosure:closing.daytidyVerticalTabs', '.daytidy-vertical-tabs .daytidy-disclosure').on('daytidy:disclosure:closing.daytidyVerticalTabs', '.daytidy-vertical-tabs .daytidy-disclosure', function()
+    {
+        if (!$(this).find('a.daytidy-is-active').length) return
+
+        const $tabs = $(this).closest('.daytidy-vertical-tabs')
+        panelLinks($tabs).first().trigger('click')
     })
 
     $(document).off('keydown.daytidyVerticalTabs', '.daytidy-vertical-tabs li a:not([data-daytidy-vertical-tab-link="page"])').on('keydown.daytidyVerticalTabs', '.daytidy-vertical-tabs li a:not([data-daytidy-vertical-tab-link="page"])', function(e)

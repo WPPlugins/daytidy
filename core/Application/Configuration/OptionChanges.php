@@ -18,7 +18,7 @@ final class OptionChanges
     private const FIELDS = ['title', 'price', 'count', 'min_buy', 'max_buy', 'seats', 'scheduling'];
     private const SCHEDULING = [
         'duration', 'buffer_before_minutes', 'buffer_after_minutes',
-        'resource_selection_mode', 'eligible_resource_ids', 'capacity_behavior',
+        'resource_selection_mode', 'eligible_resource_ids', 'required_resource_ids', 'capacity_behavior',
     ];
 
     /**
@@ -27,7 +27,7 @@ final class OptionChanges
      * @param array<mixed> $stored
      * @return array<mixed>
      */
-    public static function prepare(WriteAccess $actor, Offering $offering, $input, array $stored, array $booked, bool $independent, ?PlanState $state = null): array
+    public static function prepare(WriteAccess $actor, Offering $offering, $input, array $stored, array $booked, bool $independent, ?PlanState $state = null, bool $live = false): array
     {
         $options = [];
         foreach ($stored as $row)
@@ -72,12 +72,16 @@ final class OptionChanges
             $old = $options[$id] ?? null;
             $patch = array_intersect_key($values, array_flip(self::FIELDS));
             if (!$patch) Input::invalid($path);
-            if ($old && in_array($id, $booked, true) && array_diff(array_keys($patch), ['title']))
+            if (!$live && $old && in_array($id, $booked, true) && array_diff(array_keys($patch), ['title']))
                 Input::invalid($path, 'booking_conflict');
 
-            if ($old && is_array($patch['scheduling'] ?? null) && array_key_exists('eligible_resource_ids', $patch['scheduling']))
+            if ($old && is_array($patch['scheduling'] ?? null)
+                && array_intersect(['eligible_resource_ids', 'required_resource_ids'], array_keys($patch['scheduling'])))
                 self::assertExistingEligibilityAuthority($actor, $offering, $old, "$path.scheduling.eligible_resource_ids", $state);
             $option = self::normalize($old, $patch, $id, $offering->getCurrency(), $path);
+            if ($old && in_array($id, $booked, true)
+                && ($old['scheduling']['required_resource_ids'] ?? []) !== ($option['scheduling']['required_resource_ids'] ?? []))
+                Input::invalid("$path.scheduling.required_resource_ids", 'booking_conflict');
             if (isset($patch['scheduling']) || !$old)
             {
                 $normalized = $handler->get(['options' => [$id => $option]])[$id];
@@ -88,7 +92,7 @@ final class OptionChanges
                 {
                     $pools[$id] = array_map(static fn($resource): int => $resource->id(), $pool->resourcesForOption($offering, $model));
                     sort($pools[$id], SORT_NUMERIC);
-                    foreach ($pools[$id] as $resourceId)
+                    foreach (array_merge($pools[$id], $model->requiredResourceIds()) as $resourceId)
                     {
                         $repository = $state ?? new Repository();
                         $resource = $repository->resource($resourceId);
@@ -161,14 +165,15 @@ final class OptionChanges
             $patch['resource_selection_mode'] = Input::choice($patch['resource_selection_mode'], array_keys(ResourceSelectionModes::get()), "$path.resource_selection_mode");
         if (array_key_exists('capacity_behavior', $patch))
             $patch['capacity_behavior'] = Input::choice($patch['capacity_behavior'], array_keys(OptionCapacityBehaviors::get()), "$path.capacity_behavior");
-        if (array_key_exists('eligible_resource_ids', $patch))
+        foreach (['eligible_resource_ids', 'required_resource_ids'] as $field)
         {
+            if (!array_key_exists($field, $patch)) continue;
             $ids = [];
-            foreach (Input::list($patch['eligible_resource_ids'], "$path.eligible_resource_ids") as $id)
-                $ids[] = Input::integer($id, "$path.eligible_resource_ids", 1, PHP_INT_MAX);
-            if (count($ids) !== count(array_unique($ids))) Input::invalid("$path.eligible_resource_ids");
+            foreach (Input::list($patch[$field], "$path.$field", $field === 'required_resource_ids' ? 4 : 100) as $id)
+                $ids[] = Input::integer($id, "$path.$field", 1, PHP_INT_MAX);
+            if (count($ids) !== count(array_unique($ids))) Input::invalid("$path.$field");
             sort($ids, SORT_NUMERIC);
-            $patch['eligible_resource_ids'] = $ids;
+            $patch[$field] = $ids;
         }
 
         return array_replace($stored, $patch);
@@ -186,6 +191,13 @@ final class OptionChanges
     {
         $option = new OfferingOption($offering, $data);
         $ids = $option->eligibleResourceIds();
+        $required = $option->requiredResourceIds();
+        if ($required && (!$independent || !$option->requiresResource() || array_intersect($required, $ids)))
+            Input::invalid("$path.scheduling.required_resource_ids", 'unsupported_mode');
+        $resources = $engine->requiredResourcesForOption($offering, $option);
+        if (count($resources) !== count($required)) Input::invalid("$path.scheduling.required_resource_ids", 'resource_not_eligible');
+        foreach ($resources as $resource)
+            if (!$actor->resourceAllowed($resource)) Input::invalid("$path.scheduling.required_resource_ids", 'resource_not_eligible');
         if (!$option->requiresResource() && ($ids || $option->capacityBehavior() !== OptionCapacityBehaviors::OPTION_COUNT))
             Input::invalid("$path.scheduling", 'unsupported_mode');
         if ($independent && $option->durationMinutes() < 1) Input::invalid("$path.scheduling.duration");
@@ -211,7 +223,7 @@ final class OptionChanges
             Input::invalid($path, ServiceError::RESOURCE_NOT_ELIGIBLE);
 
         $repository = $state ?? new Repository();
-        foreach ($ids as $id)
+        foreach (array_unique(array_merge($ids, $option->requiredResourceIds())) as $id)
         {
             $resource = $repository->resource($id);
             if (($resource && !$actor->resourceAllowed($resource)) || (!$resource && !$actor->allResources()))
@@ -248,6 +260,8 @@ final class OptionChanges
         if (is_array($safe['scheduling']['duration'] ?? null))
             $safe['scheduling']['duration'] = array_map(static fn($value) => is_scalar($value) ? $value : null, $safe['scheduling']['duration']);
         $safe['scheduling']['eligible_resource_ids'] = array_values(array_intersect($option->eligibleResourceIds(), $visible));
+        $safe['scheduling']['required_resource_ids'] = array_values(array_map(static fn($resource): int => $resource->id(),
+            array_filter($engine->requiredResourcesForOption($offering, $option), [$actor, 'resourceAllowed'])));
         foreach (['title','price','count','min_buy','max_buy','seats'] as $field)
             if (isset($safe[$field]) && !is_scalar($safe[$field])) $safe[$field] = null;
         return $safe;

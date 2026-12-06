@@ -4,6 +4,8 @@ namespace DayTidy\Application\Configuration;
 
 use DayTidy\Application\ConfigurationTime;
 use DayTidy\Application\ServiceError;
+use DayTidy\Calendar\TokenService;
+use DayTidy\Capabilities;
 use DayTidy\Booking\Records;
 use DayTidy\Config;
 use DayTidy\Data\ResourceExceptionTypes;
@@ -41,6 +43,7 @@ final class ResourceChanges
         $id = $command->id();
         $input = Input::object($command->values(), [
             'name', 'type', 'scope', 'offering_id', 'timezone', 'capacity', 'active', 'availability', 'exceptions',
+            'description', 'image_id', 'wp_user_id', 'append_exceptions',
         ], 'resource');
         if (!$input) Input::invalid('resource');
         if (!Modules::enabled('resources/core')) Input::invalid('resource', ServiceError::FEATURE_UNAVAILABLE);
@@ -52,6 +55,24 @@ final class ResourceChanges
         $after = $this->scalars($input, $before);
         $scopeChange = !$old || $old->scope() !== $after['scope'] || $old->offeringId() !== $after['offering_id'];
         $this->authorize($actor, $old, $after, $scopeChange, $state);
+        $linkChanged = ($before['wp_user_id'] ?? null) !== $after['wp_user_id'];
+        if ($after['wp_user_id'] !== null && $after['type'] !== ResourceTypes::STAFF
+            && ($linkChanged || ($before['type'] ?? null) !== $after['type']))
+            Input::invalid('resource.wp_user_id');
+        if ($scopeChange && $old && $after['wp_user_id'] !== null && (!$actor->allResources() || !self::canLinkUser()))
+            throw new ServiceError(ServiceError::FORBIDDEN);
+        if (array_key_exists('wp_user_id', $input))
+        {
+            if (!$actor->allResources() || !self::canLinkUser()) throw new ServiceError(ServiceError::FORBIDDEN);
+            if ($after['wp_user_id'] !== null)
+            {
+                $user = get_user_by('id', $after['wp_user_id']);
+                if ($after['type'] !== ResourceTypes::STAFF || !$user || !is_user_member_of_blog($user->ID)
+                    || !user_can($user, Capabilities::MANAGE_OWN_RESOURCES))
+                    Input::invalid('resource.wp_user_id');
+            }
+        }
+
         $duplicate = ($state ?? $this->repository)->duplicateResourceId($after['name'], $after['scope'], $after['offering_id'], $id ?? 0);
         $this->transaction->check();
         if ($duplicate) Input::invalid('resource.name', 'configuration_conflict');
@@ -61,7 +82,25 @@ final class ResourceChanges
                 ? $this->rows($input[$collection], $collection, $before[$collection] ?? [])
                 : ($before[$collection] ?? []);
 
-        $availabilityChange = $scopeChange || array_intersect(array_keys($input), ['capacity', 'active', 'timezone', 'availability', 'exceptions']);
+        if (array_key_exists('append_exceptions', $input))
+        {
+            if (!$old || array_key_exists('exceptions', $input)) Input::invalid('resource.append_exceptions');
+            $new = $this->rows($input['append_exceptions'], 'exceptions', []);
+            if (!$new) Input::invalid('resource.append_exceptions');
+            $existing = [];
+            foreach ($after['exceptions'] as $row) $existing[$this->exceptionIdentity($row)] = true;
+            foreach ($new as $row)
+            {
+                $identity = $this->exceptionIdentity($row);
+                if (isset($existing[$identity])) continue;
+                $after['exceptions'][] = $row;
+                $existing[$identity] = true;
+            }
+
+            if (count($after['exceptions']) > 250) Input::invalid('resource.append_exceptions', 'configuration_too_large');
+        }
+
+        $availabilityChange = $scopeChange || array_intersect(array_keys($input), ['capacity', 'active', 'timezone', 'availability', 'exceptions', 'append_exceptions']);
         $relationships = $this->relationships($id, $before, $after, $state);
         $zones = $after['timezone'] ? [$after['timezone']] : array_unique(array_column($relationships, 'timezone'));
         if ($availabilityChange)
@@ -92,6 +131,8 @@ final class ResourceChanges
             && array_intersect(['publish', 'future'], array_column($relationships, 'status'))));
 
         $warnings = $availabilityChange ? ['bookability_changed'] : [];
+        if ($linkChanged) $warnings[] = 'resource_calendar_access_changes';
+        if ($linkChanged && ($before['wp_user_id'] ?? null) !== null) $warnings[] = 'resource_calendar_feed_rotates';
         if ($old && $old->capacity() !== $after['capacity']) $warnings[] = 'capacity_changed';
         $published = [];
         foreach ($relationships as $offeringId => $relation)
@@ -105,7 +146,8 @@ final class ResourceChanges
         return [
             'before' => $this->safeState($before, $actor), 'after' => $this->safeState($after, $actor),
             'payload' => $after, 'warnings' => $warnings, 'published' => $published,
-            'relationships' => $affected, 'live' => $live, 'has_allocations' => $referenced || (bool) $allocations,
+            'relationships' => $affected, 'live' => $live,
+            'rotate_calendar_feed' => $linkChanged && ($before['wp_user_id'] ?? null) !== null, 'has_allocations' => $referenced || (bool) $allocations,
             'dependencies' => [$after, $relationships, $allocations, $referenced, $old ? $old->ownerUserId() : null],
         ];
     }
@@ -137,9 +179,13 @@ final class ResourceChanges
             if (!$id) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
         }
 
+        if ($plan['rotate_calendar_feed'] && !(new TokenService())->regenerate(TokenService::SCOPE_RESOURCE, $id))
+            throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+
         foreach (['availability', 'exceptions'] as $collection)
         {
-            if (!array_key_exists($collection, $changed)) continue;
+            if (!array_key_exists($collection, $changed)
+                && !($collection === 'exceptions' && array_key_exists('append_exceptions', $changed))) continue;
             $rows = $this->preserveRowMetadata($id, $collection, $plan['payload'][$collection]);
             $saved = $collection === 'availability' ? $this->repository->replaceAvailability($id, $rows)
                 : $this->repository->replaceExceptions($id, $rows);
@@ -166,7 +212,13 @@ final class ResourceChanges
     {
         if ($state && $state['offering_id'] !== null && !$actor->offeringAllowed($state['offering_id']))
             $state['offering_id'] = null;
+        if ($state && (!$actor->allResources() || !self::canLinkUser())) unset($state['wp_user_id']);
         return $state;
+    }
+
+    public static function canLinkUser(): bool
+    {
+        return current_user_can('manage_options') && current_user_can('edit_users');
     }
 
     /**
@@ -179,6 +231,7 @@ final class ResourceChanges
         $values = array_replace([
             'name' => null, 'scope' => ResourceScopes::GLOBAL, 'type' => ResourceTypes::GENERIC,
             'offering_id' => null, 'timezone' => null, 'capacity' => 1, 'active' => true,
+            'description' => '', 'image_id' => null, 'wp_user_id' => null,
         ], $before ?? [], $input);
         $scope = Input::choice($values['scope'], array_keys(ResourceScopes::all()), 'resource.scope');
         if (!ResourceScopes::enabled($scope)) Input::invalid('resource.scope', ServiceError::FEATURE_UNAVAILABLE);
@@ -188,7 +241,24 @@ final class ResourceChanges
         $zone = $values['timezone'];
         if ($zone !== null && (!is_string($zone) || ConfigurationTime::timezone($zone)['configured'] === null))
             Input::invalid('resource.timezone');
+        $description = $values['description'];
+        if (array_key_exists('description', $input))
+        {
+            if (!is_string($description) || strlen($description) > 2000) Input::invalid('resource.description');
+            $description = sanitize_textarea_field($description);
+        }
+
+        foreach (['image_id', 'wp_user_id'] as $field)
+            if (array_key_exists($field, $input) && $input[$field] !== null)
+                $values[$field] = Input::referenceId($input[$field], "resource.$field");
+        if (array_key_exists('image_id', $input) && $values['image_id'] !== null)
+        {
+            if (!current_user_can('upload_files')) throw new ServiceError(ServiceError::FORBIDDEN);
+            OfferingDetails::image($values['image_id']);
+        }
+
         return [
+            'description' => $description, 'image_id' => $values['image_id'], 'wp_user_id' => $values['wp_user_id'],
             'name' => Input::name($values['name'], 'resource.name'),
             'scope' => $scope, 'offering_id' => $parent, 'timezone' => $zone,
             'type' => Input::choice($values['type'], array_keys(ResourceTypes::get()), 'resource.type'),
@@ -222,6 +292,7 @@ final class ResourceChanges
     {
         $id = $resource->id();
         return [
+            'description' => $resource->description(), 'image_id' => $resource->imageId(), 'wp_user_id' => $resource->wpUserId(),
             'name' => $resource->name(), 'type' => $resource->type(), 'scope' => $resource->scope(),
             'offering_id' => $resource->offeringId(), 'timezone' => $resource->timezone(),
             'capacity' => $resource->capacity(), 'active' => $resource->active(),
@@ -279,6 +350,12 @@ final class ResourceChanges
         }
 
         return $rows;
+    }
+
+    /** @param array<mixed> $row */
+    private function exceptionIdentity(array $row): string
+    {
+        return serialize([$row['type'], $row['starts_at'], $row['ends_at'], $row['active'], $row['capacity']]);
     }
 
     /**
@@ -347,7 +424,7 @@ final class ResourceChanges
             foreach ($options as $option)
             {
                 $ids = $option->eligibleResourceIds();
-                $linked = $id !== null && in_array($id, $ids, true);
+                $linked = $id !== null && (in_array($id, $ids, true) || in_array($id, $option->requiredResourceIds(), true));
                 $explicit = $explicit || $linked;
                 $required = $required || ($linked && $option->requiresResource());
                 if ($inPool && $option->requiresResource() && !$ids) $eligible = true;
@@ -366,7 +443,9 @@ final class ResourceChanges
     private function hasBookingReference(int $id, bool $locked): bool
     {
         $booking = $this->db->getVar($this->db->prepare(
-            'SELECT id FROM `#__daytidy_booking_lines` WHERE resource_id=%d LIMIT 1' . ($locked ? ' FOR UPDATE' : ''), $id
+            'SELECT l.id FROM #__daytidy_booking_lines l LEFT JOIN #__daytidy_booking_resources a
+             ON a.line_id=l.id AND a.resource_id=%d WHERE l.resource_id=%d OR a.line_id IS NOT NULL LIMIT 1'
+                . ($locked ? ' FOR UPDATE' : ''), $id, $id
         ));
         $this->transaction->check();
         return $booking !== null;
@@ -377,10 +456,13 @@ final class ResourceChanges
     {
         $active = Records::ACTIVE_CAPACITY;
         $rows = $this->db->getResults($this->db->prepare(
-            "SELECT offering_id,option_id,resource_units,session_starts_at,session_ends_at,
-                appointment_id IS NOT NULL AS appointment
-             FROM `#__daytidy_booking_lines` WHERE resource_id=%d AND $active AND session_ends_at > UTC_TIMESTAMP()
-             ORDER BY session_starts_at,id" . ($locked ? ' FOR UPDATE' : ''), $id
+            "SELECT l.offering_id,l.option_id,IF(a.line_id IS NULL,l.resource_units,1) AS resource_units,
+                l.session_starts_at,l.session_ends_at,l.appointment_id IS NOT NULL AS appointment,
+                a.line_id IS NOT NULL AS supplemental
+             FROM #__daytidy_booking_lines l LEFT JOIN #__daytidy_booking_resources a
+             ON a.line_id=l.id AND a.resource_id=%d
+             WHERE (l.resource_id=%d OR a.line_id IS NOT NULL) AND $active AND l.session_ends_at > UTC_TIMESTAMP()
+             ORDER BY l.session_starts_at,l.id" . ($locked ? ' FOR UPDATE' : ''), $id, $id
         ), ARRAY_A);
         $this->transaction->check();
         return $rows;
@@ -407,6 +489,7 @@ final class ResourceChanges
         {
             $offeringId = (int) $allocation['offering_id'];
             $optionId = (int) $allocation['option_id'];
+            $supplemental = (bool) $allocation['supplemental'];
             if (!isset($timezones[$offeringId]))
             {
                 if (get_post_type($offeringId) !== OfferingPost::PT) Input::invalid('resource', 'booking_conflict');
@@ -414,14 +497,18 @@ final class ResourceChanges
                 $timezones[$offeringId] = $after['timezone'] ? new DateTimeZone($after['timezone']) : $offerings[$offeringId]->getTimeZone();
             }
 
-            if (!isset($eligibleOptions[$offeringId][$optionId]))
+            if (!isset($eligibleOptions[$offeringId][$optionId][$supplemental]))
             {
                 $option = $offerings[$offeringId]->getOptions()->get($optionId);
-                $eligible = $option ? $option->eligibleResourceIds() : [];
-                if (!$option || !$option->requiresResource() || ($eligible && !in_array($id, $eligible, true))
+                if (!$option || !$option->requiresResource()
                     || ($after['scope'] === ResourceScopes::OFFERING && $after['offering_id'] !== $offeringId))
                     Input::invalid('resource', 'booking_conflict');
-                $eligibleOptions[$offeringId][$optionId] = true;
+                $eligible = $option->eligibleResourceIds();
+                $required = $option->requiredResourceIds();
+                $matches = $supplemental ? in_array($id, $required, true)
+                    : !in_array($id, $required, true) && (!$eligible || in_array($id, $eligible, true));
+                if (!$matches) Input::invalid('resource', 'booking_conflict');
+                $eligibleOptions[$offeringId][$optionId][$supplemental] = true;
             }
 
             $from = $allocation['session_starts_at'];

@@ -20,13 +20,15 @@ class OfferingSessionQuery
     private array $config;
 
     private string $now;
+    private bool $public_only;
 
     /**
      * @param mixed[] $config
      */
-    public function __construct(array $config)
+    public function __construct(array $config, bool $public_only = false)
     {
         $this->config = ViewConfig::normalize($config);
+        $this->public_only = $public_only;
         $this->now = gmdate('Y-m-d H:i:s');
     }
 
@@ -91,6 +93,8 @@ class OfferingSessionQuery
             $db->prepare('p.post_status = %s', 'publish'),
             'o.visible = 1',
         ];
+
+        if ($this->public_only) $where[] = "p.post_password = ''";
 
         $this->statusWhere($where, $db);
         $this->rangeWhere($where, $args, $db);

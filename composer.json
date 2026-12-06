@@ -31,10 +31,10 @@
     ],
     "require": {
         "php": ">=7.4.0",
-        "webilia/wp": "^1.1.0",
+        "webilia/wp": "^1.2.4",
         "rlanvin/php-rrule": "^2.6",
         "webilia/ui": "^1.4.1",
-        "webilia/connect": "^1.2.0"
+        "webilia/connect": "^1.2.2"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",
@@ -67,6 +67,7 @@
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/lifecycle-options.php",
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/vertical-presets.php",
             "wp eval-file tests/regression/admin-header.php --path=../../..",
+            "wp eval-file tests/regression/page-states.php --path=../../..",
             "wp eval-file tests/regression/state-service-records.php --path=../../..",
             "wp eval-file tests/regression/admin-bookings-calendar.php --path=../../..",
             "wp eval-file tests/regression/admin-rescheduling.php --path=../../..",
@@ -90,7 +91,11 @@
             "wp eval-file tests/regression/agent-guest-cancellation.php --path=../../..",
             "wp eval-file tests/regression/agent-settings.php --path=../../..",
             "wp eval-file tests/regression/agent-settings-navigation.php --path=../../..",
-            "wp eval-file tests/regression/agent-multisite.php --path=../../.."
+            "wp eval-file tests/regression/agent-multisite.php --path=../../..",
+            "@test:offering-widgets"
+        ],
+        "test:offering-widgets": [
+            "wp eval-file tests/regression/offering-widgets.php --path=../../.."
         ],
         "test:lifecycle-options": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/lifecycle-options.php"
@@ -179,6 +184,8 @@
             "@test:resource-description",
             "@test:resource-management-defaults",
             "@test:offering-resource-schedule-rows",
+            "@test:offering-card-cta-label",
+            "@test:offering-data",
             "@test:taxonomy-pool",
             "@test:pro-licensing"
         ],
@@ -241,6 +248,12 @@
         ],
         "test:offering-resource-schedule-rows": [
             "php -d 'error_reporting=E_ALL & ~E_DEPRECATED' tests/offering-resource-schedule-rows.php"
+        ],
+        "test:offering-card-cta-label": [
+            "php tests/offering-card-cta-label.php"
+        ],
+        "test:offering-data": [
+            "php tests/offering-data.php"
         ],
         "test:pro-licensing": [
             "composer --working-dir=../daytidy-pro test:licensing"

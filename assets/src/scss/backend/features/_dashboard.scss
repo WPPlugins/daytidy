@@ -422,7 +422,8 @@
     --daytidy-dashboard-progress-color: var(--daytidy-primary-color);
   }
 
-  &--pending {
+  &--pending,
+  &--partially_paid {
     --daytidy-dashboard-progress-color: var(--daytidy-warning-text-color);
   }
 

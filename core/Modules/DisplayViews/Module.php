@@ -41,6 +41,8 @@ class Module extends Base implements ModuleInterface
 
         new Items();
         new CalendarSessions();
+        new Items(true);
+        new CalendarSessions(true);
 
         (new OfferingDataIndexer())->init();
 

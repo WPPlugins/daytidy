@@ -14,14 +14,18 @@ use DayTidy\Data\GeneralSettings;
 use DayTidy\Data\PaymentStatus;
 use DayTidy\DateTime;
 use DayTidy\Interfaces\PaymentGateway\Gateway;
+use DayTidy\Posts\Offering as OfferingPost;
 use DayTidy\Render\Price;
 use DayTidy\Resources\Repository as ResourcesRepository;
 use DayTidy\Resources\Resource;
 use Webilia\WP\Entities\Post;
 use Webilia\WP\Formats\DateTime as DateTimeFormat;
+use WP_Post;
 
 class Booking extends Post
 {
+    public const REF_META_KEY = 'daytidy_ref';
+
     private GeneralSettings $settings;
 
     /**
@@ -51,6 +55,9 @@ class Booking extends Post
 
     public function total(): Price
     {
+        $terms = \DayTidy\Booking\DepositPayments::terms($this->id());
+        if ($terms) return new Price(\DayTidy\Booking\DepositPolicy::amount($terms['total'], $terms['currency']),
+            $terms['currency'], $this->offering() ? $this->offering()->getCurrencyPosition() : $this->settings->currencyPosition());
         $total = $this->meta_get('daytidy_total', 0);
         return $this->price($total);
     }
@@ -108,7 +115,7 @@ class Booking extends Post
     {
         if (in_array($status, ['confirmed', 'completed', 'paid', 'not_required'], true)) return 'success';
         if (in_array($status, ['declined', 'cancelled', 'expired', 'failed', 'refunded', 'partially_refunded'], true)) return 'danger';
-        if ($dimension === 'payment' && $status === 'pending') return 'warning';
+        if ($dimension === 'payment' && in_array($status, ['pending', 'partially_paid'], true)) return 'warning';
         return 'neutral';
     }
 
@@ -144,6 +151,12 @@ class Booking extends Post
     public function optionsSummary(): string
     {
         $offering = $this->offering();
+        $post = $offering ? $offering->get() : null;
+        if (!$post instanceof WP_Post || $post->post_type !== OfferingPost::PT)
+        {
+            return esc_html__('Unknown offering', 'daytidy');
+        }
+
         $data = $this->getData();
 
         $options_str = '';
@@ -163,9 +176,12 @@ class Booking extends Post
 
         $option_count = $data->getTotalOptions();
         $option_count_str = $option_count > 1 ? ' <span class="daytidy-booking-total-option-count">(' . $option_count . ')</span>' : '';
+        $title = esc_html($post->post_title);
+        $url = get_permalink($post);
+        if ($url) $title = '<a href="' . esc_url($url) . '">' . $title . '</a>';
 
         return '<div class="daytidy-booking-options-summary">
-            <div class="daytidy-bts-top"><a href="' . get_permalink($offering->id()) . '">' . $offering->get()->post_title . '</a>' . $option_count_str . '</div>
+            <div class="daytidy-bts-top">' . $title . $option_count_str . '</div>
             <div class="daytidy-bts-bottom">
                 <ul class="daytidy-bts-options">' . $options_str . '</ul>
             </div>
@@ -239,7 +255,7 @@ class Booking extends Post
 
     public function refId(): string
     {
-        return $this->meta_get('daytidy_ref', '');
+        return $this->meta_get(self::REF_META_KEY, '');
     }
 
     public function getData(): Draft

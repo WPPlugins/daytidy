@@ -6,6 +6,7 @@ use DayTidy\Entities\Booking as BookingEntity;
 use DayTidy\Entities\Notification as NotificationEntity;
 use DayTidy\Modules\Notifications\EmailSender;
 use DayTidy\Modules\Notifications\Registry;
+use DayTidy\Modules\Notifications\Renderer;
 use DayTidy\Posts\Notification as NotificationPost;
 
 class VerificationService
@@ -88,16 +89,18 @@ class VerificationService
 
     private function sendFallbackEmail(string $email, string $code): bool
     {
-        return (bool) wp_mail(
-            $email,
+        $subject = sprintf(
             // translators: Placeholder values.
-            sprintf(esc_html__('[%s] Your booking verification code', 'daytidy'), wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES)),
-            sprintf(
-                /* translators: %s: verification code. */
-                esc_html__('Your DayTidy verification code is %s. It expires in 15 minutes.', 'daytidy'),
-                $code
-            )
+            esc_html__('[%s] Your booking verification code', 'daytidy'),
+            esc_html(get_bloginfo('name'))
         );
+        $message = sprintf(
+            /* translators: %s: verification code. */
+            esc_html__('Your DayTidy verification code is %s. It expires in 15 minutes.', 'daytidy'),
+            $code
+        );
+
+        return (bool) wp_mail($email, Renderer::plainText($subject), Renderer::plainText($message));
     }
 
     /**

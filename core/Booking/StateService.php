@@ -210,12 +210,13 @@ class StateService
                 $booking_id, $current, $status, $context);
         };
 
+        $installment = $defer !== null && ($context['source'] ?? '') === 'installment';
         // Cancellation preserves the pre-write hook even when success effects are deferred.
         $transactionalCancellation = $defer !== null && ($context['source'] === 'owner_ability' || ($dimension === self::DIMENSION_BOOKING && $status === BookingStatus::CANCELLED));
         if ($defer && !$transactionalCancellation) $defer($before);
         else $before();
 
-        $this->write($booking_id, $dimension, $current, $status, $context, $transactionalCancellation);
+        $this->write($booking_id, $dimension, $current, $status, $context, $transactionalCancellation || $installment);
 
         if ($defer) $defer($after);
         else $after();
@@ -227,6 +228,16 @@ class StateService
         }
 
         return true;
+    }
+
+    /** @param array<string, mixed> $context */
+    public function allowsPaymentTransition(int $bookingId, string $status, array $context = []): bool
+    {
+        if (!$this->bookingPost($bookingId) || !PaymentStatus::valid($status)) return false;
+        $current = $this->status($bookingId, self::DIMENSION_PAYMENT);
+        return $current === $status || $this->canTransition(
+            $bookingId, self::DIMENSION_PAYMENT, $current, $status, $this->context($context)
+        );
     }
 
     /**
@@ -340,6 +351,16 @@ class StateService
     private function canTransition(int $booking_id, string $dimension, string $current, string $status, array $context): bool
     {
         if (empty($context['delegated_settlement']) && CheckoutReservation::delegatedInFlight($booking_id)) return false;
+        if (DepositPayments::terms($booking_id))
+        {
+            if ($dimension === self::DIMENSION_PAYMENT)
+                return ($context['source'] ?? '') === 'installment';
+            if ($status === BookingStatus::COMPLETED
+                && ($this->status($booking_id, self::DIMENSION_BOOKING) !== BookingStatus::CONFIRMED
+                    || $this->status($booking_id, self::DIMENSION_PAYMENT) !== PaymentStatus::PAID)) return false;
+            if ($status === BookingStatus::CONFIRMED && CheckoutReservation::hasCheckoutHold($booking_id)) return false;
+        }
+        else if ($dimension === self::DIMENSION_PAYMENT && $status === PaymentStatus::PARTIALLY_PAID) return false;
         if (!empty($context['force'])) return true;
 
         $state = $this->state($booking_id);
@@ -426,7 +447,7 @@ class StateService
      */
     private function write(int $booking_id, string $dimension, string $current, string $status, array $context, bool $strict = false): void
     {
-        $strict = $strict || $context['source'] === 'owner_ability';
+        $strict = $strict || in_array($context['source'], ['owner_ability', 'stripe_refund'], true);
         if (!update_post_meta($booking_id, $this->metaKey($dimension), $status)
             && get_post_meta($booking_id, $this->metaKey($dimension), true) !== $status
             && ($strict || $context['source'] === 'agent'))

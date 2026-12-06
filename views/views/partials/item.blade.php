@@ -95,7 +95,7 @@
 
         @if (!empty($display['show_action']) && $has_url)
             <a class="{{ ($is_grid || $is_list) ? \DayTidy\Html::get_daytidy_class(['button', 'button--secondary'], 'fe') : 'wui-button wui-button--secondary' }} daytidy-view-item-action" href="{!! esc_url($url) !!}" target="{{ esc_attr($target) }}"{!! $rel !!}>
-                {!! esc_html__('View Offering', 'daytidy') !!}
+                {!! esc_html($item['action_label'] ?? \DayTidy\DisplayViews\CardCtaLabel::default()) !!}
             </a>
         @endif
     </div>

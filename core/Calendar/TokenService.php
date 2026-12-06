@@ -61,13 +61,19 @@ class TokenService
         return hash_equals($this->token($scope, $id), $token);
     }
 
-    public function regenerate(string $scope, int $id): void
+    public function regenerate(string $scope, int $id): bool
     {
         $scope = $this->sanitizeScope($scope);
         $id = $this->scopeId($scope, $id);
-        if ($scope === '') return;
+        if ($scope === '') return false;
 
-        update_option($this->versionOption($scope, $id), wp_generate_password(32, false, false), false);
+        return update_option($this->versionOption($scope, $id), wp_generate_password(32, false, false), false);
+    }
+
+    public function clearResourceVersionCache(int $id): void
+    {
+        wp_cache_delete($this->versionOption(self::SCOPE_RESOURCE, $id), 'options');
+        wp_cache_delete('notoptions', 'options');
     }
 
     public function token(string $scope, int $id = 0): string

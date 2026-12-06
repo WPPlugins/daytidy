@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "sv_SE",
+        "plural-forms": "nplurals=2; plural=n != 1;"
+      },
+      "Use the current offering": [
+        "Använd det aktuella erbjudandet"
+      ],
+      "Select a saved view": [
+        "Välj en sparad vy"
+      ],
+      "Choices could not be loaded.": [
+        "Det gick inte att läsa in alternativen."
+      ],
+      "The widget preview could not be loaded.": [
+        "Det gick inte att läsa in förhandsgranskningen av widgeten."
+      ],
+      "DayTidy settings": [
+        "Inställningar för DayTidy"
+      ]
+    }
+  }
+}

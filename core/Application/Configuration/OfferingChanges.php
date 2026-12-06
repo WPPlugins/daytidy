@@ -7,6 +7,7 @@ use DayTidy\Application\ServiceError;
 use DayTidy\Config;
 use DayTidy\Data\BookingMethods;
 use DayTidy\Data\OfferingTypes;
+use DayTidy\Data\RepeatTypes;
 use DayTidy\Db;
 use DayTidy\Entities\Offering;
 use DayTidy\Modules;
@@ -31,18 +32,19 @@ final class OfferingChanges
     }
 
     /** @return array<mixed> */
-    public function plan(WriteAccess $actor, Command $command, ?ConfigurationProjection $projection, ?PlanState $state = null): array
+    public function plan(WriteAccess $actor, Command $command, ?ConfigurationProjection $projection, ?PlanState $state = null, bool $live = false): array
     {
         $id = $command->id();
         $input = Input::object($command->values(), ['title', 'type', 'booking', 'schedule', 'options', 'content',
             'featured_image', 'taxonomies', 'term_definitions'], 'offering');
         if ($id && (!$projection || !$actor->offeringAllowed($id))) throw new ServiceError(ServiceError::NOT_FOUND);
         $view = $projection ? $projection->projection() : null;
-        if ($view && $view['publication_state'] !== 'draft') Input::invalid('offering', ServiceError::INVALID_STATE);
+        $status = $live ? 'publish' : 'draft';
+        if ($view && $view['publication_state'] !== $status) Input::invalid('offering', ServiceError::INVALID_STATE);
         if (!$actor->offeringAllowed($id ?? 0)) throw new ServiceError(ServiceError::FORBIDDEN);
 
         $booked = $id ? $this->bookedOptions($id) : [];
-        if ($booked && array_intersect(array_keys($input), ['booking', 'schedule', 'type']))
+        if (!$live && $booked && array_intersect(array_keys($input), ['booking', 'schedule', 'type']))
             Input::invalid('offering', 'booking_conflict');
 
         $before = $id ? [] : null;
@@ -136,7 +138,7 @@ final class OfferingChanges
         if (array_key_exists('options', $input))
         {
             if ($storedOptions !== '' && !is_array($storedOptions)) Input::invalid('offering.options', ServiceError::INVALID_STATE);
-            $options = OptionChanges::prepare($actor, $entity, $input['options'], (array) ($storedOptions ?: []), $booked, $independent, $state);
+            $options = OptionChanges::prepare($actor, $entity, $input['options'], (array) ($storedOptions ?: []), $booked, $independent, $state, $live);
             $payload['options'] = $options['payload'];
             if ($id) $before['options'] = $options['before'];
             $after['options'] = $options['after'];
@@ -145,25 +147,47 @@ final class OfferingChanges
             $poolRevisions = $options['pool_revisions'];
         }
 
-        if ($independent && isset($payload['booking']))
+        if (isset($payload['booking']))
         {
             $options = $payload['options'] ?? $storedOptions;
             foreach ((array) ($options ?: []) as $option)
-                if (!is_array($option) || (new OfferingOption($entity, $option))->durationMinutes() < 1)
-                    Input::invalid('offering.options.scheduling.duration');
+            {
+                if (!is_array($option)) Input::invalid('offering.options');
+                $configured = new OfferingOption($entity, $option);
+                if ($independent && $configured->durationMinutes() < 1) Input::invalid('offering.options.scheduling.duration');
+                if (!$independent && $configured->requiredResourceIds()) Input::invalid('offering.options.scheduling.required_resource_ids', 'unsupported_mode');
+            }
         }
 
         if (!$payload) Input::invalid('offering');
-        $after['publication_state'] = 'draft';
-        if ($id) $before['publication_state'] = 'draft';
+        $after['publication_state'] = $status;
+        if ($id) $before['publication_state'] = $status;
         $this->transaction->check();
+        $warnings = array_intersect(array_keys($payload), ['schedule', 'booking', 'options', 'type']) ? ['bookability_changed'] : [];
+        $schedule = $payload['schedule'] ?? null;
+        if ($type === OfferingTypes::APPOINTMENT && $schedule
+            && in_array($schedule['freq'], [RepeatTypes::DAILY, RepeatTypes::WEEKLY, RepeatTypes::MONTHLY, RepeatTypes::YEARLY], true))
+        {
+            $duration = $schedule['schedule_duration'];
+            $minutes = $duration['days'] * 1440 + $duration['hours'] * 60 + $duration['minutes'];
+            foreach ((array) ($payload['options'] ?? $storedOptions ?: []) as $option)
+            {
+                if (!is_array($option)) continue;
+                $service = (new OfferingOption($entity, $option))->durationMinutes();
+                if ($service > 0 && $service < $minutes)
+                {
+                    $warnings[] = 'use_intraday_recurrence_for_short_appointments';
+                    break;
+                }
+            }
+        }
 
         return [
             'before' => $before, 'after' => $after, 'payload' => $payload, 'aliases' => $aliases, 'published' => [],
             'pools' => $pools, 'currency' => $entity->getCurrency(),
             'schedule_timezone' => !isset($payload['schedule']) ? null : ($payload['schedule']['timezone'] === 'global'
                 ? TimeZone::global()->getName() : $payload['schedule']['timezone']),
-            'warnings' => array_intersect(array_keys($payload), ['schedule', 'booking', 'options', 'type']) ? ['bookability_changed'] : [],
+            'warnings' => $warnings,
             'dependencies' => [$poolRevisions, $booked, $type, $method, $independent, TimeZone::global()->getName(), $entity->getCurrency(),
                 $id ? (int) get_post_field('post_author', $id) : null,
                 // A restricted projection can omit dependencies and legacy fields. Bind them privately.

@@ -211,6 +211,15 @@ class Notification extends PostType implements PostTypeInterface
 
     public function store(Post $entity, array $data): void
     {
+        $this->storeConfiguration($entity, $data);
+    }
+
+    /**
+     * Share normalization with native owner saves and defer delivery work until commit.
+     * @param array<mixed> $data
+     */
+    public function storeConfiguration(Post $entity, array $data, ?callable $defer = null): void
+    {
         $raw = $data;
         $notification = $this->entity($entity->id());
         $required = $notification->requiredRecipient();
@@ -248,7 +257,12 @@ class Notification extends PostType implements PostTypeInterface
             'daytidy_notification_reminder_schedule' => $reminder_schedule,
         ]);
 
-        do_action('DayTidy/A__DayTidy/Posts/Notification__store/data', $entity, $data, $this);
+        $effects = function () use ($entity, $data): void
+        {
+            do_action('DayTidy/A__DayTidy/Posts/Notification__store/data', $entity, $data, $this);
+        };
+        if ($defer) $defer($effects);
+        else $effects();
     }
 
     /**

@@ -1,0 +1,27 @@
+{
+ "domain": "messages",
+ "locale_data": {
+  "messages": {
+   "": {
+    "domain": "messages",
+    "lang": "da_DK",
+    "plural-forms": "nplurals=2; plural=n != 1;"
+   },
+   "Use the current offering": [
+    "Brug den aktuelle ydelse"
+   ],
+   "Select a saved view": [
+    "Vælg en gemt visning"
+   ],
+   "Choices could not be loaded.": [
+    "Valgmulighederne kunne ikke indlæses."
+   ],
+   "The widget preview could not be loaded.": [
+    "Forhåndsvisningen af widgetten kunne ikke indlæses."
+   ],
+   "DayTidy settings": [
+    "DayTidy-indstillinger"
+   ]
+  }
+ }
+}

@@ -2,6 +2,7 @@
 namespace DayTidy\Modules\Integrations\BlockEditor;
 
 use DayTidy\Modules\Base;
+use DayTidy\Widgets\OfferingDiscovery;
 use DayTidy\Interfaces\Module as ModuleInterface;
 
 class Module extends Base implements ModuleInterface
@@ -49,6 +50,7 @@ class Module extends Base implements ModuleInterface
     {
         // Activate the Block Editor
         $args['show_in_rest'] = true;
+        if (($args['rest_controller_class'] ?? '') === OfferingDiscovery::class) unset($args['rest_controller_class']);
 
         return $args;
     }

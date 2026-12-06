@@ -596,6 +596,12 @@
                 overflow-x: hidden;
                 overflow-y: auto;
                 scrollbar-gutter: auto;
+
+                &.wui-card
+                {
+                    --daytidy-booking-footer-inset: calc(-1 * var(--daytidy-space-12));
+                    --daytidy-booking-footer-padding-end: calc(var(--daytidy-space-12) + var(--daytidy-space-6));
+                }
             }
 
             body.admin-bar &

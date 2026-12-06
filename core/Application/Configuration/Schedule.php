@@ -8,6 +8,7 @@ use DayTidy\Data\RepeatTypes;
 use DayTidy\Data\Weekdays;
 use DayTidy\Db;
 use DayTidy\Db\SessionScheduler;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Modules\Offering\Core\Handlers\ScheduleMetabox;
 use DayTidy\Modules\Offering\Core\Metaboxes\Schedule as EditorSchedule;
 use DayTidy\Modules\Offering\Recurrence\Module as RecurrenceModule;
@@ -25,6 +26,13 @@ final class Schedule
 {
     private const CALENDAR = [RepeatTypes::DAILY, RepeatTypes::MONTHLY, RepeatTypes::YEARLY];
     private const OCCURRENCE_LIMIT = 1000;
+    public const INTRADAY_LIMIT = 12000;
+    public const INTRADAY_DAYS = 366;
+
+    public static function intraday(string $frequency): bool
+    {
+        return in_array($frequency, [RepeatTypes::MINUTELY, RepeatTypes::HOURLY], true);
+    }
     /**
      * @param mixed $input
      * @return array<mixed>
@@ -34,9 +42,9 @@ final class Schedule
         $base = ['freq', 'timezone', 'schedule_duration'];
         $input = Input::object($input, array_merge($base, [
             'sessions', 'schedule_start', 'interval', 'days', 'finish_method', 'count', 'schedule_until',
-            'monthdays', 'months', 'setpos',
+            'monthdays', 'months', 'setpos', 'minutes', 'hours', 'rolling',
         ]), 'offering.schedule');
-        $mode = Input::choice($input['freq'] ?? null, array_merge([RepeatTypes::WEEKLY, RepeatTypes::CUSTOM], self::CALENDAR),
+        $mode = Input::choice($input['freq'] ?? null, array_merge([RepeatTypes::WEEKLY, RepeatTypes::CUSTOM, RepeatTypes::MINUTELY, RepeatTypes::HOURLY], self::CALENDAR),
             'offering.schedule.freq', 'unsupported_mode');
         $zone = array_key_exists('timezone', $input) ? $input['timezone'] : 'global';
         if (!is_string($zone) || ($zone !== 'global' && ConfigurationTime::timezone($zone)['configured'] === null))
@@ -49,7 +57,7 @@ final class Schedule
             return self::custom($input, $zone, $effective);
         }
 
-        if (in_array($mode, self::CALENDAR, true)) return self::calendar($input, $mode, $zone, $effective);
+        if (self::intraday($mode) || in_array($mode, self::CALENDAR, true)) return self::calendar($input, $mode, $zone, $effective);
 
         Input::object($input, array_merge($base, [
             'schedule_start', 'interval', 'days', 'finish_method', 'count', 'schedule_until',
@@ -159,7 +167,14 @@ final class Schedule
         $path = 'offering.schedule';
         $keys = ['freq', 'timezone', 'schedule_start', 'schedule_duration', 'interval',
             'days', 'monthdays', 'months', 'finish_method', 'count', 'schedule_until'];
-        if ($mode !== RepeatTypes::DAILY) $keys[] = 'setpos';
+        $intraday = self::intraday($mode);
+        if ($intraday)
+        {
+            $keys[] = 'hours';
+            $keys[] = 'rolling';
+            if ($mode === RepeatTypes::MINUTELY) $keys[] = 'minutes';
+        }
+        else if ($mode !== RepeatTypes::DAILY) $keys[] = 'setpos';
         Input::object($input, $keys, $path);
         if (ConfigurationTime::timezone($effective)['kind'] !== 'iana')
             Input::invalid("$path.timezone", 'unsupported_mode');
@@ -167,17 +182,26 @@ final class Schedule
         $start = Input::local($input['schedule_start'] ?? null, $effective, "$path.schedule_start");
         $year = (int) substr($start['local'], 0, 4);
         if ($year < 1000 || $year > 9992) Input::invalid("$path.schedule_start");
-        $finish = Input::choice($input['finish_method'] ?? null, ['count', 'until'], "$path.finish_method");
+        $rolling = $intraday && array_key_exists('rolling', $input) && Input::boolean($input['rolling'], "$path.rolling");
+        $finish = $rolling ? 'until' : Input::choice($input['finish_method'] ?? null, ['count', 'until'], "$path.finish_method");
         $data = [
             'freq' => $mode, 'timezone' => $zone, 'schedule_start' => $start['local'],
             'schedule_duration' => self::duration($input['schedule_duration'] ?? null),
             'interval' => Input::integer($input['interval'] ?? 1, "$path.interval", 1, 366),
             'finish_method' => $finish, 'count' => 1, 'schedule_until' => $start['local'],
         ];
-        if ($finish === 'count')
+        if ($rolling)
+        {
+            $data['rolling'] = true;
+            $data['schedule_until'] = (new DateTimeImmutable($start['local'], new DateTimeZone('UTC')))
+                ->modify('+90 days')->format('Y-m-d H:i:s');
+        }
+        else if ($finish === 'count')
         {
             if (array_key_exists('schedule_until', $input)) Input::invalid("$path.schedule_until");
-            $data['count'] = Input::integer($input['count'] ?? null, "$path.count", 1, self::OCCURRENCE_LIMIT);
+            $data['count'] = Input::integer($input['count'] ?? null, "$path.count", 1);
+            if ($data['count'] > ($intraday ? self::INTRADAY_LIMIT : self::OCCURRENCE_LIMIT))
+                Input::invalid("$path.count", $intraday ? 'schedule_limit_exceeded' : ServiceError::INVALID_ARGUMENT);
         }
         else
         {
@@ -188,7 +212,8 @@ final class Schedule
         }
 
         $filters = ['days' => array_keys(Weekdays::get()), 'monthdays' => range(1, 31),
-            'months' => range(1, 12), 'setpos' => array_keys(RepeatTypes::setPositions())];
+            'months' => range(1, 12), 'setpos' => array_keys(RepeatTypes::setPositions()),
+            'hours' => range(0, 23), 'minutes' => range(0, 59)];
         foreach ($filters as $field => $allowed)
         {
             if (!array_key_exists($field, $input)) continue;
@@ -203,8 +228,98 @@ final class Schedule
         if (!empty($data['setpos']) && empty($data['days']) && empty($data['monthdays']) && empty($data['months']))
             Input::invalid("$path.setpos");
 
-        self::occurrences($data, $effective);
+        if ($rolling) IntradaySchedule::rollingWindow($data, $effective);
+        else self::occurrences($data, $effective);
         return $data;
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @return array<mixed>
+     */
+    public static function editorIntraday(array $values): array
+    {
+        try
+        {
+            return self::normalize(self::editorIntradayInput($values));
+        }
+        catch (ServiceError $error) { throw $error; }
+        catch (Exception $error) { throw new ServiceError(ServiceError::INVALID_ARGUMENT, 'offering.schedule'); }
+    }
+
+    /**
+     * Compare the saved legacy rule before applying limits for a newly indexed schedule.
+     * @param array<mixed> $values
+     */
+    public static function preservesLegacyEditorSchedule(int $id, array $values): bool
+    {
+        $frequency = $values['freq'] ?? '';
+        if (!is_string($frequency) || !self::intraday($frequency)
+            || get_post_meta($id, 'daytidy_freq', true) !== $frequency
+            || metadata_exists('post', $id, IntradaySchedule::META)) return false;
+
+        $filters = array_fill_keys(['days', 'hours', 'monthdays', 'months', 'minutes'], []);
+        $fields = array_merge(['timezone', 'schedule_start', 'schedule_duration', 'interval',
+            'finish_method', 'count', 'schedule_until'], array_keys($filters));
+        $stored = ['freq' => $frequency];
+        foreach ($fields as $field)
+        {
+            $value = get_post_meta($id, 'daytidy_' . $field, true);
+            if ($value !== '') $stored[$field] = $value;
+        }
+        if (empty($stored['schedule_start']) || empty($values['schedule_start'])) return false;
+        if (($stored['finish_method'] ?? 'count') === 'until'
+            && (empty($stored['schedule_until']) || empty($values['schedule_until']))) return false;
+
+        try
+        {
+            $submitted = self::editorIntradayInput($values + $filters);
+            $saved = self::editorIntradayInput($stored + $filters);
+            foreach ($filters as $field => $_)
+            {
+                if (!isset($submitted[$field])) continue;
+                sort($submitted[$field]);
+                sort($saved[$field]);
+            }
+            return $submitted === $saved;
+        }
+        catch (Exception $error) { return false; }
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @return array<mixed>
+     */
+    private static function editorIntradayInput(array $values): array
+    {
+        $handler = new ScheduleMetabox();
+        [$duration] = $handler->duration($values);
+        $start = Carbon::parse($values['schedule_start'] ?? EditorSchedule::start(), 'UTC')->format('Y-m-d H:i:s');
+        $finish = $values['finish_method'] ?? 'count';
+        $schedule = [
+            'freq' => $values['freq'], 'timezone' => $values['timezone'] ?? 'global',
+            'schedule_start' => $start, 'schedule_duration' => $duration,
+            'interval' => $handler->interval($values), 'finish_method' => $finish,
+        ];
+        if (in_array($values['rolling'] ?? false, [true, 1, '1'], true)) $schedule['rolling'] = true;
+        else if ($finish === 'count') $schedule['count'] = max(1, (int) ($values['count'] ?? 1));
+        else if ($finish === 'until')
+            $schedule['schedule_until'] = Carbon::parse($values['schedule_until'] ?? EditorSchedule::until(), 'UTC')
+                ->format('Y-m-d H:i:s');
+
+        $filters = ['days', 'hours', 'monthdays', 'months'];
+        if ($values['freq'] === RepeatTypes::MINUTELY) $filters[] = 'minutes';
+        foreach ($filters as $filter)
+        {
+            if (!array_key_exists($filter, $values)) continue;
+            $items = Input::list($values[$filter], "offering.schedule.$filter");
+            $schedule[$filter] = array_map(static function ($value) use ($filter)
+            {
+                return $filter !== 'days' && is_string($value) && ctype_digit($value) ? (int) $value : $value;
+            }, $items);
+        }
+
+        return $schedule;
     }
 
     /**
@@ -215,6 +330,12 @@ final class Schedule
      */
     public static function validateEditorCalendar(array $values): void
     {
+        if (self::intraday((string) ($values['freq'] ?? '')))
+        {
+            self::editorIntraday($values);
+            return;
+        }
+
         if (!in_array($values['freq'] ?? null, self::CALENDAR, true)) return;
         try
         {
@@ -248,9 +369,16 @@ final class Schedule
     {
         $utc = new DateTimeZone('UTC');
         $timezone = new DateTimeZone($zone);
-        $limit = (new DateTimeImmutable($schedule['schedule_start'], $utc))->modify('+7 years')->format('Y-m-d H:i:s');
+        $intraday = self::intraday($schedule['freq']);
+        static $last = null;
+        $key = $intraday ? hash('sha256', serialize([$schedule, $zone])) : null;
+        if ($key !== null && $last !== null && $last[0] === $key) return $last[1];
+        $limit = (new DateTimeImmutable($schedule['schedule_start'], $utc))
+            ->modify($intraday ? '+' . self::INTRADAY_DAYS . ' days' : '+7 years')->format('Y-m-d H:i:s');
+        $maximum = $intraday ? self::INTRADAY_LIMIT : self::OCCURRENCE_LIMIT;
         $count = $schedule['finish_method'] === 'count' ? $schedule['count'] : null;
-        if ($count === null && $schedule['schedule_until'] > $limit) Input::invalid('offering.schedule.schedule_until');
+        if ($count === null && $schedule['schedule_until'] > $limit)
+            Input::invalid('offering.schedule.schedule_until', $intraday ? 'schedule_limit_exceeded' : ServiceError::INVALID_ARGUMENT);
         // Bound the native iterator even when an impossible COUNT rule would never yield.
         $bounded = array_replace($schedule, ['finish_method' => 'until',
             'schedule_until' => $count === null ? $schedule['schedule_until'] : $limit]);
@@ -273,14 +401,17 @@ final class Schedule
                 $result[] = [str_replace('T', ' ', substr($start['utc'], 0, 19)),
                     str_replace('T', ' ', substr($end['utc'], 0, 19))];
                 if ($editor && count($result) === self::OCCURRENCE_LIMIT) break;
-                if (count($result) > self::OCCURRENCE_LIMIT) Input::invalid('offering.schedule');
+                if (count($result) > $maximum)
+                    Input::invalid('offering.schedule', $intraday ? 'schedule_limit_exceeded' : ServiceError::INVALID_ARGUMENT);
                 if (count($result) === $count) break;
             }
         }
         catch (InvalidArgumentException $error) { Input::invalid('offering.schedule'); }
 
-        if (!$result || (!$editor && $count !== null && count($result) !== $count))
-            Input::invalid('offering.schedule', 'configuration_conflict');
+        if (!$result) Input::invalid('offering.schedule', 'configuration_conflict');
+        if (!$editor && $count !== null && count($result) !== $count)
+            Input::invalid('offering.schedule.count', $intraday ? 'schedule_limit_exceeded' : 'configuration_conflict');
+        if ($key !== null) $last = [$key, $result];
         return $result;
     }
 
@@ -312,6 +443,12 @@ final class Schedule
         ];
         if (in_array($result['freq'], self::CALENDAR, true))
             foreach (['monthdays', 'months', 'setpos'] as $field) $result[$field] = $view[$field]['configured'];
+        if (self::intraday((string) $result['freq']))
+        {
+            foreach (['minutes', 'hours', 'monthdays', 'months'] as $field) $result[$field] = $view[$field]['configured'];
+            if (!empty($view['rolling'])) $result['rolling'] = true;
+        }
+
         return $result;
     }
 
@@ -329,13 +466,35 @@ final class Schedule
         return $schedule;
     }
 
+    /**
+     * UTC ranges for comparing a prepared schedule with existing allocations.
+     * @param array<mixed> $schedule
+     * @return list<array{string, string}>
+     */
+    public static function utcRanges(array $schedule, string $zone): array
+    {
+        if (!empty($schedule['rolling'])) return IntradaySchedule::rollingWindow($schedule, $zone)['ranges'];
+        if ($schedule['freq'] !== RepeatTypes::CUSTOM) return self::occurrences($schedule, $zone);
+
+        $ranges = [];
+        foreach ($schedule['sessions'] as $range)
+        {
+            [$start, $end] = explode(' - ', $range, 2);
+            $times = [Input::local($start, $zone, 'schedule.start'), Input::local($end, $zone, 'schedule.end')];
+            $ranges[] = array_map(static fn(array $time): string => str_replace('T', ' ', substr($time['utc'], 0, 19)), $times);
+        }
+
+        return $ranges;
+    }
+
     /** @param array<mixed> $schedule */
     public static function save(CheckedOffering $offering, array $schedule): void
     {
         if (!(new ScheduleMetabox())->save($offering, $schedule))
             throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
         (new RecurrenceModule())->storeRule($offering, $schedule, true);
-        $calendar = in_array($schedule['freq'], self::CALENDAR, true);
+        $intraday = self::intraday($schedule['freq']);
+        $calendar = $intraday || in_array($schedule['freq'], self::CALENDAR, true);
         $maximum = SessionScheduler::getMaximum($schedule['freq']);
         (new SessionScheduler())->rescheduleChecked($offering, $maximum, $calendar);
     }
@@ -343,9 +502,12 @@ final class Schedule
     /** @param array<mixed> $schedule */
     public static function verify(CheckedOffering $offering, array $schedule): void
     {
-        if (!in_array($schedule['freq'], self::CALENDAR, true)) return;
+        $intraday = self::intraday($schedule['freq']);
+        if (!$intraday && !in_array($schedule['freq'], self::CALENDAR, true)) return;
         $maximum = SessionScheduler::getMaximum($schedule['freq']);
-        $expected = self::occurrences($schedule, $offering->getTimeZone()->getName());
+        $index = $intraday ? IntradaySchedule::read($offering) : null;
+        if ($intraday && !$index) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        $expected = $index ? $index->first($maximum) : self::occurrences($schedule, $offering->getTimeZone()->getName());
         $db = new Db();
         $rows = $db->getResults($db->prepare(
             'SELECT starts_at_utc, ends_at_utc FROM #__daytidy_sessions WHERE offering_id=%d ORDER BY starts_at_utc LIMIT %d',
@@ -356,7 +518,7 @@ final class Schedule
         $rule = Factory::recurrence($schedule, $offering->getTimeZone())->rfcString();
         if ($offering->meta_get('daytidy_recurrence_rule', '') !== $rule)
             throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
-        $filters = ['days', 'monthdays', 'months', 'setpos'];
+        $filters = ['minutes', 'hours', 'days', 'monthdays', 'months', 'setpos'];
         foreach ($filters as $field)
             if ($offering->meta_get('daytidy_' . $field, []) !== ($schedule[$field] ?? []))
                 throw new ServiceError('configuration_conflict');

@@ -8,15 +8,7 @@ use DayTidy\SingleOffering\Elements\TaxonomiesElement;
 use DayTidy\SingleOffering\Elements\TitleElement;
 use DayTidy\SingleOffering\Styles\Style1;
 use DayTidy\SingleOffering\Styles\Style2;
-use DayTidy\Segments\Offering\Agenda;
-use DayTidy\Segments\Offering\Booking;
-use DayTidy\Segments\Offering\Cost;
-use DayTidy\Segments\Offering\Hosts;
-use DayTidy\Segments\Offering\InfoLink;
-use DayTidy\Segments\Offering\Locations;
-use DayTidy\Segments\Offering\OfferingData;
-use DayTidy\Segments\Offering\Schedule;
-use DayTidy\Segments\Offering\Sessions;
+use DayTidy\Widgets\Registry as Widgets;
 
 class Registry
 {
@@ -73,21 +65,28 @@ class Registry
      */
     public static function elements(): array
     {
-        $elements = [
-            'featured_image' => new FeaturedImageElement(),
-            'title' => new TitleElement(),
-            'taxonomies' => new TaxonomiesElement(),
-            'schedule' => new SegmentElement('schedule', esc_html__('Schedule', 'daytidy'), Schedule::class, 'offering/core', false),
-            'cost' => new SegmentElement('cost', esc_html__('Cost', 'daytidy'), Cost::class, 'offering/cost', false),
-            'content' => new ContentElement(),
-            'offering_data' => new SegmentElement('offering_data', esc_html__('Offering Data', 'daytidy'), OfferingData::class),
-            'agenda' => new SegmentElement('agenda', esc_html__('Agenda', 'daytidy'), Agenda::class, 'offering/agenda'),
-            'sessions' => new SegmentElement('sessions', esc_html__('Sessions', 'daytidy'), Sessions::class),
-            'locations' => new SegmentElement('locations', esc_html__('Locations', 'daytidy'), Locations::class),
-            'hosts' => new SegmentElement('hosts', esc_html__('Hosts', 'daytidy'), Hosts::class),
-            'infolink' => new SegmentElement('infolink', esc_html__('Information Link', 'daytidy'), InfoLink::class, 'offering/info_link'),
-            'booking' => new SegmentElement('booking', esc_html__('Booking', 'daytidy'), Booking::class, 'booking/core', false),
+        $elements = [];
+        $adapters = [
+            'featured_image' => FeaturedImageElement::class,
+            'title' => TitleElement::class,
+            'taxonomies' => TaxonomiesElement::class,
+            'content' => ContentElement::class,
         ];
+        $legacy_labels = [
+            'cost' => esc_html__('Cost', 'daytidy'),
+            'sessions' => esc_html__('Sessions', 'daytidy'),
+            'booking' => esc_html__('Booking', 'daytidy'),
+        ];
+
+        foreach (Widgets::all() as $widget)
+        {
+            $key = $widget->legacyElement;
+            if ($key === '') continue;
+            $adapter = $adapters[$key] ?? null;
+            $elements[$key] = $adapter ? new $adapter() : new SegmentElement(
+                $key, $legacy_labels[$key] ?? $widget->label, $widget->segment, $widget->module, $widget->legacyHeading
+            );
+        }
 
         return apply_filters('DayTidy/F__DayTidy/SingleOffering__elements/elements', $elements);
     }

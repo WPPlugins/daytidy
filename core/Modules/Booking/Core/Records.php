@@ -78,6 +78,7 @@ class Records implements Initiable
 
         if ($dimension === StateService::DIMENSION_PAYMENT)
         {
+            if (($context['source'] ?? '') === 'installment') return;
             $payment_status = PaymentStatus::normalize((string) $status, '');
             if ($payment_status !== '') $records->payment($id, $payment_status);
 

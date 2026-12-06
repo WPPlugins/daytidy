@@ -39,6 +39,39 @@
             <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm') }}">{{ __('For Services → Sessions bookings, give each service quantity its own appointment. Customers can choose separate times, the same time with different staff, or an ordered sequence with one staff member.', 'daytidy') }}</p>
         </div>
     @endif
+    @php
+        $payment_mode = $options['payment_policy']['mode'] ?? 'full';
+        $show_deposit = in_array($payment_mode, ['fixed', 'percentage'], true);
+    @endphp
+    <section class="daytidy-row" data-daytidy-payment-settings aria-labelledby="daytidy-booking-payments-heading">
+        <h3 id="daytidy-booking-payments-heading" class="{{ \DayTidy\Html::get_daytidy_class('title--md') }} daytidy-no-border">{{ esc_html__('Booking Payments', 'daytidy') }}</h3>
+        <div class="daytidy-row">
+            <div class="daytidy-stack daytidy-stack-sm {{ $show_deposit ? 'daytidy-col-6' : 'daytidy-col-12' }}" data-daytidy-payment-policy-column>
+                <label for="daytidy_payment_policy" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Online Payment Policy', 'daytidy') }}</label>
+                {!! \DayTidy\Forms\Fields\Dropdown::html([
+                    'id' => 'daytidy_payment_policy',
+                    'name' => 'daytidy[booking][payment_policy][mode]',
+                    'attributes' => ['data-daytidy-payment-policy' => '1', 'aria-controls' => 'daytidy-booking-deposit-field'],
+                    'value' => $payment_mode,
+                    'options' => \DayTidy\Booking\DepositPolicy::modes(),
+                ]) !!}
+            </div>
+            <div id="daytidy-booking-deposit-field" class="daytidy-col-6 daytidy-stack daytidy-stack-sm {{ $show_deposit ? '' : 'daytidy-is-hidden' }}" data-daytidy-payment-deposit @if (!$show_deposit) hidden @endif>
+                <label for="daytidy_deposit_value" class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}">{{ esc_html__('Deposit Amount or Percentage', 'daytidy') }}</label>
+                {!! \DayTidy\Forms\Fields\Number::html([
+                    'id' => 'daytidy_deposit_value',
+                    'name' => 'daytidy[booking][payment_policy][value]',
+                    'value' => $options['payment_policy']['value'] ?? '',
+                    'attributes' => [
+                        'min' => 0,
+                        'step' => 0.01,
+                        'aria-describedby' => 'daytidy_deposit_value_help',
+                    ] + ($show_deposit ? [] : ['disabled' => 'disabled']),
+                ]) !!}
+                <p id="daytidy_deposit_value_help" class="{{ \DayTidy\Html::get_daytidy_class('description--sm') }}">{{ esc_html__('Enter an amount in the offering currency or a percentage such as 25.', 'daytidy') }}</p>
+            </div>
+        </div>
+    </section>
     <div class="daytidy-row">
         <h3 class="{{ \DayTidy\Html::get_daytidy_class('title--md') }} daytidy-no-border">{{ esc_html__('Booking Automation', 'daytidy') }}</h3>
         <div class="daytidy-stack daytidy-stack-sm">

@@ -118,6 +118,7 @@ class EmailSender
                 $recipient,
                 $template
             );
+            $subject = Renderer::plainText($subject);
             $message = (string) apply_filters(
                 'DayTidy/F__DayTidy/Notifications__message/message',
                 $message,
@@ -300,7 +301,7 @@ class EmailSender
     private function mailbox(array $recipient): string
     {
         $email = (string) ($recipient['email'] ?? '');
-        $name = trim((string) ($recipient['name'] ?? ''));
+        $name = Renderer::plainText((string) ($recipient['name'] ?? ''));
 
         return $name ? $name . ' <' . $email . '>' : $email;
     }

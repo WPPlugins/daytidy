@@ -2,6 +2,7 @@
 namespace DayTidy\SingleOffering\Elements;
 
 use DayTidy\SingleOffering\Context;
+use DayTidy\Widgets\Presentation;
 
 class FeaturedImageElement extends AbstractElement
 {
@@ -17,9 +18,7 @@ class FeaturedImageElement extends AbstractElement
     {
         if (!$this->available() || !has_post_thumbnail($context->offeringId())) return '';
 
-        $image = get_the_post_thumbnail($context->offeringId(), 'large', [
-            'class' => 'daytidy-single-offering-image',
-        ]);
+        $image = Presentation::imageMarkup($context->offeringId(), 'daytidy-single-offering-image');
 
         if (trim((string) $image) === '') return '';
 

@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "ja",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "Use the current offering": [
+        "現在のサービスを使用"
+      ],
+      "Select a saved view": [
+        "保存済みのビューを選択"
+      ],
+      "Choices could not be loaded.": [
+        "選択肢を読み込めませんでした。"
+      ],
+      "The widget preview could not be loaded.": [
+        "ウィジェットのプレビューを読み込めませんでした。"
+      ],
+      "DayTidy settings": [
+        "DayTidy 設定"
+      ]
+    }
+  }
+}

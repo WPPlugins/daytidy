@@ -2313,6 +2313,8 @@
       "QuotePricing": {
         "type": "object",
         "properties": {
+          "amount_due_now": {"$ref": "#/components/schemas/CommonAmount"},
+          "balance_after_payment": {"$ref": "#/components/schemas/CommonAmount"},
           "currency": {
             "$ref": "#/components/schemas/CommonCurrency"
           },
@@ -2630,6 +2632,7 @@
               "failed",
               "not_required",
               "partially_refunded",
+              "partially_paid",
               "refunded"
             ]
           },

@@ -6,7 +6,7 @@
     data-daytidy-view
     data-daytidy-view-id="{{ esc_attr($view_id) }}"
     data-daytidy-view-type="grid"
-    data-daytidy-view-action="daytidy-view-items"
+    data-daytidy-view-action="{{ esc_attr($action ?? 'daytidy-view-items') }}"
     data-daytidy-view-nonce="{{ esc_attr($nonce) }}"
     data-daytidy-view-cursor="{{ esc_attr($next_cursor) }}"
     data-daytidy-view-has-more="{{ $has_more ? 1 : 0 }}"

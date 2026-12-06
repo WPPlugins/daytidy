@@ -11,7 +11,10 @@ module.exports = {
             './assets/src/js/backend-bookings.js',
         ],
         'backend-ai-connections': './assets/src/js/backend-ai-connections.js',
+        'widget-editor': './assets/src/js/widget-editor.js',
+        widgets: './assets/src/scss/widgets.scss',
         'backend-block-editor-revision': './assets/src/js/backend-block-editor-revision.js',
+        'backend-command-palette': './assets/src/js/backend-command-palette.js',
         'backend-offering-quick-edit': './assets/src/js/backend-offering-quick-edit.js',
         frontend: [
             './assets/src/js/frontend.js',

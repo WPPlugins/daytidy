@@ -30,6 +30,10 @@
                 {{ $show_cancellation_reason ? '' : 'disabled' }}
             >{!! esc_textarea((string) $booking->meta_get(\DayTidy\Booking\Cancellation::META_REASON, '')) !!}</textarea>
         </div>
+        @php($payment_summary = \DayTidy\Booking\DepositPayments::summary($booking->id()))
+        @if ($payment_summary)
+            @include('metaboxes.booking.installments')
+        @else
         <div class="daytidy-booking-status-field">
             <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label', 'admin') }}" for="daytidy_payment_status">{{ esc_html__('Payment Status', 'daytidy') }}</label>
             {!! \DayTidy\Forms\Fields\Dropdown::html([
@@ -37,7 +41,7 @@
                 'class' => 'widefat',
                 'id' => 'daytidy_payment_status',
                 'value' => $payment_status,
-                'options' => \DayTidy\Data\PaymentStatus::options()
+                'options' => \DayTidy\Data\PaymentStatus::editableOptions()
             ]) !!}
         </div>
         @if ($booking->canRefundCharge() && apply_filters('DayTidy/F__DayTidy/Modules/Booking/Core/Metaboxes/Status__refund_charge/enabled', false, $booking))
@@ -70,6 +74,7 @@
                     </p>
                 </div>
             </div>
+        @endif
         @endif
     </div>
 

@@ -70,7 +70,8 @@ class PageSetup
 
         $content = (string) $page->post_content;
 
-        return has_shortcode($content, 'daytidy-customer-portal')
+        return (\DayTidy\Widgets\Blocks::supported() && has_block('daytidy/customer-portal', $content))
+            || has_shortcode($content, 'daytidy-customer-portal')
             || preg_match('/\[daytidy-customer-portal(?:[\s\]\/]|$)/', $content) === 1;
     }
 

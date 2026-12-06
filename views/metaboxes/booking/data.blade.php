@@ -118,6 +118,9 @@
                             @if (!empty($payment_event['gateway_ref_id']))
                                 <span class="daytidy-booking-payment-event-reference">{{ esc_html__('Gateway Ref Id', 'daytidy') }}: {{ esc_html((string) $payment_event['gateway_ref_id']) }}</span>
                             @endif
+                            @if (($payment_event['event_type'] ?? '') === 'installment_refund_review' && !empty($source_context['id']))
+                                <span class="daytidy-booking-payment-event-reference">{{ esc_html__('Refund request', 'daytidy') }}: {{ esc_html((string) $source_context['id']) }}</span>
+                            @endif
                             @if (!empty($payment_event['gateway_name']))
                                 <span class="daytidy-booking-payment-event-gateway">{{ esc_html__('Gateway', 'daytidy') }}: {{ esc_html((string) $payment_event['gateway_name']) }}</span>
                             @endif

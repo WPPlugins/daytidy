@@ -471,6 +471,7 @@ class Fields
      */
     public function options(array $options = []): string
     {
+        $footer = $options['footer'] ?? '';
         $availability = [];
 
         if ($this->booking->getBookingMethod() === BookingMethods::OPTION_SESSION)
@@ -497,6 +498,7 @@ class Fields
             'options' => $options,
             'labels' => $this->offering->getTypeLabels(),
             'availability' => $availability,
+            'footer' => $footer,
         ]);
     }
 

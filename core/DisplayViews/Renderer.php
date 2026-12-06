@@ -14,16 +14,16 @@ class Renderer
     /**
      * @param mixed[] $config
      */
-    public function renderView(int $view_id, array $config): string
+    public function renderView(int $view_id, array $config, bool $public_only = false): string
     {
         Assets::enqueueFrontend([($config['type'] ?? '') === 'full_calendar' ? 'calendar' : 'views']);
-        return $this->view($view_id, $config)->render();
+        return $this->view($view_id, $config, $public_only)->render();
     }
 
     /**
      * @param mixed[] $config
      */
-    public function view(int $view_id, array $config): AbstractView
+    public function view(int $view_id, array $config, bool $public_only = false): AbstractView
     {
         $config = Config::normalize($config);
         $type = (string) ($config['type'] ?? Config::DEFAULT_TYPE);
@@ -35,7 +35,10 @@ class Renderer
             throw new InvalidArgumentException('View class must extend ' . AbstractView::class . '.');
         }
 
-        return new $class($view_id, $config);
+        $view = new $class($view_id, $config);
+        if ($public_only) $view->requirePublicOfferings();
+
+        return $view;
     }
 
     /**

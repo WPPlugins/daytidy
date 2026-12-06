@@ -12,6 +12,7 @@ use DayTidy\Modules\Offering\Location\Metaboxes\Pool as LocationPoolMetabox;
 use DayTidy\Modules\Offering\Core\Metaboxes\Schedule as ScheduleMetabox;
 use DayTidy\Modules\Offering\Core\Metaboxes\Settings as SettingsMetabox;
 use DayTidy\Posts\Offering;
+use DayTidy\TabSections;
 use Webilia\WP\Metadata\Post as PostMeta;
 
 class Details extends BaseMetabox implements MetaboxInterface
@@ -52,6 +53,8 @@ class Details extends BaseMetabox implements MetaboxInterface
 
         // Tabs
         $tabs = $this->tabs();
+        $tab_sections = TabSections::split($tabs['tabs'], $this->moreOptionKeys());
+        $more_options_open = TabSections::contains($tab_sections['more'], $tabs['selected']);
 
         // Metabox
         $metabox = $this;
@@ -59,7 +62,13 @@ class Details extends BaseMetabox implements MetaboxInterface
         // Meta Data
         $data = (new PostMeta($post_id))->all();
 
-        return self::render('metaboxes.offering.details', compact('post_id', 'tabs', 'metabox', 'data'));
+        return self::render('metaboxes.offering.details', compact('post_id', 'tabs', 'tab_sections', 'more_options_open', 'metabox', 'data'));
+    }
+
+    /** @return string[] */
+    public function moreOptionKeys(): array
+    {
+        return ['presenter', 'sponsor', 'settings', 'agenda'];
     }
 
     /**

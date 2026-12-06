@@ -5,6 +5,7 @@ use Webilia\WP\Helpers\Arr;
 use Webilia\WP\Interfaces\Initiable;
 use DayTidy\Interfaces\Menu;
 use DayTidy\Menu\Base;
+use DayTidy\Admin\PageStates;
 use DayTidy\Admin\Screens;
 use DayTidy\Menu\Menus\AiAgents;
 use DayTidy\Menu\Menus\Dashboard;
@@ -14,6 +15,7 @@ use DayTidy\Menu\Selection;
 use DayTidy\Menu\Menus\WebiliaConnect;
 use DayTidy\Connect\Permissions;
 use DayTidy\Menu\Menus\Offerings;
+use DayTidy\Menu\Menus\OfferingData;
 use DayTidy\Menu\Menus\Resources;
 use DayTidy\Menu\Menus\Onboarding;
 use DayTidy\Posts\Offering;
@@ -33,6 +35,8 @@ class Menus implements Initiable
 
         // Shared backend header
         Screens::init();
+
+        (new PageStates())->init();
 
         // Add Separator
         add_action('admin_init', [$this, 'separator']);
@@ -108,6 +112,7 @@ class Menus implements Initiable
         remove_submenu_page('', AiAgents::PAGE);
         remove_submenu_page('', Resources::PAGE);
         remove_submenu_page('', Onboarding::PAGE);
+        remove_submenu_page('', OfferingData::PAGE);
 
         // WordPress creates the first submenu item from the main menu label.
         // Keep the main menu branded as DayTidy, but present its home link as
@@ -133,6 +138,7 @@ class Menus implements Initiable
             $menus = [];
             $menus[] = new Dashboard();
             if (post_type_exists(Offering::PT)) $menus[] = new Offerings();
+            if (Modules::enabled('offering/core')) $menus[] = new OfferingData();
             $menus[] = new Settings();
             $menus[] = new AiAgents();
             $menus[] = new HelpSupport();

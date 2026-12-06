@@ -16,6 +16,7 @@ use DayTidy\Modules;
 use DayTidy\Plugin\Profile;
 use DayTidy\Posts\Offering;
 use DayTidy\DisplayViews\Config;
+use DayTidy\DisplayViews\CardCtaLabel;
 use DayTidy\DisplayViews\Query\OfferingSessionQuery;
 use DayTidy\SingleOffering\Config as SingleOfferingConfig;
 use DayTidy\SingleOffering\PageResolver;
@@ -27,6 +28,7 @@ use Webilia\WP\View as ViewAdapter;
 abstract class AbstractView
 {
     protected int $view_id;
+    protected bool $public_only = false;
     /**
      * @var mixed[]
      */
@@ -44,12 +46,26 @@ abstract class AbstractView
 
     abstract public function render(): string;
 
+    public function requirePublicOfferings(): void
+    {
+        $this->public_only = true;
+    }
+
+    /** @return array{action: string, nonce: string} */
+    protected function requestArgs(string $action): array
+    {
+        return [
+            'action' => $action . ($this->public_only ? '-public' : ''),
+            'nonce' => wp_create_nonce($this->public_only ? 'daytidy-view-public' : 'daytidy-view'),
+        ];
+    }
+
     /**
      * @return mixed[]
      */
     public function page(string $cursor = ''): array
     {
-        return (new OfferingSessionQuery($this->config))->page($cursor);
+        return (new OfferingSessionQuery($this->config, $this->public_only))->page($cursor);
     }
 
     /**
@@ -120,6 +136,7 @@ abstract class AbstractView
             'excerpt' => $this->excerpt($offering_id, (string) ($record->post_content ?? ''), (string) ($record->post_excerpt ?? '')),
             'taxonomies' => $this->taxonomies($offering_id),
             'offering_data' => $this->offeringData($offering_id),
+            'action_label' => CardCtaLabel::forOffering($offering_id),
         ];
     }
 
@@ -150,8 +167,7 @@ abstract class AbstractView
             'items' => $this->items($page['items']),
             'next_cursor' => $page['next_cursor'],
             'has_more' => $page['has_more'],
-            'nonce' => wp_create_nonce('daytidy-view'),
-        ];
+        ] + $this->requestArgs('daytidy-view-items');
     }
 
     private function excerpt(int $offering_id, string $content, string $excerpt): string

@@ -75,7 +75,7 @@ class Privacy
             ['a' => ['href' => []]]
         ) . '</p>';
 
-        $content .= '<p>' . esc_html__('DayTidy requests product announcements from Webilia using this site’s URL and the active DayTidy plugin basenames. Requests are cached and retried by the shared service. No booking or customer data is sent with announcements or deactivation feedback.', 'daytidy') . '</p>';
+        $content .= '<p>' . esc_html__('DayTidy requests product announcements from Webilia using this site’s URL and the active DayTidy plugin basenames. On connected sites, loading a DayTidy dashboard page or opening the announcements inbox may also use the site’s Webilia Connect credential to request private notices from Webilia. No booking or customer data is sent with announcements or deactivation feedback.', 'daytidy') . '</p>';
 
         $content .= '<p>' . esc_html__('When an administrator connects this website with Webilia, DayTidy sends the site URL, product identifiers and versions, and connection verification data to Webilia to register eligible Pro access, which can consume a license seat. License-code activation and validation send the supplied code and site URL. Connected status and authorization are checked periodically while Pro is active. Pro installation and updates request an authorized package from Webilia and download it from its CDN. This website connection is shared with other Webilia products; disconnecting it affects those products. No booking or customer data is sent.', 'daytidy') . '</p>';
 

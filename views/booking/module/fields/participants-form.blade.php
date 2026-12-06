@@ -13,7 +13,7 @@
         {!! (new \DayTidy\Forms\Builder())->build([
             'context' => 'fe',
             'name' => 'daytidy[participants]['.$participant_id.']',
-            'id' => 'daytidy-booking-participants-'.$participant_id,
+            'id' => 'daytidy-booking-participants-' . $booking->getId() . '-' . $participant_id,
             'fields' => $fields,
             'errors' => $errors && is_array($errors) && isset($errors[$participant_id]) ? $errors[$participant_id] : [],
             'values' => $request && isset($request->participants[$participant_id])

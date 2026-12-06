@@ -1,0 +1,27 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "pl_PL",
+        "plural-forms": "nplurals=3; plural=(n == 1) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);"
+      },
+      "Use the current offering": [
+        "Użyj bieżącej oferty"
+      ],
+      "Select a saved view": [
+        "Wybierz zapisany widok"
+      ],
+      "Choices could not be loaded.": [
+        "Nie udało się wczytać opcji."
+      ],
+      "The widget preview could not be loaded.": [
+        "Nie udało się wczytać podglądu widżetu."
+      ],
+      "DayTidy settings": [
+        "Ustawienia DayTidy"
+      ]
+    }
+  }
+}

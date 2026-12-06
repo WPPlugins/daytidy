@@ -101,7 +101,7 @@ class Rescheduler
                 $writer = new WriteTransaction($this->db);
                 try
                 {
-                    $effects = $writer->run(['posts', 'postmeta', 'daytidy_booking_lines', 'daytidy_agent_operations', 'daytidy_agent_effects'],
+                    $effects = $writer->run(['posts', 'postmeta', 'daytidy_booking_lines', SupplementalAllocations::TABLE, 'daytidy_agent_operations', 'daytidy_agent_effects'],
                         function (callable $trackPost) use ($booking_id, $context, $state, $old_draft, $new_draft, $operation, $revalidate, $writer): array
                         {
                             $trackPost($booking_id);

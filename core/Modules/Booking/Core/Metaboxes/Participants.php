@@ -44,7 +44,7 @@ class Participants extends BaseMetabox implements MetaboxInterface
         }
 
         // Data
-        $participants = $data->getMappedParticipants();
+        $participants = $data->getMappedParticipants(true);
 
         return self::render('metaboxes.booking.participants', compact(
             'post_id',

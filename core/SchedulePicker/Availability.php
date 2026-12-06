@@ -4,6 +4,7 @@ namespace DayTidy\SchedulePicker;
 use DayTidy\Entities\Offering;
 use DayTidy\Db;
 use DayTidy\Resources\AvailabilityEngine;
+use DayTidy\Recurrence\IntradaySchedule;
 use DayTidy\Sessions\Session;
 use DateTime;
 use DateTimeZone;
@@ -123,7 +124,10 @@ class Availability
 
         try
         {
-            $this->offering->sessions()->ongoingOrUpcoming($probe, 1);
+            if ($this->offering->meta_get(IntradaySchedule::META, null) !== null)
+                IntradaySchedule::materialize($this->offering, \DateTimeImmutable::createFromMutable($probe),
+                    null, self::FIRST_SESSION_LOOKAHEAD_LIMIT, 'ongoing_or_upcoming');
+            else $this->offering->sessions()->ongoingOrUpcoming($probe, 1);
         }
         catch (Exception $e)
         {

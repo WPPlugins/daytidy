@@ -73,6 +73,12 @@ class Refund
      */
     public function perform(int $booking_id, array $args = []): array
     {
+        if (DepositPayments::terms($booking_id))
+            return ['success' => false, 'message' => __('Select the original payment in the booking payment history to refund it.', 'daytidy')];
+
+        $handled = apply_filters('DayTidy/F__DayTidy/Booking/Refund__perform/result', null, $booking_id, $args);
+        if (is_array($handled)) return $handled;
+
         if (empty($args['charge']) || !isset(CheckoutReservation::agent($booking_id)['delegated']))
             return $this->performRefund($booking_id, $args, false);
 

@@ -34,7 +34,7 @@ final class PublicEndpoints
     {
         foreach (self::ROUTES as $operation => [$method, $route])
         {
-            register_rest_route(Site::NAMESPACE, $route, [
+            register_rest_route(Site::REST_NAMESPACE, $route, [
                 'methods' => $method,
                 'permission_callback' => '__return_true',
                 'show_in_index' => false,
@@ -46,7 +46,7 @@ final class PublicEndpoints
     private static function operation(string $path): ?string
     {
         foreach (self::ROUTES as $operation => [, $route])
-            if (preg_match('#^/' . Site::NAMESPACE . $route . '/?$#iD', $path)) return $operation;
+            if (preg_match('#^/' . Site::REST_NAMESPACE . $route . '/?$#iD', $path)) return $operation;
         return null;
     }
 
@@ -71,7 +71,7 @@ final class PublicEndpoints
      */
     public function limitBody($response, WP_REST_Server $server, WP_REST_Request $request)
     {
-        if ($response !== null || strlen($request->get_body()) <= PublicRequest::MAX_JSON_BYTES) return $response;
+        if ($response !== null || strlen((string) $request->get_body()) <= PublicRequest::MAX_JSON_BYTES) return $response;
         $operation = self::operation($request->get_route());
         return $operation === null ? $response : $this->dispatch($operation, $request, true);
     }

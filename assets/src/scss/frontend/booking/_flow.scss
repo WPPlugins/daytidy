@@ -25,6 +25,10 @@
     display: none;
   }
 
+  &:has(.daytidy-booking-actions-footer, .daytidy-booking-step-content > .daytidy-booking-navigation) + .daytidy-scrollable-content-shadows > .daytidy-scrollable-content-shadow-bottom {
+    display: none;
+  }
+
   &::-webkit-scrollbar {
     width: var(--daytidy-space-4);
   }
@@ -49,6 +53,9 @@
   }
 
   &.wui-card {
+    --daytidy-booking-footer-inline-inset: calc(-1 * var(--daytidy-space-12));
+    --daytidy-booking-footer-padding-inline: var(--daytidy-space-12);
+
     @include daytidy-fe-box;
   }
 
@@ -275,9 +282,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--daytidy-space-2);
-    margin: var(--daytidy-space-6) 0 0;
-    padding-block-start: var(--daytidy-space-6);
-    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    margin: 0;
     color: var(--daytidy-content-text-color);
 
     [data-daytidy-option-label-singular] {
@@ -496,6 +501,73 @@
     gap: var(--daytidy-space-8);
     container: daytidy-booking-navigation / inline-size;
     min-width: 0;
+  }
+
+  // Keep the footer in flow so the final fields can scroll fully above it.
+  .daytidy-booking-actions-footer,
+  .daytidy-booking-step-content > .daytidy-booking-navigation {
+    position: sticky;
+    inset-block-end: var(--daytidy-booking-footer-inset, 0);
+    z-index: var(--daytidy-z-raised);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--daytidy-space-8);
+    padding-block: var(--daytidy-space-6);
+    padding-inline: var(--daytidy-booking-footer-padding-inline, 0);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- The footer spans the card's padded edges; its controls retain the same inset through inner padding. */
+    margin-inline: var(--daytidy-booking-footer-inline-inset, 0);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Fill the padded scroller's lower edge while retaining the footer's space in flow. */
+    margin-block-end: var(--daytidy-booking-footer-inset, 0);
+    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    background: var(--daytidy-surface-color);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--daytidy-scroll-shadow-size);
+      background: linear-gradient(to top, var(--daytidy-shadow-scroll), transparent);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--daytidy-transition-fast);
+    }
+  }
+
+  &.daytidy-has-scroll-bottom :is(.daytidy-booking-actions-footer, .daytidy-booking-step-content > .daytidy-booking-navigation)::before {
+    opacity: 1;
+  }
+
+  .daytidy-booking-actions-footer--payment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+
+    .daytidy-booking-next-prev-buttons {
+      flex-direction: row;
+      align-items: center;
+
+      .wui-button {
+        width: auto;
+      }
+    }
+  }
+
+  .daytidy-booking-payment-actions {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+
+    .wui-button {
+      width: auto;
+      max-inline-size: 100%;
+    }
+  }
+
+  .daytidy-booking-payment-action {
+    min-width: 0;
+    max-inline-size: 100%;
   }
 
   .daytidy-booking-next-prev-buttons {
@@ -793,8 +865,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--daytidy-space-4);
-    padding-block-start: var(--daytidy-space-6);
-    border-block-start: 1px solid var(--daytidy-content-separator-color);
+    flex-wrap: wrap;
     :is(.daytidy-booking-form-summary-selection, .daytidy-booking-form-summary-total) {
       @include daytidy-typography(var(--daytidy-font-size-xs), var(--daytidy-line-height-18), var(--daytidy-font-weight-normal));
     }
@@ -840,7 +911,7 @@
     }
 
     .daytidy-pg-checkout-actions .daytidy-fe-button {
-      width: 100%;
+      width: auto;
     }
 
     .daytidy-booking-next-prev-buttons {
@@ -935,6 +1006,20 @@
   }
 }
 
+@container daytidy-booking (max-width: 480px) {
+  .daytidy-booking-module .daytidy-booking-actions-footer--payment {
+    grid-template-columns: minmax(0, 1fr);
+
+    .daytidy-booking-payment-actions {
+      display: block;
+    }
+
+    :is(.daytidy-booking-next-prev-buttons, .daytidy-booking-payment-actions) .wui-button {
+      width: 100%;
+    }
+  }
+}
+
 // The picker also renders directly in frontend shortcodes outside the booking module.
 .daytidy-booking-module,
 .wui.daytidy-ui.daytidy-schedule-picker {
@@ -957,6 +1042,9 @@
 @media (max-width: 767px) {
   .daytidy-booking-module {
     &.wui-card {
+      --daytidy-booking-footer-inline-inset: calc(-1 * var(--daytidy-space-8));
+      --daytidy-booking-footer-padding-inline: var(--daytidy-space-8);
+
       padding: var(--daytidy-space-8);
     }
 

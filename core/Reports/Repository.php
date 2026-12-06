@@ -2,6 +2,7 @@
 namespace DayTidy\Reports;
 
 use DayTidy\Booking\Appointments;
+use DayTidy\Booking\DepositPayments;
 use DayTidy\Booking\PaymentTransactionLedger;
 use DayTidy\Booking\StateService;
 use DayTidy\Config;
@@ -297,6 +298,8 @@ class Repository
         $totals = [];
         $status_counts = array_fill_keys(PaymentStatus::all(), 0);
         $refunds = $this->refunds($booking_ids);
+        $installment_ids = array_filter($booking_ids, static fn(int $id): bool => DepositPayments::terms($id) !== []);
+        $installment_history = (new PaymentTransactionLedger($this->db))->histories($installment_ids);
 
         foreach ($booking_ids as $booking_id)
         {
@@ -313,6 +316,13 @@ class Repository
             if ($total <= 0) $total = (float) get_post_meta($booking_id, 'daytidy_total', true);
             $payable = $this->payableAmount($transaction, $total);
             $refund = min($payable, (float) ($refunds['amounts'][$booking_id] ?? 0));
+            $installment = DepositPayments::amounts($booking_id, $installment_history[$booking_id] ?? []);
+            if ($installment)
+            {
+                $currency = $installment['currency'];
+                $payable = $installment['amount_paid'];
+                $refund = $installment['amount_refunded'];
+            }
 
             if (!isset($totals[$currency]))
             {
@@ -327,7 +337,7 @@ class Repository
 
             $totals[$currency]['gross'] = Price::normalize((float) $totals[$currency]['gross'] + $total);
 
-            if (in_array($status, [PaymentStatus::PAID, PaymentStatus::REFUNDED, PaymentStatus::PARTIALLY_REFUNDED], true))
+            if ($installment || in_array($status, [PaymentStatus::PAID, PaymentStatus::REFUNDED, PaymentStatus::PARTIALLY_REFUNDED], true))
             {
                 $totals[$currency]['payable'] = Price::normalize((float) $totals[$currency]['payable'] + $payable);
                 $totals[$currency]['refunds'] = Price::normalize((float) $totals[$currency]['refunds'] + $refund);
@@ -538,12 +548,13 @@ class Repository
         $placeholders = implode(',', array_fill(0, count($ids), '%d'));
 
         $rows = $this->db->getResults($this->db->prepare(
-            "SELECT `booking_id`, SUM(`amount`) AS `amount`
+            "SELECT `booking_id`,
+                SUM(CASE WHEN `event_type` = 'refund_reversal' THEN -`amount` ELSE `amount` END) AS `amount`
             FROM `#__daytidy_payment_transactions`
-            WHERE `event_type` = %s
+            WHERE `event_type` IN ('refund', 'refund_reversal', 'refund_reinstatement')
               AND `booking_id` IN ($placeholders)
             GROUP BY `booking_id`",
-            array_merge(['refund'], $ids)
+            $ids
         ), ARRAY_A);
 
         $amounts = [];

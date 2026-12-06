@@ -5,13 +5,14 @@ use DayTidy\Html;
 use DayTidy\AjaxValidationResult;
 use DayTidy\Config;
 use DayTidy\Data\OfferingTypes;
-use DayTidy\Forms\Builder;
+use DayTidy\DisplayViews\CardCtaLabel;
 use DayTidy\Forms\CustomFields;
 use DayTidy\Interfaces\FormGenerator;
 use DayTidy\Modules\Base;
 use DayTidy\Interfaces\Module as ModuleInterface;
 use DayTidy\Modules\Offering\Core\Metaboxes\Details;
 use DayTidy\Modules\Offering\Core\Metaboxes\OfferingData;
+use DayTidy\Modules\Offering\Core\Handlers\AjaxHandlerOfferingData;
 use DayTidy\Segments\Offering\OfferingData as OfferingDataSegment;
 use DayTidy\Segments\Offering\Sessions as SessionsSegment;
 use DayTidy\Segments\Offering\Schedule as ScheduleSegment;
@@ -92,6 +93,7 @@ class Module extends Base implements ModuleInterface
         add_filter('DayTidy/F__DayTidy/Modules/Offering/Core/Metaboxes/Details__tabs/tabs', [$this, 'offeringDataTab'], 20, 2);
         add_action('DayTidy/A__DayTidy/Posts/Offering__store/data', [$this, 'storeOfferingType'], 10, 2);
         add_action('DayTidy/A__DayTidy/Posts/Offering__store/data', [$this, 'storeOfferingFields'], 20, 2);
+        add_action('DayTidy/A__DayTidy/Posts/Offering__store/data', [$this, 'storeCardCtaLabel'], 25, 2);
         add_action('admin_notices', [$this, 'adminNotices']);
 
         // Offering Data Settings
@@ -100,12 +102,14 @@ class Module extends Base implements ModuleInterface
         add_filter('DayTidy/F__DayTidy/Menu/Menus/Settings/AjaxHandlerSettings__perform/data', [$this, 'normalizeSettings']);
         add_filter('DayTidy/F__DayTidy/Menu/Menus/Settings/AjaxHandlerModuleOptions__validate/results', [$this, 'validateModuleOptions'], 10, 2);
         add_filter('DayTidy/F__DayTidy/Menu/Menus/Settings/AjaxHandlerModuleOptions__perform/data', [$this, 'normalizeSettings']);
+        new AjaxHandlerOfferingData();
 
         // Dashboard Offering Data
         add_filter('DayTidy/F__DayTidy/Modules/Features/Dashboard/Parts/Offering/Editor__sections/sections', [$this, 'dashboardSections']);
         add_filter('DayTidy/F__DayTidy/Modules/Features/Dashboard/Handlers/AjaxHandlerOfferingSave__validate/results', [$this, 'validateDashboardSave'], 10, 2);
         add_action('DayTidy/A__DayTidy/Modules/Features/Dashboard/Handlers/AjaxHandlerOfferingSave__perform/data', [$this, 'storeDashboardOfferingType'], 8, 2);
         add_action('DayTidy/A__DayTidy/Modules/Features/Dashboard/Handlers/AjaxHandlerOfferingSave__perform/data', [$this, 'storeDashboardOfferingFields'], 10, 2);
+        add_action('DayTidy/A__DayTidy/Modules/Features/Dashboard/Handlers/AjaxHandlerOfferingSave__perform/data', [$this, 'storeDashboardCardCtaLabel'], 25, 2);
     }
 
     public function validate(AjaxValidationResult $results, array $data): AjaxValidationResult
@@ -121,18 +125,22 @@ class Module extends Base implements ModuleInterface
 
     public function optionForm(?FormGenerator $generator = null): string
     {
+        $card_cta_field = sprintf(
+            '<div class="daytidy-field-row"><div class="daytidy-field-label"><label class="%1$s" for="daytidy-card-cta-label">%2$s</label></div><div class="daytidy-field-control"><input class="%3$s wui-input daytidy-input" type="text" id="daytidy-card-cta-label" name="daytidy[modules][%4$s][card_cta_label]" value="%5$s" placeholder="%6$s"><p class="%7$s">%8$s</p></div></div>',
+            Html::get_daytidy_class('fields-label', 'admin'),
+            esc_html__('Offering Card Button Text', 'daytidy'),
+            Html::get_daytidy_class('fields', 'admin'),
+            esc_attr($this->key),
+            esc_attr(CardCtaLabel::global()),
+            esc_attr(CardCtaLabel::default()),
+            Html::get_daytidy_class('description--sm-relaxed', 'admin'),
+            esc_html__('Default button text for Offering cards. Leave blank to use View Offering.', 'daytidy')
+        );
+
         return '<div class="daytidy-stack daytidy-stack-xl">' .
             $this->enabledVerticalsForm() .
-            '<div class="daytidy-stack daytidy-stack-md"><h4 class="' . Html::get_daytidy_class('title--md', 'admin') . ' daytidy-leading-normal">' . esc_html__('Offering Data Fields', 'daytidy') .
-            '</h4><p class="description ' . Html::get_daytidy_class('description--md', 'admin') . '">' .
-            esc_html__('Create global custom fields for Offering Data. These fields are shown in every offering editor.', 'daytidy') .
-            '</p>' .
-            (new Builder())->display([
-                'name' => 'daytidy[modules][' . $this->key . '][fields]',
-                'id' => 'daytidy-offering-data-fields',
-                'fields' => $this->offeringFields(),
-            ]) .
-            '</div></div>';
+            $card_cta_field .
+            '</div>';
     }
 
     public function settingsAccordionTitle(string $title, Base $module): string
@@ -233,6 +241,22 @@ class Module extends Base implements ModuleInterface
     }
 
     /**
+     * @param mixed[] $data
+     */
+    public function storeCardCtaLabel(Post $entity, array $data): void
+    {
+        $this->saveCardCtaLabel($entity->id(), $data);
+    }
+
+    /**
+     * @param mixed[] $data
+     */
+    public function storeDashboardCardCtaLabel(int $offering_id, array $data): void
+    {
+        $this->saveCardCtaLabel($offering_id, $data);
+    }
+
+    /**
      * @param mixed[] $results
      * @param mixed[] $data
      * @return mixed[]
@@ -273,10 +297,18 @@ class Module extends Base implements ModuleInterface
         if (isset($data['modules'][$this->key]) && is_array($data['modules'][$this->key]))
         {
             $module = $data['modules'][$this->key];
+            // Field definitions now have their own editor; other module forms must retain them.
+            if (!array_key_exists('fields', $module))
+                $data['modules'][$this->key]['fields'] = $this->offeringFields();
             if (array_key_exists(VerticalRegistry::SETTING_ENABLED_VERTICALS, $module))
             {
                 $data['modules'][$this->key][VerticalRegistry::SETTING_ENABLED_VERTICALS] =
                     VerticalRegistry::normalizeEnabled($module[VerticalRegistry::SETTING_ENABLED_VERTICALS]);
+            }
+
+            if (array_key_exists('card_cta_label', $module))
+            {
+                $data['modules'][$this->key]['card_cta_label'] = CardCtaLabel::sanitize($module['card_cta_label']);
             }
         }
 
@@ -415,6 +447,24 @@ class Module extends Base implements ModuleInterface
         );
 
         return true;
+    }
+
+    /**
+     * @param mixed[] $data
+     */
+    private function saveCardCtaLabel(int $offering_id, array $data): void
+    {
+        if ($offering_id <= 0 || get_post_type($offering_id) !== Offering::PT) return;
+        if (!array_key_exists('card_cta_label', $data)) return;
+
+        $label = CardCtaLabel::sanitize($data['card_cta_label']);
+        if ($label === '')
+        {
+            delete_post_meta($offering_id, CardCtaLabel::META);
+            return;
+        }
+
+        update_post_meta($offering_id, CardCtaLabel::META, $label);
     }
 
     /**

@@ -65,6 +65,25 @@ class CapacityLocks
         return $this->acquireKeys($keys, $timeout);
     }
 
+    public function acquireCouponConfiguration(int $timeout = 5): bool
+    {
+        return $this->acquireKeys([$this->lockKey('coupon-module')], $timeout);
+    }
+
+    public function acquireGlobalBookingForm(int $timeout = 5): bool
+    {
+        return $this->acquireKeys([$this->lockKey('booking-form')], $timeout);
+    }
+
+    /** @param list<string> $codes */
+    public function acquireCoupons(array $codes, int $timeout = 5): bool
+    {
+        $keys = array_map(fn(string $code): string => $this->lockKey('coupon:' . strtolower(trim($code))), $codes);
+        $keys = array_values(array_unique($keys));
+        sort($keys);
+        return $this->acquireKeys($keys, $timeout);
+    }
+
     /** @param list<int> $resourceIds */
     public function acquireResources(array $resourceIds, int $timeout = 5): bool
     {
@@ -72,6 +91,15 @@ class CapacityLocks
         $keys = array_values(array_unique($keys));
         sort($keys);
         return $this->acquireKeys($keys, $timeout);
+    }
+
+    /** @param list<int> $resourceIds */
+    public function ownsResources(array $resourceIds): bool
+    {
+        foreach ($resourceIds as $id)
+            if ((int) $this->db->getVar($this->db->prepare('SELECT IS_USED_LOCK(%s)=CONNECTION_ID()', $this->lockKey('resource:' . $id))) !== 1)
+                return false;
+        return true;
     }
 
     /** @param list<string> $keys */
@@ -139,7 +167,12 @@ class CapacityLocks
 
             $keys[] = $this->lockKey('draft:' . $draft->getId());
             $keys[] = $this->lockKey('offering:' . $draft->getOffering()->id());
-            if ($draft->getCoupon() !== '') $keys[] = $this->lockKey('coupon:' . strtolower(trim($draft->getCoupon())));
+            if ($draft->usesGlobalBookingForm()) $keys[] = $this->lockKey('booking-form');
+            if ($draft->getCoupon() !== '')
+            {
+                $keys[] = $this->lockKey('coupon-module');
+                $keys[] = $this->lockKey('coupon:' . strtolower(trim($draft->getCoupon())));
+            }
 
             foreach ($this->optionSessionKeys($draft) as $key) $keys[] = $key;
             foreach ($this->resourceKeys($draft) as $key) $keys[] = $key;
@@ -186,6 +219,14 @@ class CapacityLocks
 
             $keys[] = $this->lockKey('resource:' . $resource_id);
         }
+
+        if ($draft->usesAppointments())
+            foreach ($draft->getAppointments() as $item)
+            {
+                $option = $draft->getOffering()->getOptions()->get($item['option_id']);
+                foreach (array_unique(array_merge($item['required_resource_ids'] ?? [], $option ? $option->requiredResourceIds() : [])) as $resource)
+                    $keys[] = $this->lockKey('resource:' . $resource);
+            }
 
         return $keys;
     }

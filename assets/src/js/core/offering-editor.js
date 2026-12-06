@@ -8,6 +8,26 @@ export default function initOfferingEditor($, { root = document } = {})
     const $root = $(root);
     const find = (selector) => $root.find(selector).addBack(selector);
     initOfferingTypeLabels($, { root });
+
+    const policySelector = '[data-daytidy-payment-policy]';
+    const updateDepositField = function()
+    {
+        const $policy = $(this);
+        const $settings = $policy.closest('[data-daytidy-payment-settings]');
+        const showDeposit = ['fixed', 'percentage'].includes($policy.val());
+        $settings.find('[data-daytidy-payment-policy-column]')
+            .toggleClass('daytidy-col-6', showDeposit)
+            .toggleClass('daytidy-col-12', !showDeposit);
+        $settings.find('[data-daytidy-payment-deposit]')
+            .toggleClass('daytidy-is-hidden', !showDeposit)
+            .prop('hidden', !showDeposit)
+            .find('input')
+            .prop('disabled', !showDeposit);
+    };
+    $root.off('change.daytidyPaymentPolicy', policySelector)
+        .on('change.daytidyPaymentPolicy', policySelector, updateDepositField);
+    find(policySelector).each(updateDepositField);
+
     const $schedules = find('.daytidy-metabox-offering-schedule').filter(function()
     {
         return !$(this).data('daytidyOfferingEditorReady');

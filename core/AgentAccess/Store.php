@@ -476,7 +476,8 @@ final class Store
     /** @param array<mixed> $data */
     private static function encode(array $data): string
     {
-        return json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // WordPress validates raw SQL as ASCII for tables with mixed ASCII and UTF-8 columns.
+        return json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 
     /** @return array<string, mixed> */

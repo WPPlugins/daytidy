@@ -74,6 +74,12 @@ class PaymentTransactionLedger
             ? $this->transactionData($booking_id, $transaction)
             : $this->bookingData($booking_id);
 
+        return $this->recordRefundEntry($data, $context, $defer);
+    }
+
+    /** @param mixed[] $data @param mixed[] $context */
+    private function recordRefundEntry(array $data, array $context, ?callable $defer): int
+    {
         return $this->record(array_merge($data, [
             'event_type' => 'refund',
             'status' => self::statusKey((string) ($context['payment_status'] ?? PaymentStatus::REFUNDED)),
@@ -94,8 +100,8 @@ class PaymentTransactionLedger
         if (!preg_match('/^re_[a-zA-Z0-9]+$/D', $refund) || $intent === '' || !$this->tableReady()) return 0;
 
         $key = $this->gatewayIdempotencyKey(Gateways::STRIPE, $intent . '|' . $refund, 'refund');
-        $id = $this->idByIdempotencyKey($key);
-        if ($id) return $id;
+        $existing = $this->eventForIdempotencyKey($key);
+        if ($existing) return (int) $existing['booking_id'] === $booking ? (int) $existing['id'] : 0;
 
         // Earlier admin refunds stored the provider ID in the gateway response.
         foreach ($this->history($booking) as $row)
@@ -106,7 +112,11 @@ class PaymentTransactionLedger
             if (($previous['response']['data']['id'] ?? '') === $refund) return (int) $row['id'];
         }
 
-        return $this->recordRefund($booking, [
+        $transaction = $this->bookingTransaction($booking);
+        $data = $transaction ? $this->transactionData($booking, $transaction) : $this->bookingData($booking);
+        $data = array_replace($data, ['gateway' => Gateways::STRIPE, 'gateway_name' => 'Stripe',
+            'gateway_ref_id' => $intent, 'currency' => $context['currency'] ?? $data['currency']]);
+        return $this->recordRefundEntry($data, [
             'payment_idempotency_key' => $key,
             'provider_refund_id' => $refund,
         ] + $context, $defer);
@@ -346,6 +356,9 @@ class PaymentTransactionLedger
 
     public function derivedPaymentStatus(int $booking_id): string
     {
+        if (DepositPayments::terms($booking_id))
+            return (new StateService())->status($booking_id, StateService::DIMENSION_PAYMENT);
+
         $history = array_reverse($this->history($booking_id));
 
         foreach ($history as $row)

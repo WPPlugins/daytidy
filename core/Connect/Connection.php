@@ -3,6 +3,7 @@ namespace DayTidy\Connect;
 
 use DayTidy\Vendor\Webilia\Connect\Client;
 use DayTidy\Vendor\Webilia\Connect\WordPress\ConnectionStatus;
+use DayTidy\Vendor\Webilia\Connect\WordPress\WordPressStorage;
 use RuntimeException;
 use Throwable;
 
@@ -26,6 +27,13 @@ final class Connection
     {
         if (!self::$client) self::$client = new Client(new HttpClient(), new PendingStorage(), 'https://api.webilia.com', get_site_url());
         return self::$client;
+    }
+
+    /** @return array{connection: array<string, mixed>, option_name: string, fingerprint: string}|null */
+    public static function announcementConnection(): ?array
+    {
+        if (!self::available() || !method_exists(WordPressStorage::class, 'connectionSnapshot')) return null;
+        return (new WordPressStorage())->connectionSnapshot();
     }
 
     /** @phpstan-impure */

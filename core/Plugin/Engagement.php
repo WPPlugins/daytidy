@@ -4,6 +4,7 @@ namespace DayTidy\Plugin;
 use DayTidy\Admin\Screens;
 use DayTidy\Capabilities;
 use DayTidy\Assets;
+use DayTidy\Connect\Connection;
 use Webilia\WP\AnnouncementManager;
 use Webilia\WP\Plugin\UIFeedback;
 
@@ -61,6 +62,7 @@ final class Engagement
         AnnouncementManager::register('daytidy', [
             'basenames' => array_values(array_filter([Profile::getInstance()->basename(), self::$pro])),
             'capability' => Capabilities::ACCESS_ADMIN,
+            'private_connection' => [Connection::class, 'announcementConnection'],
             'screens' => Screens::ids(), 'class' => 'daytidy-engagement',
             'ui_url' => self::uiUrl(),
             'package_url' => Profile::getInstance()->url() . '/vendor/webilia/wp',

@@ -4,6 +4,8 @@ namespace DayTidy\Menu\Menus\Settings\Ajax;
 use DayTidy\AjaxHandler;
 use DayTidy\AjaxResult;
 use DayTidy\AjaxValidationResult;
+use DayTidy\Application\Configuration\WriteLock;
+use DayTidy\Application\ServiceError;
 use DayTidy\Capabilities;
 use DayTidy\Input;
 use Webilia\WP\Helpers\Arr;
@@ -32,6 +34,16 @@ class AjaxHandlerModules extends AjaxHandler implements AjaxHandlerInterface
      * @param mixed[] $data
      */
     public function perform(array $data): AjaxResult
+    {
+        try { return (new WriteLock())->run(fn(): AjaxResult => $this->save($data)); }
+        catch (ServiceError $error)
+        {
+            return AjaxResult::failure(esc_html__('DayTidy settings are being updated. Reload and try again.', 'daytidy'));
+        }
+    }
+
+    /** @param mixed[] $data */
+    private function save(array $data): AjaxResult
     {
         // Filter modules before save
         // Useful to disable sub-modules

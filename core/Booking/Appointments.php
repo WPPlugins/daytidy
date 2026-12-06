@@ -183,6 +183,7 @@ class Appointments
         $offering = $this->draft->getOffering();
         $requirements = [];
         $counts = [];
+        $supplemental = false;
         foreach ($items as $id => $item)
         {
             if (!$this->exists($item)) return null;
@@ -190,6 +191,11 @@ class Appointments
             if (!$option) return null;
             $option->setAvailabilityEngine($this->engine)->setAvailabilityExcludedBookingId($this->draft->availabilityExcludedBookingId());
             if (!$option->isAvailable(1)) return null;
+            $required = $option->requiredResourceIds();
+            if (!empty($item['required_resource_ids']) && $required !== $item['required_resource_ids'] && $preserve) return null;
+            if ($required) $items[$id]['required_resource_ids'] = $required;
+            else unset($items[$id]['required_resource_ids']);
+            $supplemental = $supplemental || (bool) $required;
             $key = $item['option_id'] . ':' . $item['start'];
             $counts[$key] = ($counts[$key] ?? 0) + 1;
             if ($option->capacityBehavior() !== OptionCapacityBehaviors::RESOURCE_CAPACITY
@@ -215,7 +221,7 @@ class Appointments
 
         // Try the most constrained appointments first.
         uasort($requirements, static fn(array $a, array $b): int => count($a) <=> count($b));
-        if ($this->draft->getAppointmentMode() === 'same_time') return $this->matchDistinctResources($items, $requirements);
+        if ($this->draft->getAppointmentMode() === 'same_time' && !$supplemental) return $this->matchDistinctResources($items, $requirements);
 
         return $this->match($items, $requirements, []);
     }
@@ -289,6 +295,7 @@ class Appointments
         unset($remaining[$id]);
         foreach ($candidates as $resource_id)
         {
+            if ($resource_id && $this->draft->getAppointmentMode() === 'same_time' && in_array($resource_id, $assigned, true)) continue;
             if ($resource_id && $this->draft->getAppointmentMode() === 'back_to_back'
                 && count(array_filter($assigned)) && !in_array($resource_id, $assigned, true)) continue;
             $next = $items;

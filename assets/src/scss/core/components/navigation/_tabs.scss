@@ -349,6 +349,10 @@ ul.daytidy-vertical-tabs,
 	}
 }
 
+.daytidy-vertical-tabs.daytidy-admin-vertical-tabs:has(> li > .daytidy-disclosure--vertical-tabs) {
+	border-bottom-left-radius: 0;
+}
+
 // Tab icons are supplied by the template as shared UI elements. Suppress legacy
 // pseudo-icons so a tab can never render both an old Dashicon and its intended
 // DayTidy icon.

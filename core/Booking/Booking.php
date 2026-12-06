@@ -147,13 +147,13 @@ class Booking
             $registration_effects[] = $effect;
         };
         $effects = [];
-        $defer = $operation === null ? null : static function (Closure $effect) use (&$effects): void
+        $defer = $operation === null && empty($context['deposit_terms']) ? null : static function (Closure $effect) use (&$effects): void
         {
             $effects[] = $effect;
         };
         try
         {
-            if ($guest || $operation instanceof DurableWrite)
+            if ($guest || $operation instanceof DurableWrite || !empty($context['deposit_terms']))
             {
                 $handle = $wpdb->__get('dbh');
                 $reconnect = $wpdb->__get('reconnect_retries');
@@ -180,13 +180,17 @@ class Booking
             if (!$locks->acquire($draft, 5, $preserve))
                 throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE,
                     esc_html__('The selected resource is being booked by another request. Please try again.', 'daytidy'));
+            if (!$draft->hasCurrentOfferingConfiguration()) throw new ServiceError(ServiceError::QUOTE_STALE);
             $transaction = $prepare();
-            $this->validateInventory($draft, $context);
-            if ($operation !== null)
+            if (isset($context['deposit_terms']))
             {
-                $this->assertTransactionalStorage($db);
-                $operation->assertActive();
+                $fresh = DepositPolicy::quote($draft->getOffering(), $draft->getPricing());
+                if (DepositPayments::quoteKey($fresh) !== DepositPayments::quoteKey($context['deposit_terms']))
+                    throw new ServiceError(ServiceError::QUOTE_STALE);
             }
+            $this->validateInventory($draft, $context);
+            if ($operation !== null || !empty($context['deposit_terms'])) $this->assertTransactionalStorage($db);
+            if ($operation !== null) $operation->assertActive();
 
             if ($operation instanceof DurableWrite) $operation->beginBusinessWrite();
             $started = $db->query('START TRANSACTION') !== false;
@@ -215,7 +219,7 @@ class Booking
         {
             if ($started)
             {
-                if (($guest || $operation instanceof DurableWrite) && $handle instanceof mysqli)
+                if ($handle instanceof mysqli)
                 {
                     try { $handle->rollback(); }
                     catch (Throwable $ignored) { /* The durable write marker remains for reconciliation. */ }
@@ -234,7 +238,7 @@ class Booking
         {
             if ($operation instanceof DurableWrite) $operation->releaseAuthority();
             if ($registration_lock !== null) $db->getVar($db->prepare('SELECT RELEASE_LOCK(%s)', $registration_lock));
-            if (($guest || $operation instanceof DurableWrite) && is_int($reconnect)) $wpdb->__set('reconnect_retries', $reconnect);
+            if (is_int($reconnect)) $wpdb->__set('reconnect_retries', $reconnect);
             $locks->release();
         }
 
@@ -242,6 +246,11 @@ class Booking
 
         if ($operation !== null && CheckoutReservation::agent($booking_id))
             (new CheckoutReservation())->scheduleAgent($booking_id);
+        if (!empty($context['deposit_terms']))
+        {
+            CheckoutReservation::scheduleInstallmentExpiry($booking_id);
+            unset($context['deposit_terms']);
+        }
 
         $deliver = static function () use ($registration_effects, $locks, $booking_id, $context, $effects): void
         {
@@ -534,7 +543,8 @@ class Booking
     {
         $wpdb = $db->wpdb();
         $tables = array_unique([$wpdb->posts, $wpdb->postmeta, $wpdb->users, $wpdb->usermeta,
-            $db->table('daytidy_customers'), $db->table('daytidy_booking_lines'), $db->table(PaymentTransactionLedger::TABLE)]);
+            $db->table('daytidy_customers'), $db->table('daytidy_booking_lines'), $db->table(SupplementalAllocations::TABLE),
+            $db->table(PaymentTransactionLedger::TABLE)]);
         foreach ($tables as $table)
         {
             $engine = $db->getVar($db->prepare(
@@ -549,6 +559,13 @@ class Booking
     /** @param mixed[] $context */
     private function validateInventory(Draft $draft, array $context): void
     {
+        if (!$draft->usesAppointments())
+            foreach ($draft->getOptions() as $id => $quantity)
+            {
+                $option = $draft->getOffering()->getOptions()->get((int) $id);
+                if ($quantity && $option && $option->requiredResourceIds()) throw new ServiceError('inventory_unavailable');
+            }
+
         if ($draft->usesAppointments() || empty($context['allow_conflicts']))
         {
             $conflict = $draft->getResourceConflictMessage();
@@ -627,7 +644,8 @@ class Booking
          * Data
          */
         $offering = $draft->getOffering();
-        $form = $draft->getMappedForm();
+        $draft->snapshotBookingFields();
+        $form = $draft->getMappedForm(true);
         $registration = $draft->getRegistration();
 
         $raw_form = $draft->getForm();
@@ -755,6 +773,12 @@ class Booking
             || !update_post_meta($booking_id, 'daytidy_transaction', wp_slash($transaction_json))
             || get_post_meta($booking_id, 'daytidy_ref', true) !== $draft->getId())
             throw new RuntimeException('Booking data could not be persisted.');
+        if (!empty($context['deposit_terms']))
+        {
+            DepositPayments::initialize($booking_id, $context['deposit_terms']);
+            CheckoutReservation::initializeInstallment($booking_id);
+            unset($context['deposit_terms']);
+        }
         if (!$registration_until) $this->recordPaymentAttempt($booking_id, $transaction, $context, $defer);
 
         $expected = $this->expectedRecords($draft);

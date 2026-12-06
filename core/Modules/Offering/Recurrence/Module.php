@@ -1,17 +1,21 @@
 <?php
 namespace DayTidy\Modules\Offering\Recurrence;
 
+use DayTidy\Application\Configuration\Schedule;
+use DayTidy\Application\ServiceError;
 use DayTidy\Data\RepeatTypes;
 use DayTidy\Db\SessionScheduler;
 use DayTidy\Entities\Advent;
 use DayTidy\Modules\Base;
+use DayTidy\Interfaces\Advent as AdventInterface;
 use DayTidy\Interfaces\Module as ModuleInterface;
 use DayTidy\Posts\Offering;
 use DayTidy\PostType;
 use DayTidy\Recurrence\Factory;
+use DayTidy\Recurrence\IntradaySchedule;
 use Exception;
 use Webilia\WP\Interfaces\Entity\Post;
-use Webilia\WP\TimeZone;
+use DayTidy\TimeZone;
 
 class Module extends Base implements ModuleInterface
 {
@@ -60,13 +64,23 @@ class Module extends Base implements ModuleInterface
     {
         // Not Offering
         if ($post_type->PT !== Offering::PT) return;
+        if ($post_type instanceof Offering && $post_type->preservesSchedule($entity->id())) return;
 
-        $this->storeRule($entity, $data);
+        if (Schedule::intraday((string) ($data['freq'] ?? ''))) $data = Schedule::editorIntraday($data);
+        $this->storeRule($entity, $data, true);
     }
 
     /** @param array<mixed> $data */
     public function storeRule(Post $entity, array $data, bool $clearCustom = false): void
     {
+        $intraday = Schedule::intraday((string) ($data['freq'] ?? ''));
+        $intradayOffering = null;
+        if ($intraday)
+        {
+            if (!$entity instanceof AdventInterface) throw new ServiceError(ServiceError::INVALID_STATE);
+            $intradayOffering = $entity;
+        }
+
         // Offering Timezone
         $timezone = (new TimeZone($data['timezone'] ?? $entity->id()))->get();
 
@@ -96,6 +110,7 @@ class Module extends Base implements ModuleInterface
             'daytidy_recurrence_rule' => $rfc,
             'daytidy_dtstart' => $dtstart,
         ]);
+        if ($intradayOffering) IntradaySchedule::store($intradayOffering, $data);
     }
 
     /**
@@ -111,6 +126,7 @@ class Module extends Base implements ModuleInterface
     {
         // Not a bookable post entity.
         if ($post_type->PT !== Offering::PT) return;
+        if ($post_type instanceof Offering && $post_type->preservesSchedule($entity->id())) return;
 
         // Advent
         $advent = Advent::getInstanceById($entity->id());

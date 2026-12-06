@@ -163,12 +163,14 @@ update_meta_cache('post', $ids); }
         $zone = $timezone ?? ($offering ? $offering->getTimeZone() : wp_timezone());
         $draft = $booking->getData();
         $transaction = $booking->getTransaction();
-        $fields = $offering ? new BookingFields($offering) : null;
+        $fields = $offering ? new BookingFields($offering, $draft) : null;
         $result += ['timezone' => $zone->getName(), 'revision' => $this->revision($id), 'sessions' => [], 'options' => [],
             'currency' => $transaction->getCurrency(), 'amounts' => ['total' => $transaction->getTotal(), 'payable' => $transaction->getPayable()],
             'gateway' => $transaction->getGateway()->key(), 'booking_method' => $draft->getBookingMethod(),
             'fields' => $fields ? $this->fieldValues($draft->getForm(), $fields->descriptors('booking')) : [],
             'participants' => [], 'admin_url' => (string) get_edit_post_link($id, 'raw')];
+        $payment = \DayTidy\Booking\DepositPayments::amounts($id);
+        if ($payment) $result['payment_summary'] = $payment;
         foreach ($this->lines($id) as $line)
             $result['sessions'][] = ['option_id' => (int) $line['option_id'], 'resource_id' => (int) $line['resource_id'],
                 'start' => $this->timestamp($line['starts_at'], $zone), 'end' => $this->timestamp($line['ends_at'], $zone)];

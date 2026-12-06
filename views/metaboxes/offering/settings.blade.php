@@ -25,6 +25,15 @@
                 ]),
             ]))->display();
         @endphp
+        <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
+            <div class="daytidy-field-label">
+                <label class="{{ \DayTidy\Html::get_daytidy_class('fields-label') }}" for="daytidy-offering-card-cta-label">{{ esc_html__('Offering Card Button Text', 'daytidy') }}</label>
+            </div>
+            <div class="daytidy-field-control {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
+                <input class="{{ \DayTidy\Html::get_daytidy_class('fields') }} wui-input daytidy-input" type="text" id="daytidy-offering-card-cta-label" name="daytidy[card_cta_label]" value="{!! esc_attr(\DayTidy\DisplayViews\CardCtaLabel::override((int) $post_id)) !!}" placeholder="{!! esc_attr(\DayTidy\DisplayViews\CardCtaLabel::forOffering((int) $post_id)) !!}">
+                <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Leave blank to use the shared Offering card button text.', 'daytidy') }}</p>
+            </div>
+        </div>
     </div>
 
     @php(do_action('DayTidy/A__views/metaboxes/offering/settings__default', $data, $post_id))

@@ -131,6 +131,27 @@ class CheckoutReservation
         return (bool) $booking;
     }
 
+    public static function hasActiveCouponHold(Db $db, ?string $code = null): bool
+    {
+        $filter = $code === null ? "c.meta_value<>''" : 'c.meta_value=%s';
+        $parameters = [self::EXPIRES, BookingPost::PT];
+        if ($code !== null) $parameters[] = $code;
+        $parameters[] = BookingPost::PENDING_REGISTRATION;
+        $booking = $db->getVar($db->prepare(
+            "SELECT p.ID FROM #__posts p INNER JOIN #__postmeta c
+             ON c.post_id=p.ID AND c.meta_key='daytidy_coupon'
+             LEFT JOIN #__postmeta m ON m.post_id=p.ID AND m.meta_key=%s
+             WHERE p.post_type=%s AND {$filter}
+             AND (m.meta_value>UNIX_TIMESTAMP() OR EXISTS (
+                 SELECT 1 FROM #__daytidy_booking_lines l WHERE l.booking_post_id=p.ID
+                 AND l.status=%s AND l.hold_until>UNIX_TIMESTAMP() AND l.reserves_capacity=1
+             )) LIMIT 1",
+            ...$parameters
+        ));
+        if ($db->wpdb()->last_error) throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+        return (bool) $booking;
+    }
+
     public static function hasCheckoutHold(int $id): bool
     {
         return (bool) get_post_meta($id, self::EXPIRES, true);
@@ -290,7 +311,7 @@ class CheckoutReservation
     public function paymentAllowed(Draft $draft, string $gateway, string $reference): bool
     {
         $id = (new Booking(Config::general()))->refToId($draft->getId());
-        if (self::agent($id)) return false;
+        if (self::agent($id) || DepositPayments::terms($id)) return false;
 
         if (!$draft->usesAppointments()) return true;
         $ids = get_posts(['post_type' => BookingPost::PT, 'post_status' => 'any', 'fields' => 'ids',
@@ -313,7 +334,7 @@ class CheckoutReservation
     {
         if (!$draft->usesAppointments()) return;
         foreach ($this->bookings($draft) as $id)
-            if (!self::agent($id) && (int) get_post_meta($id, self::EXPIRES, true)) $this->release($id);
+            if (!self::agent($id) && !DepositPayments::terms($id) && (int) get_post_meta($id, self::EXPIRES, true)) $this->release($id);
     }
 
     public function releasePayment(string $gateway, string $reference): void
@@ -330,7 +351,7 @@ class CheckoutReservation
             'numberposts' => -1, 'meta_key' => 'daytidy_ref', 'meta_value' => $draft->getId()]);
     }
 
-    private function release(int $id): void
+    public function release(int $id): void
     {
         if (!(int) get_post_meta($id, self::EXPIRES, true)) return;
 
@@ -352,7 +373,7 @@ class CheckoutReservation
             $attribution = self::attribution($id);
             $context = $attribution + ['source' => 'appointment_checkout', 'send_notifications' => false];
             if (BookingStatus::reservesCapacity($state) && !(new Booking(Config::general()))->expire($id, $context)) return;
-            if (!$attribution) delete_post_meta($id, 'daytidy_ref');
+            if (!$attribution && !DepositPayments::terms($id)) delete_post_meta($id, 'daytidy_ref');
             delete_post_meta($id, self::EXPIRES);
             delete_post_meta($id, 'daytidy_coupon');
             wp_clear_scheduled_hook(self::EXPIRY_ACTION, [$id]);
@@ -364,6 +385,11 @@ class CheckoutReservation
     public function cancelled(int $id): void
     {
         if (self::agent($id)) $this->expire($id);
+        else if (DepositPayments::terms($id))
+        {
+            if (self::hasCheckoutHold($id)) $this->release($id);
+            if (DepositPayments::hasPending($id)) (new DepositPayments())->schedule($id);
+        }
         else if ((int) get_post_meta($id, self::EXPIRES, true)) $this->release($id);
     }
 
@@ -383,6 +409,11 @@ class CheckoutReservation
         if ($expires > time()) return;
         if (!self::agent($id))
         {
+            if (DepositPayments::terms($id))
+            {
+                (new DepositPayments())->expire($id);
+                return;
+            }
             $this->release($id);
             return;
         }
@@ -410,10 +441,41 @@ class CheckoutReservation
             throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
     }
 
+    public static function initializeInstallment(int $id): void
+    {
+        $expires = time() + 35 * MINUTE_IN_SECONDS;
+        if (!add_post_meta($id, self::EXPIRES, $expires, true))
+            throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+    }
+
+    public static function scheduleInstallmentExpiry(int $id): void
+    {
+        $expires = (int) get_post_meta($id, self::EXPIRES, true);
+        if ($expires && !wp_next_scheduled(self::EXPIRY_ACTION, [$id]))
+            wp_schedule_single_event($expires, self::EXPIRY_ACTION, [$id]);
+    }
+
+    /** @return callable(): void Creation and confirmation effects for the committed deposit. */
+    public function settleInstallment(int $id): callable
+    {
+        if (!delete_post_meta($id, self::EXPIRES))
+            throw new ServiceError(ServiceError::TEMPORARILY_UNAVAILABLE);
+
+        return function () use ($id): void
+        {
+            $this->deliverSettlement($id);
+        };
+    }
+
     public function settled(int $id): void
     {
         if (!(int) get_post_meta($id, self::EXPIRES, true)) return;
         delete_post_meta($id, self::EXPIRES);
+        $this->deliverSettlement($id);
+    }
+
+    private function deliverSettlement(int $id): void
+    {
         wp_clear_scheduled_hook(self::EXPIRY_ACTION, [$id]);
         $attribution = self::attribution($id);
         $context = $attribution + ['source' => 'appointment_checkout'];

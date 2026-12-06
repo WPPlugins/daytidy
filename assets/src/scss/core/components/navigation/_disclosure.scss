@@ -1,0 +1,158 @@
+// Shared disclosure shell. The caller owns outside spacing and content layout.
+.daytidy-disclosure
+{
+	border: 1px solid var(--daytidy-border-color-muted);
+	border-radius: var(--daytidy-radius-lg);
+	background: var(--daytidy-white-color);
+
+	> summary
+	{
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--daytidy-space-4);
+		min-block-size: var(--daytidy-control-height);
+		padding: var(--daytidy-space-6);
+		color: var(--daytidy-neutral-900);
+		font-weight: var(--daytidy-font-weight-medium);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	> summary::-webkit-details-marker { display: none; }
+	> summary:focus-visible { outline: var(--daytidy-focus-ring-width) solid var(--daytidy-focus-ring-color); }
+
+	> summary .daytidy-disclosure-icon
+	{
+		display: grid;
+		flex: 0 0 var(--daytidy-space-8);
+		place-items: center;
+		inline-size: var(--daytidy-space-8);
+		block-size: var(--daytidy-space-8);
+		transform-origin: center;
+		transition: transform var(--daytidy-transition-medium);
+	}
+
+	> summary .daytidy-disclosure-icon .wui-icon
+	{
+		display: grid;
+		place-items: center;
+		inline-size: var(--daytidy-space-8);
+		block-size: var(--daytidy-space-8);
+		line-height: 1;
+	}
+
+	&.daytidy-is-expanded > summary .daytidy-disclosure-icon { transform: rotate(180deg); }
+	> .daytidy-disclosure-content { overflow: hidden; padding-inline: var(--daytidy-space-6); }
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-label-open { display: none; }
+	&.daytidy-disclosure--toggle-label.daytidy-is-expanded > summary .daytidy-disclosure-label-closed { display: none; }
+	&.daytidy-disclosure--toggle-label.daytidy-is-expanded > summary .daytidy-disclosure-label-open { display: inline; }
+}
+
+.daytidy-vertical-tabs .daytidy-disclosure--vertical-tabs
+{
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	position: relative;
+
+	> summary
+	{
+		position: absolute;
+		z-index: 1;
+		inset-block-start: 100%;
+		inset-inline-start: 0;
+		box-sizing: border-box;
+		justify-content: flex-start;
+		inline-size: fit-content;
+		min-block-size: var(--daytidy-space-16);
+		padding-block: var(--daytidy-space-2);
+		padding-inline: var(--daytidy-space-4) var(--daytidy-space-6);
+		border: 1px solid var(--daytidy-control-border-color);
+		border-radius: 0;
+		border-end-start-radius: var(--daytidy-radius-lg);
+		border-end-end-radius: var(--daytidy-radius-lg);
+		background: var(--daytidy-white-color);
+		color: var(--daytidy-primary-700);
+		box-shadow: var(--daytidy-shadow-md);
+		font-size: var(--daytidy-font-size-xs);
+		font-weight: var(--daytidy-font-weight-medium);
+		white-space: nowrap;
+		transition: var(--daytidy-transition-colors), box-shadow var(--daytidy-transition-base);
+	}
+
+	> summary:hover
+	{
+		border-color: var(--daytidy-neutral-300);
+		box-shadow: var(--daytidy-shadow-lg);
+	}
+
+	> summary .daytidy-disclosure-icon
+	{
+		order: -1;
+		flex-basis: var(--daytidy-space-12);
+		inline-size: var(--daytidy-space-12);
+		block-size: var(--daytidy-space-12);
+		color: var(--daytidy-accent-color);
+		font-size: var(--daytidy-size-20);
+		transition: transform var(--daytidy-transition-medium), background-color var(--daytidy-transition-base), color var(--daytidy-transition-base);
+	}
+
+	> summary .daytidy-disclosure-icon .wui-icon
+	{
+		inline-size: var(--daytidy-size-20);
+		block-size: var(--daytidy-size-20);
+	}
+
+	&.daytidy-disclosure--toggle-label > summary
+	{
+		display: grid;
+		grid-template-columns: var(--daytidy-space-12) max-content;
+	}
+
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-icon
+	{
+		grid-area: 1 / 1;
+	}
+
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-label-closed,
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-label-open
+	{
+		display: block;
+		grid-area: 1 / 2;
+		transition: opacity var(--daytidy-transition-base), transform var(--daytidy-transition-base), visibility var(--daytidy-transition-base);
+	}
+
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-label-open,
+	&.daytidy-disclosure--toggle-label.daytidy-is-expanded > summary .daytidy-disclosure-label-closed
+	{
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(var(--daytidy-space-2));
+	}
+
+	&.daytidy-disclosure--toggle-label.daytidy-is-expanded > summary .daytidy-disclosure-label-open,
+	&.daytidy-disclosure--toggle-label > summary .daytidy-disclosure-label-closed
+	{
+		visibility: visible;
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	&.daytidy-is-expanded > summary .daytidy-disclosure-icon
+	{
+		transform: rotate(45deg);
+	}
+
+	> .daytidy-disclosure-content { padding-inline: 0; }
+
+	> .daytidy-disclosure-content > ul
+	{
+		display: flex;
+		flex-direction: column;
+		gap: var(--daytidy-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}

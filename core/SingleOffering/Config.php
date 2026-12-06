@@ -15,6 +15,7 @@ class Config
 
     const MODE_INHERIT = 'inherit';
     const MODE_GENERATED = 'generated';
+    const MODE_THEME = 'theme';
     const MODE_CUSTOM_TARGET = 'custom_target';
     const MODE_DISABLED = 'disabled';
 
@@ -102,6 +103,7 @@ class Config
 
         return $options + [
             self::MODE_GENERATED => esc_html__('DayTidy Page', 'daytidy'),
+            self::MODE_THEME => esc_html__('Theme Template', 'daytidy'),
             self::MODE_CUSTOM_TARGET => esc_html__('Custom Page / URL', 'daytidy'),
             self::MODE_DISABLED => esc_html__('Disabled', 'daytidy'),
         ];
@@ -133,7 +135,7 @@ class Config
     {
         return [
             self::LINK_RESOLVED => esc_html__('Use resolved single page target', 'daytidy'),
-            self::LINK_HIDE => esc_html__('Hide links when no generated page exists', 'daytidy'),
+            self::LINK_HIDE => esc_html__('Hide links when no local offering page exists', 'daytidy'),
             self::LINK_PERMALINK => esc_html__('Always use offering permalink', 'daytidy'),
         ];
     }
@@ -211,6 +213,37 @@ class Config
             'sticky_sidebar' => !empty($config['sticky_sidebar'] ?? $defaults['sticky_sidebar']) ? 1 : 0,
             'elements' => $elements,
         ];
+    }
+
+    public static function configuredMode(int $offering_id): string
+    {
+        return self::normalizeMode((string) get_post_meta($offering_id, self::MODE_META, true));
+    }
+
+    /** @return array{configured: ?string, effective: string, source: string} */
+    public static function modeProjection(?int $offering_id = null, ?string $proposed = null): array
+    {
+        $configured = $offering_id === null ? null : ($proposed ?? self::configuredMode($offering_id));
+        if ($configured !== null && $configured !== self::MODE_INHERIT)
+            return ['configured' => $configured, 'effective' => $configured, 'source' => 'offering'];
+
+        $global = DayTidyConfig::module(self::MODULE)['mode'] ?? null;
+        $global = is_string($global) ? sanitize_key($global) : '';
+        $global = isset(self::modeOptions()[$global]) ? $global : null;
+        if ($offering_id === null)
+        {
+            $configured = $proposed ?? $global;
+            return ['configured' => $configured, 'effective' => $configured ?? self::MODE_GENERATED,
+                'source' => $configured === null ? 'default' : 'global'];
+        }
+
+        return ['configured' => self::MODE_INHERIT, 'effective' => $global ?? self::MODE_GENERATED, 'source' => 'inherited'];
+    }
+
+    public static function storeMode(int $offering_id, string $mode): void
+    {
+        if ($mode === self::MODE_INHERIT) delete_post_meta($offering_id, self::MODE_META);
+        else update_post_meta($offering_id, self::MODE_META, $mode);
     }
 
     public static function normalizeMode(string $mode, bool $allow_inherit = true): string

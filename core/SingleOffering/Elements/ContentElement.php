@@ -2,6 +2,7 @@
 namespace DayTidy\SingleOffering\Elements;
 
 use DayTidy\SingleOffering\Context;
+use DayTidy\Widgets\Presentation;
 
 class ContentElement extends AbstractElement
 {
@@ -17,7 +18,7 @@ class ContentElement extends AbstractElement
     {
         if (!$this->available()) return '';
 
-        $content = apply_filters('the_content', $context->content());
+        $content = Presentation::descriptionMarkup($context->offeringId(), $context->content());
 
         return $this->wrap($content, 'daytidy-rich-text', $settings);
     }

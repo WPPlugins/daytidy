@@ -77,7 +77,8 @@
                                 </option>
                             @endforeach
                         </select>
-                        <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('DayTidy Page renders the generated layout. Custom Page / URL redirects direct offering URLs to your target. Disabled returns 404 unless a target is configured.', 'daytidy') }}</p>
+                        <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('DayTidy Page renders the generated layout. Theme Template uses your theme’s single template. Custom Page / URL redirects to your target. Disabled returns 404 unless a target is configured.', 'daytidy') }}</p>
+                        @include('single-offering.theme-help', ['theme_mode' => ($config['mode'] ?? '')])
                     </div>
                 </div>
 
@@ -161,7 +162,10 @@
                     ob_start();
                 @endphp
                     <div class="daytidy-form-stack daytidy-single-offering-generated-layout-content">
-                        <p class="description {{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }} daytidy-text-neutral-600">{{ esc_html__('These settings control DayTidy-generated single pages. They stay available even when the global page mode is Custom Page / URL or Disabled, because individual offerings can still override the mode and use a generated DayTidy page.', 'daytidy') }}</p>
+                        {!! \Webilia\UI\Notice::render([
+                            'tone' => 'info',
+                            'message' => __('These settings apply to offerings that use DayTidy Page. If you choose a different default page mode, you can still use this layout by setting an individual offering’s Single Page Mode to DayTidy Page.', 'daytidy'),
+                        ]) !!}
 
                 <div class="daytidy-field-row {{ \DayTidy\Html::get_daytidy_class('fields-gap') }}">
                     <div class="daytidy-field-label">

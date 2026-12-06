@@ -5,12 +5,87 @@ use DayTidy\Booking\Appointments;
 use DayTidy\DateTime as DayTidyDateTime;
 use DayTidy\Entities\Booking;
 use DayTidy\Modules\Booking\CustomerPortal\UrlService as CustomerPortalUrlService;
+use DayTidy\Render\Price;
 use Webilia\WP\Formats\Date;
 use Webilia\WP\Formats\DateTime;
 use Webilia\WP\Formats\Time;
 
 class Renderer
 {
+    public static function plainText(string $html): string
+    {
+        $text = html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES | ENT_HTML5, get_bloginfo('charset') ?: 'UTF-8');
+
+        return trim(str_replace(["\r\n", "\r", "\n"], ' ', $text));
+    }
+
+    /** @return list<string> */
+    public function examplePlaceholders(): array
+    {
+        return array_merge(array_keys($this->exampleScalars()), ['recipient_name', 'recipient_email', 'recipient_context'],
+            Registry::collectionKeys());
+    }
+
+    /** @param array<mixed> $template */
+    public function renderExample(array $template, string $context, string $field): string
+    {
+        $values = $this->exampleScalars();
+        $recipient = ['name' => 'Sample recipient', 'email' => 'recipient@example.test', 'context' => $context];
+        $items = [
+            'participant_list' => [
+                'participant_name' => 'Sample participant',
+                'participant_email' => 'participant@example.test',
+                'participant_fields' => $this->participantFields([['label' => 'Preference', 'value' => 'Unscented products']]),
+            ],
+            'option_list' => [
+                'option_title' => 'Sample service',
+                'option_quantity' => '1',
+                'option_price' => $values['booking_total'],
+            ],
+            'session_list' => [
+                'session_item' => $values['datetime'], 'date_item' => $values['date'], 'time_item' => $values['time'],
+            ],
+        ];
+        foreach ($items as $key => $item)
+            $values[$key] = $this->replaceScalars($this->collectionTemplate($template, $key), null, $recipient, $item + $values);
+
+        return $this->render($template, null, $recipient, $field, $values);
+    }
+
+    /** @return array<string, string> */
+    private function exampleScalars(): array
+    {
+        $time = 1925031600;
+        $total = esc_html((new Price(75))->render());
+        return [
+            'site_name' => 'Example Spa',
+            'site_url' => 'https://example.test/',
+            'admin_email' => 'admin@example.test',
+            'date' => esc_html(wp_date(Date::wp(), $time)),
+            'time' => esc_html(wp_date(Time::wp(), $time)),
+            'datetime' => esc_html(wp_date(DateTime::wp(), $time)),
+            'booking_id' => '42',
+            'booking_ref' => 'EXAMPLE-42',
+            'booking_email' => 'guest@example.test',
+            'booking_first_name' => 'Sample',
+            'booking_last_name' => 'Guest',
+            'booking_total' => $total,
+            'booking_payable' => $total,
+            'installment_received' => esc_html((new Price(25))->render()),
+            'booking_outstanding_balance' => esc_html((new Price(50))->render()),
+            'booking_gateway' => 'Pay on site',
+            'booking_gateway_ref_id' => 'EXAMPLE-PAYMENT-42',
+            'booking_status' => 'confirmed',
+            'booking_payment_status' => 'unpaid',
+            'booking_coupon' => 'SAMPLE10',
+            'booking_portal_url' => 'https://example.test/portal/booking/42/',
+            'offering_id' => '24',
+            'offering_title' => 'Sample appointment',
+            'offering_link' => 'https://example.test/offerings/sample-appointment/',
+            'offering_admin_link' => 'https://example.test/wp-admin/post.php?post=24&amp;action=edit',
+        ];
+    }
+
     /**
      * @param mixed[] $template
      * @param mixed[] $recipient
@@ -19,7 +94,7 @@ class Renderer
     public function render(array $template, ?Booking $booking, array $recipient = [], string $field = 'content', array $extra = []): string
     {
         $content = (string) ($template[$field] ?? '');
-        $content = $this->renderCollections($content, $template, $booking, $recipient);
+        $content = $this->renderCollections($content, $template, $booking, $recipient, $extra);
         $content = $this->replaceScalars($content, $booking, $recipient, $extra);
 
         return (string) apply_filters(
@@ -35,8 +110,9 @@ class Renderer
     /**
      * @param mixed[] $template
      * @param mixed[] $recipient
+     * @param mixed[] $extra
      */
-    private function renderCollections(string $content, array $template, ?Booking $booking, array $recipient): string
+    private function renderCollections(string $content, array $template, ?Booking $booking, array $recipient, array $extra): string
     {
         $collections = [
             'participant_list' => 'participantList',
@@ -48,7 +124,8 @@ class Renderer
         {
             if (strpos($content, '{' . $key . '}') === false) continue;
 
-            $content = str_replace('{' . $key . '}', $booking ? $this->{$method}($template, $booking, $recipient) : '', $content);
+            $items = $booking ? $this->{$method}($template, $booking, $recipient) : (string) ($extra[$key] ?? '');
+            $content = str_replace('{' . $key . '}', $items, $content);
         }
 
         return $content;
@@ -105,7 +182,7 @@ class Renderer
         try
         {
             $draft = $booking->getData();
-            $form = $draft->getMappedForm();
+            $form = $draft->getMappedForm(true);
         }
         catch (\Throwable $e)
         {
@@ -146,6 +223,14 @@ class Renderer
             $coupon = $transaction->getCouponCodes() ?: $coupon;
         }
 
+        $amounts = \DayTidy\Booking\DepositPayments::amounts($booking->id());
+        $balance = '';
+        if ($amounts)
+        {
+            $total = $booking->total()->render();
+            $balance = Price::value($amounts['outstanding_balance'], $amounts['currency']) . ' ' . $amounts['currency'];
+        }
+
         $first_name = $this->field($form['first_name'] ?? []);
         $last_name = $this->field($form['last_name'] ?? []);
         $email = $this->field($form['email'] ?? []);
@@ -161,6 +246,8 @@ class Renderer
             'booking_last_name' => esc_html($last_name),
             'booking_total' => esc_html($total),
             'booking_payable' => esc_html($payable),
+            'installment_received' => '',
+            'booking_outstanding_balance' => esc_html($balance),
             'booking_gateway' => esc_html($gateway),
             'booking_gateway_ref_id' => esc_html($gateway_ref_id),
             'booking_status' => $booking_status,
@@ -187,7 +274,7 @@ class Renderer
         $item_template = $this->collectionTemplate($template, 'participant_list');
         $output = '';
 
-        foreach ($booking->getData()->getMappedParticipants() as $participant)
+        foreach ($booking->getData()->getMappedParticipants(true) as $participant)
         {
             if (!is_array($participant)) continue;
 

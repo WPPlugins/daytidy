@@ -56,10 +56,9 @@ class Transaction
     }
 
     /**
-     * @param string $JSON
-     * @return self
+     * A known adapter can read historical transactions even if it is no longer registered.
      */
-    public function byJson(string $JSON): self
+    public function byJson(string $JSON, ?Gateway $gateway = null): self
     {
         // Object
         $object = new stdClass();
@@ -70,6 +69,8 @@ class Transaction
 
         // Not Valid Array
         if (Arr::not($data)) return $this;
+
+        if ($gateway && ($data['gateway'] ?? null) === $gateway->key()) $data['gateway'] = $gateway;
 
         // Populate Object
         foreach ($data as $key => $value) $object->{$key} = $value;

@@ -65,13 +65,33 @@ class Ajax extends AjaxHandler implements AjaxHandlerInterface
         // Payment
         if ($step === 'payment')
         {
-            [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($booking);
-            if (!$coupon_valid) return AjaxResult::failure($coupon_message);
-
             if ($requested_step !== 'payment')
             {
+                [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($booking);
+                if (!$coupon_valid) return AjaxResult::failure($coupon_message);
                 return AjaxResult::success('', ['output' => $generator->getSteps()->step($step)]);
             }
+
+            $terms = DepositPolicy::quote($booking->getOffering(), $booking->getPricing());
+            if (($terms || !empty($request->deposit_quote)) && !(($gateways[$gateway] ?? null) instanceof Offline))
+            {
+                $payment = DepositPayments::gateway($gateway);
+                if (!$payment || !$payment->enabled())
+                    return AjaxResult::failure(__('Choose an available online payment method for this booking.', 'daytidy'));
+                try
+                {
+                    $url = (new DepositPayments())->start($booking, $payment, $request->deposit_quote ?? '', $request->deposit_checkout_key ?? '');
+                    return AjaxResult::success('', ['url' => $url]);
+                }
+                catch (\DayTidy\Application\ServiceError $error)
+                {
+                    return AjaxResult::failure($error->getMessage() !== $error->reason() ? $error->getMessage()
+                        : __('Payment could not be prepared. Please try again.', 'daytidy'));
+                }
+            }
+
+            [$coupon_valid, $coupon_message] = (new CouponManager())->validateDraft($booking);
+            if (!$coupon_valid) return AjaxResult::failure($coupon_message);
 
             $payment_result = apply_filters(
                 'DayTidy/F__DayTidy/Booking/Ajax__payment/result',

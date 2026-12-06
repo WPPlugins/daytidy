@@ -203,6 +203,14 @@
 
         <hr class="{{ $metabox->dependent([\DayTidy\Data\RepeatTypes::MINUTELY, \DayTidy\Data\RepeatTypes::HOURLY, \DayTidy\Data\RepeatTypes::DAILY, \DayTidy\Data\RepeatTypes::WEEKLY, \DayTidy\Data\RepeatTypes::MONTHLY, \DayTidy\Data\RepeatTypes::YEARLY]) }}">
 
+        <div class="{{ $metabox->dependent([\DayTidy\Data\RepeatTypes::MINUTELY, \DayTidy\Data\RepeatTypes::HOURLY]) }}">
+            <label>
+                <input type="checkbox" name="daytidy[rolling]" value="1" {!! checked(!empty($data['daytidy_intraday_schedule']['schedule']['rolling']), true, false) !!}>
+                {{ esc_html__('Keep generating appointment starts for the next 90 days', 'daytidy') }}
+            </label>
+            <p class="{{ \DayTidy\Html::get_daytidy_class('description--sm-relaxed') }}">{{ esc_html__('Uses a rolling window instead of the finish method above.', 'daytidy') }}</p>
+        </div>
+
         <div class="daytidy-recurrence-section daytidy-recurrence-section-minutes {{ \DayTidy\Html::get_daytidy_class('accordion') }} {{ $metabox->dependent([\DayTidy\Data\RepeatTypes::MINUTELY]) }}">
             <div class="daytidy-row">
                 <div class="daytidy-col-12">

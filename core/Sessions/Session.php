@@ -1,6 +1,9 @@
 <?php
 namespace DayTidy\Sessions;
 
+use DateTimeImmutable;
+use DayTidy\Recurrence\IntradaySchedule;
+
 use DayTidy\DateRange;
 use DayTidy\Slug;
 use DateTime;
@@ -263,6 +266,13 @@ class Session implements SessionInterface
 
         // Return Session
         $id = (int) $db->select($sql, 'loadResult');
+        if (!$id && $offering->meta_get(IntradaySchedule::META, null) !== null)
+        {
+            $from = DateTimeImmutable::createFromMutable($datetime);
+            IntradaySchedule::materialize($offering, $from, $from->modify('+1 second'), 1);
+            $id = (int) $db->select($sql, 'loadResult');
+        }
+
         return $id ? Session::getById($id, $offering) : null;
     }
 }

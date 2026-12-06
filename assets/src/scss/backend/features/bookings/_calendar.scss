@@ -227,7 +227,8 @@
     border-inline-start-color: var(--daytidy-gray-700);
   }
 
-  .fc-event.daytidy-bookings-calendar-event-payment-pending {
+  .fc-event.daytidy-bookings-calendar-event-payment-pending,
+  .fc-event.daytidy-bookings-calendar-event-payment-partially-paid {
     border-inline-start-color: var(--daytidy-warning-text-color);
   }
 
@@ -589,7 +590,7 @@
 }
 
 .daytidy-bookings-calendar-legend-swatch--pending {
-  border-inline-start-color: var(--daytidy-yellow-500);
+  border-inline-start-color: var(--daytidy-warning-text-color);
 }
 
 .daytidy-bookings-calendar-legend-swatch--failed {

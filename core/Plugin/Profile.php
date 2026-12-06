@@ -16,7 +16,7 @@ class Profile extends Singleton implements PluginProfile
 
     protected string $url;
 
-    protected string $version = '1.2.0';
+    protected string $version = '1.0.0';
 
     /**
      * Constructor
